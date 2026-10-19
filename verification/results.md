@@ -125,3 +125,9 @@ Physical S25 disconnected before this menu update could be installed. Reconnecti
 AI panel also visually verified at font scale 2.0: header wraps cleanly, leaderboard title/subtitle have no clipped corners, and controls remain scrollable. Font scale restored and read back as 1.0. Screenshot: screenshots/ai-menu-font2.png.
 
 Final short-flick regression passed for Apps, Recents, and paused short-drag return to Home.
+
+## Recents and Apps horizontal paging
+
+Added a finger-tracking two-page pager: left from Recents opens Apps, right from Apps returns to Recents. Each list keeps its own position; vertical dismissal observes the visible list and retains stationary pointer coordinates. Sideways gestures lock out vertical dismissal. check_app_pager.py passed both directions, short-drag cancellation, swipe-down close and direct Apps entry. Build/lint and 60 unit tests passed.
+
+Replacement install on S25 DEVICE_SERIAL succeeded, retaining data, and MainActivity launched successfully. This includes the previous menu/text-clipping update. Physical gesture inspection was obstructed by system UI, so gesture verification is from LauncherVerify.

@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.layout.onSizeChanged
@@ -84,7 +86,7 @@ import kotlinx.coroutines.withContext
                 val sources = store.feedSources ?: activity.content.defaultSources
                 stories = activity.content.loadStories(sources, force)
                 newsStatus = if (stories.isEmpty() && sources.isNotEmpty()) "No stories available. Try refreshing or check your sources." else ""
-            } catch (_: Exception) { newsStatus = "Couldn’t refresh. Saved stories are still available." }
+            } catch (_: Exception) { newsStatus = "CouldnÃ¢â‚¬â„¢t refresh. Saved stories are still available." }
             finally { refreshing = false }
         }
     }
@@ -98,7 +100,7 @@ import kotlinx.coroutines.withContext
             throw cancelled
         } catch (error: Exception) {
             android.util.Log.w("LauncherRefresh", "Phone data refresh failed", error)
-            message("Couldn’t refresh all phone data. Your saved settings are safe.")
+            message("CouldnÃ¢â‚¬â„¢t refresh all phone data. Your saved settings are safe.")
         }
         finally { loading = false }
     }
@@ -142,18 +144,26 @@ import kotlinx.coroutines.withContext
                 }
             }
             drawer.page?.let { current ->
-                val list = rememberLazyListState()
-                Box(Modifier.fillMaxSize().panelDismissGestures(drawer, list)) {
+                // Keep dismissal in stationary coordinates and use the visible page's scroll position.
+                val recentsList = rememberLazyListState()
+                val appsList = rememberLazyListState()
+                val spaceList = rememberLazyListState()
+                val pager = rememberPagerState(initialPage = if (current == Page.Recents) 0 else 1, pageCount = { 2 })
+                val activeList = if (current == Page.Space) spaceList else if (pager.currentPage == 0) recentsList else appsList
+                Box(Modifier.fillMaxSize().panelDismissGestures(drawer, activeList)) {
                     Box(Modifier.fillMaxSize().graphicsLayer {
                         translationX = if (current == Page.Space) -(1f - drawer.progress) * drawer.width else 0f
                         translationY = if (current == Page.Space) 0f else (1f - drawer.progress) * drawer.height
                     }) {
                         WallpaperBackdrop(wallpaper, true, p)
-                        when (current) {
-                            Page.Apps -> AppsScreen(activity, installed, loading, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, list)
-                            Page.Recents -> RecentsScreen(activity, ranked, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, list)
-                            Page.Space -> SpaceScreen(activity, appointment, stories, refreshing, newsStatus.ifBlank { readingStatus }, p, { refreshContent(true) }, { drawer.close() }, { settingsStart = ""; settings = true }, ::message)
-                            else -> Unit
+                        if (current == Page.Space) {
+                            SpaceScreen(activity, appointment, stories, refreshing, newsStatus.ifBlank { readingStatus }, p, { refreshContent(true) }, { drawer.close() }, { settingsStart = ""; settings = true }, ::message)
+                        } else {
+                            // Recents sits to the left of Apps; the pager follows the finger.
+                            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), key = { it }) { index ->
+                                if (index == 0) RecentsScreen(activity, ranked, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, recentsList)
+                                else AppsScreen(activity, installed, loading, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, appsList)
+                            }
                         }
                     }
                 }

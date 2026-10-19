@@ -1,16 +1,16 @@
-# Graph Report - Launcher  (2026-10-19)
+# Graph Report - Launcher  (2026-10-20)
 
 ## Corpus Check
-- 54 files · ~464,935 words
+- 55 files · ~465,431 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 516 nodes · 837 edges · 35 communities (31 shown, 4 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 82 edges (avg confidence: 0.8)
+- 522 nodes · 845 edges · 35 communities (31 shown, 4 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 85 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `242c3909`
+- Built from commit: `2fdbc76b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -50,12 +50,12 @@
 2. `WidgetController` - 27 edges
 3. `MainActivity` - 18 edges
 4. `ContentRepository` - 17 edges
-5. `PageMotion` - 13 edges
-6. `safeHttpsUrl()` - 12 edges
-7. `SpaceScreen()` - 12 edges
-8. `String` - 11 edges
-9. `JSONArray` - 11 edges
-10. `MenuAction()` - 11 edges
+5. `dump()` - 14 edges
+6. `PageMotion` - 13 edges
+7. `safeHttpsUrl()` - 12 edges
+8. `SpaceScreen()` - 12 edges
+9. `Verification record` - 12 edges
+10. `String` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `parseReleasePage()` --calls--> `safeHttpsUrl()`  [INFERRED]
@@ -76,7 +76,7 @@
 
 ### Community 0 - "Community 0"
 Cohesion: 0.12
-Nodes (13): Activity, Boolean, Bundle, Int, Intent, List, StateFlow, String (+5 more)
+Nodes (12): Boolean, Bundle, Int, Intent, List, StateFlow, String, AppWidgetHostView (+4 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.11
@@ -84,11 +84,11 @@ Nodes (19): List, Long, Set, Story, String, Boolean, List, Story (+11 more)
 
 ### Community 2 - "Community 2"
 Cohesion: 0.15
-Nodes (14): Boolean, City, FeedSource, Int, LaunchRecord, List, Long, Set (+6 more)
+Nodes (15): Boolean, City, FeedSource, Int, LaunchRecord, List, Long, Set (+7 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.15
-Nodes (18): Boolean, ByteArray, CalendarEntry, City, FeedSource, Int, List, Set (+10 more)
+Nodes (17): Boolean, ByteArray, CalendarEntry, City, FeedSource, Int, List, Set (+9 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.11
@@ -115,8 +115,8 @@ Cohesion: 0.13
 Nodes (3): Int, AdditionalRulesTest, RulesTest
 
 ### Community 10 - "Community 10"
-Cohesion: 0.22
-Nodes (10): Bundle, Int, IntArray, Intent, AppWidgetManager, AppWidgetProvider, Context, FixtureWidgetConfigurationActivity (+2 more)
+Cohesion: 0.20
+Nodes (11): Activity, Bundle, Int, IntArray, Intent, AppWidgetManager, AppWidgetProvider, Context (+3 more)
 
 ### Community 11 - "Community 11"
 Cohesion: 0.17
@@ -147,12 +147,12 @@ Cohesion: 0.39
 Nodes (8): android, Int, String, Color, launcherPalette(), LauncherTheme(), Palette, wallpaperAccent()
 
 ### Community 19 - "Community 19"
-Cohesion: 0.17
-Nodes (11): Apps performance, Proton, and UV, Automated checks, Direct gesture navigation, Phone feedback: gestures, Recents, and article images, Practical limits, Refresh warning, short flicks, reading layout, and menus, Runtime checks, Verification record (+3 more)
+Cohesion: 0.15
+Nodes (12): Apps performance, Proton, and UV, Automated checks, Direct gesture navigation, Phone feedback: gestures, Recents, and article images, Practical limits, Refresh warning, short flicks, reading layout, and menus, Runtime checks, Settings and menu UX redesign (+4 more)
 
 ### Community 20 - "Community 20"
-Cohesion: 0.10
-Nodes (17): home(), Capture settled native screens on the dedicated emulator after UI verification., shot(), home(), Exercise live drawer movement and list handoff only on the dedicated emulator., title_y(), home(), Short flick regression on the dedicated emulator only. (+9 more)
+Cohesion: 0.09
+Nodes (21): home(), Capture settled native screens on the dedicated emulator after UI verification., shot(), home(), labels(), Recents/Apps paging regression on LauncherVerify only., swipe(), home() (+13 more)
 
 ### Community 28 - "Community 28"
 Cohesion: 0.22
@@ -175,24 +175,24 @@ Cohesion: 0.07
 Nodes (33): MainActivity, Palette, Boolean, MainActivity, Palette, String, MainActivity, Palette (+25 more)
 
 ## Knowledge Gaps
-- **105 isolated node(s):** `AppWidgetManager`, `Int`, `Bundle`, `Bundle`, `StateFlow` (+100 more)
+- **106 isolated node(s):** `AppWidgetManager`, `Int`, `Bundle`, `Bundle`, `StateFlow` (+101 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `JSONArray` connect `Community 3` to `Community 0`, `Community 1`, `Community 2`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+- **Why does `JSONArray` connect `Community 2` to `Community 0`, `Community 1`, `Community 3`?**
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._
 - **Why does `safeHttpsUrl()` connect `Community 3` to `Community 1`, `Community 4`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Are the 10 inferred relationships involving `dump()` (e.g. with `home()` and `shot()`) actually correct?**
+  _`dump()` has 10 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `AppWidgetManager`, `Int`, `Bundle` to the rest of the system?**
-  _112 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _114 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.11806543385490754 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12312312312312312 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.1076923076923077 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.14717741935483872 - nodes in this community are weakly interconnected._
-- **Should `Community 4` be split into smaller, more focused modules?**
-  _Cohesion score 0.10846560846560846 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.14583333333333334 - nodes in this community are weakly interconnected._

@@ -50,8 +50,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt": {
-    "mtime": 1792391543.0130835,
-    "ast_hash": "45f2fd320edbf5a6243c8ceedc55648f",
+    "mtime": 1792447106.3463447,
+    "ast_hash": "c3e721739878730de5090ba603d05464",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "verification/results.md": {
-    "mtime": 1792391059.3728888,
-    "ast_hash": "ed4e4b98a5196c8c92adb1a363df2b00",
+    "mtime": 1792392236.885774,
+    "ast_hash": "dc246128591cacec795fddcc328c3cfc",
     "semantic_hash": ""
   },
   "verification/widget-results.txt": {
@@ -220,8 +220,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/PageMotion.kt": {
-    "mtime": 1792387473.2556064,
-    "ast_hash": "446face3cf29be76e8bb7339e90ea973",
+    "mtime": 1792447018.5449445,
+    "ast_hash": "6661ce97d17a882049f247c920b481fe",
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/core/DrawerRulesTest.kt": {
@@ -312,6 +312,11 @@
   "verification/wallpaper-prompts.txt": {
     "mtime": 1792390718.5891912,
     "ast_hash": "2460a349fcf73816f3404fb849fee17f",
+    "semantic_hash": ""
+  },
+  "verification/check_app_pager.py": {
+    "mtime": 1792447066.0365322,
+    "ast_hash": "20b3bfecf8daaac765adb0e3a90fcee4",
     "semantic_hash": ""
   }
 }

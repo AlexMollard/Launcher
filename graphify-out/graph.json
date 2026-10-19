@@ -150,7 +150,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "activity",
-      "community": 0,
+      "community": 10,
       "norm_label": "activity"
     },
     {
@@ -1140,7 +1140,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "jsonarray",
-      "community": 3,
+      "community": 2,
       "norm_label": "jsonarray"
     },
     {
@@ -2327,7 +2327,7 @@
       "label": "navigate()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt",
-      "source_location": "L75",
+      "source_location": "L77",
       "_origin": "ast",
       "id": "ui_launcherapp_navigate",
       "community": 33,
@@ -2337,7 +2337,7 @@
       "label": "Page",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt",
-      "source_location": "L75",
+      "source_location": "L77",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_launcherapp_kt_page",
       "community": 33,
@@ -2347,7 +2347,7 @@
       "label": "message()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt",
-      "source_location": "L78",
+      "source_location": "L80",
       "_origin": "ast",
       "id": "ui_launcherapp_message",
       "community": 33,
@@ -2357,7 +2357,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt",
-      "source_location": "L78",
+      "source_location": "L80",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_launcherapp_kt_string",
       "community": 33,
@@ -2367,7 +2367,7 @@
       "label": "refreshContent()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt",
-      "source_location": "L79",
+      "source_location": "L81",
       "_origin": "ast",
       "id": "ui_launcherapp_refreshcontent",
       "community": 33,
@@ -2377,7 +2377,7 @@
       "label": "Boolean",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt",
-      "source_location": "L79",
+      "source_location": "L81",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_launcherapp_kt_boolean",
       "community": 33,
@@ -4374,6 +4374,56 @@
       "norm_label": "capture settled native screens on the dedicated emulator after ui verification."
     },
     {
+      "label": "check_app_pager.py",
+      "file_type": "code",
+      "source_file": "verification/check_app_pager.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_check_app_pager",
+      "community": 20,
+      "norm_label": "check_app_pager.py"
+    },
+    {
+      "label": "labels()",
+      "file_type": "code",
+      "source_file": "verification/check_app_pager.py",
+      "source_location": "L4",
+      "_origin": "ast",
+      "id": "verification_check_app_pager_labels",
+      "community": 20,
+      "norm_label": "labels()"
+    },
+    {
+      "label": "home()",
+      "file_type": "code",
+      "source_file": "verification/check_app_pager.py",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "verification_check_app_pager_home",
+      "community": 20,
+      "norm_label": "home()"
+    },
+    {
+      "label": "swipe()",
+      "file_type": "code",
+      "source_file": "verification/check_app_pager.py",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "verification_check_app_pager_swipe",
+      "community": 20,
+      "norm_label": "swipe()"
+    },
+    {
+      "label": "Recents/Apps paging regression on LauncherVerify only.",
+      "file_type": "rationale",
+      "source_file": "verification/check_app_pager.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_check_app_pager_rationale_1",
+      "community": 20,
+      "norm_label": "recents/apps paging regression on launcherverify only."
+    },
+    {
       "label": "check_drawer.py",
       "file_type": "code",
       "source_file": "verification/check_drawer.py",
@@ -5162,6 +5212,16 @@
       "id": "verification_results_wallpaper_gallery_and_ai_release_inbox",
       "community": 19,
       "norm_label": "wallpaper gallery and ai release inbox"
+    },
+    {
+      "label": "Settings and menu UX redesign",
+      "file_type": "document",
+      "source_file": "verification/results.md",
+      "source_location": "L115",
+      "_origin": "ast",
+      "id": "verification_results_settings_and_menu_ux_redesign",
+      "community": 19,
+      "norm_label": "settings and menu ux redesign"
     }
   ],
   "links": [
@@ -9901,9 +9961,9 @@
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt",
       "source_location": "L63",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_launchersheet",
-      "target": "ui_launchersheet_menuaction",
-      "confidence_score": 1.0
+      "target": "ui_launchersheet_menuaction"
     },
     {
       "relation": "contains",
@@ -9911,9 +9971,9 @@
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt",
       "source_location": "L88",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_launchersheet",
-      "target": "ui_launchersheet_menulabel",
-      "confidence_score": 1.0
+      "target": "ui_launchersheet_menulabel"
     },
     {
       "relation": "references",
@@ -9966,9 +10026,9 @@
       "source_location": "L63",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "ui_launchersheet_menuaction",
-      "target": "composable",
-      "confidence_score": 1.0
+      "target": "composable"
     },
     {
       "relation": "references",
@@ -9977,9 +10037,9 @@
       "source_location": "L63",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "ui_launchersheet_menuaction",
-      "target": "unit",
-      "confidence_score": 1.0
+      "target": "unit"
     },
     {
       "relation": "references",
@@ -9988,9 +10048,9 @@
       "source_location": "L63",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "ui_launchersheet_menuaction",
-      "target": "app_src_main_java_com_alexmollard_launcher_ui_launchersheet_kt_boolean",
-      "confidence_score": 1.0
+      "target": "app_src_main_java_com_alexmollard_launcher_ui_launchersheet_kt_boolean"
     },
     {
       "relation": "references",
@@ -9999,9 +10059,9 @@
       "source_location": "L63",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "ui_launchersheet_menuaction",
-      "target": "app_src_main_java_com_alexmollard_launcher_ui_launchersheet_kt_string",
-      "confidence_score": 1.0
+      "target": "app_src_main_java_com_alexmollard_launcher_ui_launchersheet_kt_string"
     },
     {
       "relation": "references",
@@ -10010,9 +10070,9 @@
       "source_location": "L63",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "ui_launchersheet_menuaction",
-      "target": "imagevector",
-      "confidence_score": 1.0
+      "target": "imagevector"
     },
     {
       "relation": "calls",
@@ -10043,9 +10103,9 @@
       "source_location": "L88",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "ui_launchersheet_menulabel",
-      "target": "app_src_main_java_com_alexmollard_launcher_ui_launchersheet_kt_string",
-      "confidence_score": 1.0
+      "target": "app_src_main_java_com_alexmollard_launcher_ui_launchersheet_kt_string"
     },
     {
       "relation": "calls",
@@ -11001,9 +11061,9 @@
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Settings.kt",
       "source_location": "L49",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_settings",
-      "target": "ui_settings_goback",
-      "confidence_score": 1.0
+      "target": "ui_settings_goback"
     },
     {
       "relation": "contains",
@@ -13141,6 +13201,79 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "verification/check_app_pager.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "verification_check_app_pager",
+      "target": "verification_check_app_pager_home",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_app_pager.py",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "verification_check_app_pager",
+      "target": "verification_check_app_pager_labels",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_app_pager.py",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "verification_check_app_pager",
+      "target": "verification_check_app_pager_swipe",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_app_pager.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "verification_check_app_pager_rationale_1",
+      "target": "verification_check_app_pager",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "verification/check_app_pager.py",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "verification_check_app_pager_labels",
+      "target": "verification_widget_probe_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "verification/check_app_pager.py",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "verification_check_app_pager_home",
+      "target": "verification_widget_probe_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "verification/check_app_pager.py",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "verification_check_app_pager_swipe",
+      "target": "verification_widget_probe_dump"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "verification/check_drawer.py",
       "source_location": "L8",
       "weight": 1.0,
@@ -14013,6 +14146,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "verification/results.md",
+      "source_location": "L115",
+      "weight": 1.0,
+      "source": "verification_results_verification_record",
+      "target": "verification_results_settings_and_menu_ux_redesign",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/results.md",
       "source_location": "L36",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -14025,9 +14168,9 @@
       "source_file": "verification/results.md",
       "source_location": "L99",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "verification_results_verification_record",
-      "target": "verification_results_wallpaper_gallery_and_ai_release_inbox",
-      "confidence_score": 1.0
+      "target": "verification_results_wallpaper_gallery_and_ai_release_inbox"
     },
     {
       "relation": "contains",
@@ -14041,5 +14184,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "242c390930c86ac540dd3e1d0962be78b62fbc72"
+  "built_at_commit": "2fdbc76bf5dbbaaf21ce928b30702a1121cb53c3"
 }

@@ -87,6 +87,9 @@ fun androidx.compose.ui.Modifier.panelDismissGestures(drawer: PageMotion, list: 
                         released = true
                         break
                     }
+                    // Once a sideways swipe wins, leave the whole gesture to the app pager.
+                    if (!horizontal && !dragging && kotlin.math.abs(total.x) > viewConfiguration.touchSlop &&
+                        kotlin.math.abs(total.x) > kotlin.math.abs(total.y) * 1.2f) break
                     val wantsClose = if (horizontal) {
                         delta.x < 0f && -total.x > viewConfiguration.touchSlop && kotlin.math.abs(total.x) > kotlin.math.abs(total.y) * 1.2f
                     } else {
