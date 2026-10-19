@@ -50,6 +50,8 @@ Install explicitly onto one device; do not run unscoped connected tests when the
 
 The debug build includes a **Launcher test widget** with a real native counter and required configuration screen, allowing widget hosting to be verified without installing or changing Ironvellum. It is absent from release builds. This is a development APK signed with the local debug key, not a store release.
 
+The showcase wallpaper is included at `assets/wallpapers/amber-bridge.png`. Select it through Settings → Choose wallpaper image and choose the Warm palette to reproduce the amber demo.
+
 ## Verification
 
 See [verification/results.md](verification/results.md) for the current build, unit-test, lint and emulator evidence. Device screenshots are local, ignored files under `verification/screenshots/`. The physical S25 Ultra was disconnected during implementation; physical-device verification is not claimed.

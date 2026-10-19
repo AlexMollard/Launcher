@@ -5,9 +5,9 @@ Build date: 19 October 2026. Application: `com.alexmollard.launcher`, debug 0.1.
 ## Automated checks
 
 - `:app:assembleDebug`: passed.
-- `:app:testDebugUnitTest`: 37 tests, zero failures.
+- `:app:testDebugUnitTest`: 43 tests, zero failures.
 - `:app:lintDebug`: zero errors. Non-blocking findings concern KTX suggestions, intentional synchronous widget journals, development-fixture strings, target/toolchain update suggestions and minor API conventions.
-- Tests cover long/deduplicated recents, removed apps, bounded frequency weighting, gesture regions/directions, group coverage, empty/custom favourites, weather freshness, bounded image reads, RSS/Atom input and malformed XML, balanced finite editions, stale-refresh policy, widget cancellation/configuration and provider sizing.
+- Tests cover long/deduplicated recents, removed apps, bounded frequency weighting, gesture regions/directions, group coverage, empty/custom favourites, weather freshness, bounded image reads, RSS/Atom input and malformed XML, balanced finite editions, stale-refresh policy, widget cancellation/configuration, provider sizing, and monochrome-icon visible bounds.
 - A fresh independent review identified stale weather, stale news feedback, and empty favourites being reset. Regression tests were added and all three behaviours corrected. Settings lists and Recents also capture the observed store revision before memoized screen lambdas.
 
 ## Runtime checks
@@ -24,10 +24,11 @@ Build date: 19 October 2026. Application: `com.alexmollard.launcher`, debug 0.1.
 - Warm, cool and light appearance controls changed the theme. At font_scale=2.0, Apps, search, Home and scrolling content remained available; font_scale was restored to 1.0 afterwards.
 - With emulator connectivity temporarily disabled, refreshing reading preserved the six cached stories and last successful fetch time, while displaying a stale-source warning. Original Wi-Fi and mobile-data settings were restored and a subsequent online refresh returned to a fresh edition.
 - Device cache inspection confirmed a six-story edition balanced across Games, Graphics and AI. Publishers may omit thumbnails or return missing-image errors; these entries fall back to typography rather than an empty hero block.
+- Applied the bundled amber anime wallpaper through the actual image picker, selected the warm palette, configured four favourites, and populated Recents by launching real installed apps. Showcase captures use the running APK rather than rendered mockups.
 - No launcher fatal exception occurred during the accepted final UI checks.
 
 See `widget-results.txt`, `ui-results.json`, `offline-results.txt` and `font-results.txt` for device evidence. Screenshots are kept locally under `verification/screenshots/`. `verify_launcher.py`, `check_offline.py`, `check_font.py` and `capture_screens.py` reproduce the focused checks on the dedicated AVD.
 
 ## Practical limits
 
-No claim of physical-phone or actual Ironvellum-provider validation yet. Widget tests use a separate native debug provider with configuration, size negotiation and interaction. A real provider can expose different fixed dimensions or configuration requirements. Samsung navigation/task switching is unchanged. Work/private profiles and live task screenshots are not implemented.
+The real Ironvellum Today provider was also installed and bound on the dedicated emulator. Its native widget displays a local Full-Body Barbell demo plan (Full Body A, 3 exercises, 9 sets, about 30 minutes); no workout was started and no physical-phone data was used. The separate native debug provider covers configuration, size negotiation and interaction. Other providers can expose different fixed dimensions or configuration requirements. Physical-phone validation is still outstanding. Samsung navigation/task switching is unchanged. Work/private profiles and live task screenshots are not implemented.

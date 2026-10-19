@@ -86,12 +86,29 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable fun AppTile(activity: MainActivity, app: AppEntry, p: Palette, label: Boolean = true, modifier: Modifier = Modifier, click: () -> Unit, longClick: () -> Unit) {
     val mono = remember(app.id, app.label) { activity.apps.monochrome(app) }
-    val icon = remember(app.id, app.label) { mono ?: activity.apps.icon(app) }
-    val bitmap = remember(icon) { runCatching { icon?.toBitmap(96, 96)?.asImageBitmap() }.getOrNull() }
+    val genericIcon = remember(app.packageName, mono) {
+        if (mono != null) null else when (app.packageName) {
+            "com.android.camera", "com.android.camera2", "com.sec.android.app.camera" -> Icons.Outlined.CameraAlt
+            "com.android.documentsui", "com.google.android.documentsui" -> Icons.Outlined.Folder
+            "com.android.settings" -> Icons.Outlined.Settings
+            else -> null
+        }
+    }
+    val icon = remember(app.id, app.label, genericIcon) { if (genericIcon != null) null else mono ?: activity.apps.icon(app) }
+    val bitmap = remember(icon, mono) { runCatching {
+        val rendered = icon?.toBitmap(96, 96) ?: return@runCatching null
+        if (mono == null) rendered.asImageBitmap() else {
+            // Adaptive monochrome layers include safe-zone padding; trim alpha only, never stretch a logo.
+            val pixels = IntArray(rendered.width * rendered.height)
+            rendered.getPixels(pixels, 0, rendered.width, 0, 0, rendered.width, rendered.height)
+            val bounds = PixelBounds.find(pixels, rendered.width, rendered.height) ?: return@runCatching null
+            Bitmap.createBitmap(rendered, bounds.left, bounds.top, bounds.width, bounds.height).asImageBitmap()
+        }
+    }.getOrNull() }
     Column(modifier.clip(RoundedCornerShape(10.dp)).combinedClickable(onClick = click, onLongClick = longClick)
         .semantics { contentDescription = app.label }.padding(horizontal = 3.dp, vertical = if (label) 10.dp else 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (bitmap != null) Image(bitmap, null, Modifier.size(if (label) 28.dp else 23.dp), colorFilter = if (mono != null) ColorFilter.tint(p.ink) else null)
-        else Icon(Icons.Outlined.Apps, null, Modifier.size(if (label) 28.dp else 23.dp), tint = p.ink)
+        if (bitmap != null) Image(bitmap, null, Modifier.size(if (label) 28.dp else 23.dp), contentScale = ContentScale.Fit, colorFilter = if (mono != null) ColorFilter.tint(p.ink) else null)
+        else Icon(genericIcon ?: Icons.Outlined.Apps, null, Modifier.size(if (label) 28.dp else 23.dp), tint = p.ink)
         if (label) { Spacer(Modifier.height(9.dp)); Text(app.label, color = p.ink, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp) }
     }
 }

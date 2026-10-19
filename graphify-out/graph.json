@@ -79,7 +79,7 @@
       "source_file": "app/src/debug/java/com/alexmollard/launcher/widgets/FixtureWidgetProvider.kt",
       "source_location": "L18",
       "_origin": "ast",
-      "id": "intarray",
+      "id": "app_src_debug_java_com_alexmollard_launcher_widgets_fixturewidgetprovider_kt_intarray",
       "community": 10,
       "norm_label": "intarray"
     },
@@ -780,7 +780,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "content_feedparser_safehttpsurl",
-      "community": 4,
+      "community": 3,
       "norm_label": "safehttpsurl()"
     },
     {
@@ -1232,6 +1232,56 @@
       "id": "core_localstore_localstore_deletetask",
       "community": 2,
       "norm_label": ".deletetask()"
+    },
+    {
+      "label": "PixelBounds.kt",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/PixelBounds.kt",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "core_pixelbounds",
+      "community": 28,
+      "norm_label": "pixelbounds.kt"
+    },
+    {
+      "label": "PixelBounds",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/PixelBounds.kt",
+      "source_location": "L4",
+      "_origin": "ast",
+      "id": "core_pixelbounds_pixelbounds",
+      "community": 28,
+      "norm_label": "pixelbounds"
+    },
+    {
+      "label": "Int",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/PixelBounds.kt",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "app_src_main_java_com_alexmollard_launcher_core_pixelbounds_kt_int",
+      "community": 28,
+      "norm_label": "int"
+    },
+    {
+      "label": "find()",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/PixelBounds.kt",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "core_pixelbounds_find",
+      "community": 28,
+      "norm_label": "find()"
+    },
+    {
+      "label": "IntArray",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/PixelBounds.kt",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "app_src_main_java_com_alexmollard_launcher_core_pixelbounds_kt_intarray",
+      "community": 28,
+      "norm_label": "intarray"
     },
     {
       "label": "Rules.kt",
@@ -1717,7 +1767,7 @@
       "label": "PageHeader()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L99",
+      "source_location": "L116",
       "_origin": "ast",
       "id": "ui_screens_pageheader",
       "community": 1,
@@ -1727,7 +1777,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L99",
+      "source_location": "L116",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_screens_kt_string",
       "community": 1,
@@ -1737,7 +1787,7 @@
       "label": "AppsScreen()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L112",
+      "source_location": "L129",
       "_origin": "ast",
       "id": "ui_screens_appsscreen",
       "community": 1,
@@ -1747,7 +1797,7 @@
       "label": "AppRow()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L152",
+      "source_location": "L169",
       "_origin": "ast",
       "id": "ui_screens_approw",
       "community": 1,
@@ -1757,7 +1807,7 @@
       "label": "RecentsScreen()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L159",
+      "source_location": "L176",
       "_origin": "ast",
       "id": "ui_screens_recentsscreen",
       "community": 1,
@@ -1767,7 +1817,7 @@
       "label": "SpaceScreen()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L182",
+      "source_location": "L199",
       "_origin": "ast",
       "id": "ui_screens_spacescreen",
       "community": 1,
@@ -1777,7 +1827,7 @@
       "label": "CalendarEntry",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L182",
+      "source_location": "L199",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_screens_kt_calendarentry",
       "community": 1,
@@ -1787,7 +1837,7 @@
       "label": "Story",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L182",
+      "source_location": "L199",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_screens_kt_story",
       "community": 1,
@@ -1797,7 +1847,7 @@
       "label": "open()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L261",
+      "source_location": "L278",
       "_origin": "ast",
       "id": "ui_screens_open",
       "community": 7,
@@ -2664,6 +2714,86 @@
       "norm_label": ".recentweatheriscachedunlessexplicitlyrefreshed()"
     },
     {
+      "label": "PixelBoundsTest.kt",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "core_pixelboundstest",
+      "community": 28,
+      "norm_label": "pixelboundstest.kt"
+    },
+    {
+      "label": "PixelBoundsTest",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "core_pixelboundstest_pixelboundstest",
+      "community": 28,
+      "norm_label": "pixelboundstest"
+    },
+    {
+      "label": ".opaqueImageRetainsFullBounds()",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "core_pixelboundstest_pixelboundstest_opaqueimageretainsfullbounds",
+      "community": 28,
+      "norm_label": ".opaqueimageretainsfullbounds()"
+    },
+    {
+      "label": ".emptyImageHasNoVisibleBounds()",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "core_pixelboundstest_pixelboundstest_emptyimagehasnovisiblebounds",
+      "community": 28,
+      "norm_label": ".emptyimagehasnovisiblebounds()"
+    },
+    {
+      "label": ".nonSquareGlyphKeepsItsOriginalAspectRatio()",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "core_pixelboundstest_pixelboundstest_nonsquareglyphkeepsitsoriginalaspectratio",
+      "community": 28,
+      "norm_label": ".nonsquareglyphkeepsitsoriginalaspectratio()"
+    },
+    {
+      "label": ".thresholdIgnoresFaintPaddingButIncludesEdgePixels()",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "core_pixelboundstest_pixelboundstest_thresholdignoresfaintpaddingbutincludesedgepixels",
+      "community": 28,
+      "norm_label": ".thresholdignoresfaintpaddingbutincludesedgepixels()"
+    },
+    {
+      "label": ".onePixelGlyphHasNonzeroBounds()",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L28",
+      "_origin": "ast",
+      "id": "core_pixelboundstest_pixelboundstest_onepixelglyphhasnonzerobounds",
+      "community": 28,
+      "norm_label": ".onepixelglyphhasnonzerobounds()"
+    },
+    {
+      "label": ".invalidDimensionsAreRejected()",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L33",
+      "_origin": "ast",
+      "id": "core_pixelboundstest_pixelboundstest_invaliddimensionsarerejected",
+      "community": 28,
+      "norm_label": ".invaliddimensionsarerejected()"
+    },
+    {
       "label": "RulesTest.kt",
       "file_type": "code",
       "source_file": "app/src/test/java/com/alexmollard/launcher/core/RulesTest.kt",
@@ -3277,7 +3407,7 @@
       "label": "Verification",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L53",
+      "source_location": "L55",
       "_origin": "ast",
       "id": "readme_verification",
       "community": 17,
@@ -3547,7 +3677,7 @@
       "label": "Practical limits",
       "file_type": "document",
       "source_file": "verification/results.md",
-      "source_location": "L31",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "verification_results_practical_limits",
       "community": 19,
@@ -3632,6 +3762,17 @@
       "source_location": "L18",
       "weight": 1.0,
       "context": "parameter_type",
+      "source": "widgets_fixturewidgetprovider_fixturewidgetprovider_onupdate",
+      "target": "app_src_debug_java_com_alexmollard_launcher_widgets_fixturewidgetprovider_kt_intarray",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/debug/java/com/alexmollard/launcher/widgets/FixtureWidgetProvider.kt",
+      "source_location": "L18",
+      "weight": 1.0,
+      "context": "parameter_type",
       "confidence_score": 1.0,
       "source": "widgets_fixturewidgetprovider_fixturewidgetprovider_onupdate",
       "target": "appwidgetmanager"
@@ -3646,17 +3787,6 @@
       "confidence_score": 1.0,
       "source": "widgets_fixturewidgetprovider_fixturewidgetprovider_onupdate",
       "target": "context"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "app/src/debug/java/com/alexmollard/launcher/widgets/FixtureWidgetProvider.kt",
-      "source_location": "L18",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "widgets_fixturewidgetprovider_fixturewidgetprovider_onupdate",
-      "target": "intarray"
     },
     {
       "relation": "calls",
@@ -3709,9 +3839,9 @@
       "source_location": "L34",
       "weight": 1.0,
       "context": "parameter_type",
-      "confidence_score": 1.0,
       "source": "widgets_fixturewidgetprovider_fixturewidgetprovider_ondeleted",
-      "target": "intarray"
+      "target": "app_src_debug_java_com_alexmollard_launcher_widgets_fixturewidgetprovider_kt_intarray",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -6268,6 +6398,114 @@
       "confidence_score": 1.0,
       "source": "core_localstore_localstore_updatetask",
       "target": "core_localstore_localstore_savetasks"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/PixelBounds.kt",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "core_pixelbounds",
+      "target": "core_pixelbounds_find",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/PixelBounds.kt",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "core_pixelbounds",
+      "target": "core_pixelbounds_pixelbounds",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/PixelBounds.kt",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "core_pixelbounds_find",
+      "target": "core_pixelbounds_pixelbounds",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/PixelBounds.kt",
+      "source_location": "L6",
+      "weight": 1.0,
+      "context": "field",
+      "source": "core_pixelbounds_pixelbounds",
+      "target": "app_src_main_java_com_alexmollard_launcher_core_pixelbounds_kt_int",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "core_pixelboundstest_pixelboundstest_nonsquareglyphkeepsitsoriginalaspectratio",
+      "target": "core_pixelbounds_pixelbounds"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "core_pixelboundstest_pixelboundstest_onepixelglyphhasnonzerobounds",
+      "target": "core_pixelbounds_pixelbounds"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "core_pixelboundstest_pixelboundstest_opaqueimageretainsfullbounds",
+      "target": "core_pixelbounds_pixelbounds"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "core_pixelboundstest_pixelboundstest_thresholdignoresfaintpaddingbutincludesedgepixels",
+      "target": "core_pixelbounds_pixelbounds"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/PixelBounds.kt",
+      "source_location": "L9",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "core_pixelbounds_find",
+      "target": "app_src_main_java_com_alexmollard_launcher_core_pixelbounds_kt_int",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/PixelBounds.kt",
+      "source_location": "L9",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "core_pixelbounds_find",
+      "target": "app_src_main_java_com_alexmollard_launcher_core_pixelbounds_kt_intarray",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -8980,6 +9218,76 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "core_pixelboundstest",
+      "target": "core_pixelboundstest_pixelboundstest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "core_pixelboundstest_pixelboundstest",
+      "target": "core_pixelboundstest_pixelboundstest_emptyimagehasnovisiblebounds",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "core_pixelboundstest_pixelboundstest",
+      "target": "core_pixelboundstest_pixelboundstest_invaliddimensionsarerejected",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "core_pixelboundstest_pixelboundstest",
+      "target": "core_pixelboundstest_pixelboundstest_nonsquareglyphkeepsitsoriginalaspectratio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "core_pixelboundstest_pixelboundstest",
+      "target": "core_pixelboundstest_pixelboundstest_onepixelglyphhasnonzerobounds",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "core_pixelboundstest_pixelboundstest",
+      "target": "core_pixelboundstest_pixelboundstest_opaqueimageretainsfullbounds",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "core_pixelboundstest_pixelboundstest",
+      "target": "core_pixelboundstest_pixelboundstest_thresholdignoresfaintpaddingbutincludesedgepixels",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "app/src/test/java/com/alexmollard/launcher/core/RulesTest.kt",
       "source_location": "L36",
       "weight": 1.0,
@@ -9289,9 +9597,9 @@
       "source_file": "verification/capture_screens.py",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "verification_capture_screens",
-      "target": "verification_capture_screens_home",
-      "confidence_score": 1.0
+      "target": "verification_capture_screens_home"
     },
     {
       "relation": "contains",
@@ -9299,9 +9607,9 @@
       "source_file": "verification/capture_screens.py",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "verification_capture_screens",
-      "target": "verification_capture_screens_shot",
-      "confidence_score": 1.0
+      "target": "verification_capture_screens_shot"
     },
     {
       "relation": "rationale_for",
@@ -9309,9 +9617,9 @@
       "source_file": "verification/capture_screens.py",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "verification_capture_screens_rationale_1",
-      "target": "verification_capture_screens",
-      "confidence_score": 1.0
+      "target": "verification_capture_screens"
     },
     {
       "relation": "calls",
@@ -9341,9 +9649,9 @@
       "source_file": "verification/check_font.py",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "verification_check_font_rationale_1",
-      "target": "verification_check_font",
-      "confidence_score": 1.0
+      "target": "verification_check_font"
     },
     {
       "relation": "contains",
@@ -9351,9 +9659,9 @@
       "source_file": "verification/check_offline.py",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "verification_check_offline",
-      "target": "verification_check_offline_prefs",
-      "confidence_score": 1.0
+      "target": "verification_check_offline_prefs"
     },
     {
       "relation": "rationale_for",
@@ -9361,9 +9669,9 @@
       "source_file": "verification/check_offline.py",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "verification_check_offline_rationale_1",
-      "target": "verification_check_offline",
-      "confidence_score": 1.0
+      "target": "verification_check_offline"
     },
     {
       "relation": "contains",
@@ -9451,9 +9759,9 @@
       "source_file": "verification/verify_launcher.py",
       "source_location": "L45",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "verification_verify_launcher",
-      "target": "verification_verify_launcher_wait_for",
-      "confidence_score": 1.0
+      "target": "verification_verify_launcher_wait_for"
     },
     {
       "relation": "rationale_for",
@@ -9549,9 +9857,9 @@
       "source_file": "verification/verify_launcher.py",
       "source_location": "L63",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "verification_verify_launcher_home",
-      "target": "verification_verify_launcher_tree",
-      "confidence_score": 1.0
+      "target": "verification_verify_launcher_tree"
     },
     {
       "relation": "calls",
@@ -9571,9 +9879,9 @@
       "source_file": "verification/verify_launcher.py",
       "source_location": "L48",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "verification_verify_launcher_wait_for",
-      "target": "verification_verify_launcher_find",
-      "confidence_score": 1.0
+      "target": "verification_verify_launcher_find"
     },
     {
       "relation": "contains",
@@ -9951,5 +10259,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "1d8cc53d208c249c6a7b9d1448e237b7c9ec34bb"
+  "built_at_commit": "c6fdd29a769a9b653bf2f8d824806a5096cc80b9"
 }
