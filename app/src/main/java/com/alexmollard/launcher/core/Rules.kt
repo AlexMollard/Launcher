@@ -1,0 +1,61 @@
+package com.alexmollard.launcher.core
+
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.ln
+
+data class AppEntry(val id: String, val packageName: String, val className: String, val label: String, val group: String)
+data class LaunchRecord(val appId: String, val lastUsed: Long, val count: Int)
+data class TaskItem(val id: String, val text: String, val done: Boolean = false)
+enum class Page { Home, Apps, Recents, Space }
+
+object Rules {
+    fun favourites(apps: List<AppEntry>, saved: List<String>?): List<AppEntry> {
+        if (saved != null) return saved.distinct().take(4).mapNotNull { id -> apps.find { it.id == id } }
+        val preferred = listOf("instagram", "messag", "firefox", "ironvellum").mapNotNull { term ->
+            apps.firstOrNull { it.packageName.contains(term, true) || it.label.contains(term, true) }
+        }
+        return (preferred + apps.filter { it.group in listOf("Social", "Everyday", "Fitness") } + apps).distinctBy { it.id }.take(4)
+    }
+    fun weatherRefreshDue(city: String, cachedCity: String?, fetchedAt: Long, now: Long, forced: Boolean): Boolean =
+        forced || city != cachedCity || fetchedAt <= 0 || now - fetchedAt >= 15 * 60_000 || fetchedAt > now
+    fun rank(apps: List<AppEntry>, history: List<LaunchRecord>, now: Long): List<AppEntry> {
+        val records = history.groupBy { it.appId }.mapValues { (_, rows) ->
+            LaunchRecord(rows.first().appId, rows.maxOf { it.lastUsed }, rows.maxOf { it.count })
+        }
+        val installed = apps.distinctBy { it.id }.filter { records.containsKey(it.id) }
+        val newest = installed.maxByOrNull { records.getValue(it.id).lastUsed }?.id
+        fun score(app: AppEntry): Double {
+            val record = records.getValue(app.id)
+            val age = (now - record.lastUsed).coerceAtLeast(0).toDouble()
+            // Frequency may shift nearby entries by at most 30 seconds; old habits decay.
+            val boost = (ln(record.count.coerceAtLeast(1).toDouble()) / ln(100.0)).coerceIn(0.0, 1.0) * 30_000 * exp(-age / 604_800_000)
+            return record.lastUsed.toDouble() + boost
+        }
+        return installed.sortedWith(compareByDescending<AppEntry> { it.id == newest }.thenByDescending { score(it) }.thenBy { it.id })
+    }
+
+    fun gesture(startX: Float, startY: Float, dx: Float, dy: Float, width: Float, height: Float, bottomInset: Float): Page? {
+        if (width <= 0 || height <= 0 || startX !in 0f..width || startY !in 0f..height || startY >= height - bottomInset.coerceAtLeast(0f)) return null
+        if (dx < -72f && abs(dx) > abs(dy) * 1.5f) return Page.Space
+        if (dy < -72f && abs(dy) > abs(dx) * 1.5f && startY >= height * .55f) {
+            return if (startX < width / 2) Page.Apps else Page.Recents
+        }
+        return null
+    }
+
+    fun group(packageName: String, label: String, category: Int): String {
+        val name = "$packageName $label".lowercase()
+        return when {
+            listOf("fitness", "workout", "ironvellum", "macrofactor", "health", "strava", "fitbit", "strong", "hevy").any(name::contains) -> "Fitness"
+            category == 0 -> "Games"
+            category == 1 || category == 2 || listOf("spotify", "youtube", "netflix", "music", "vlc", "audible").any(name::contains) -> "Media"
+            category == 4 || listOf("instagram", "whatsapp", "discord", "telegram", "messaging", "messages", "facebook", "signal", "snapchat", "reddit").any(name::contains) -> "Social"
+            category == 6 || listOf("maps", "uber", "transit", "waze", "tramtracker").any(name::contains) -> "Everyday"
+            category == 7 || listOf("calendar", "notes", "notion", "office", "docs", "mail", "outlook", "todo").any(name::contains) -> "Everyday"
+            listOf("browser", "firefox", "chrome", "internet", "camera", "phone", "dialer").any(name::contains) -> "Everyday"
+            listOf("calculator", "settings", "files", "camera", "clock", "chatgpt", "claude").any(name::contains) -> "Tools"
+            else -> "Other"
+        }
+    }
+}

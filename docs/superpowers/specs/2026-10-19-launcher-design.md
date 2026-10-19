@@ -65,4 +65,4 @@ Root access, replacement of Samsung's system task switcher, live screenshots of 
 
 ## Review status
 
-Independent builder check completed: nothing important left unresolved. Awaiting user review before product implementation. Visual and interaction design above comes from the approved conversation; implementation defaults are called out separately.
+Independent builder check completed: nothing important left unresolved. Approved by the user in chat before implementation. Visual and interaction design above comes from the approved conversation; implementation defaults are called out separately.

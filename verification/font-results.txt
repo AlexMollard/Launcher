@@ -1,0 +1,1 @@
+PASS At font_scale=2.0 Apps, search and Home remain available; content scrolls.

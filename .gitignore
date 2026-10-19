@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+**/build/
+local.properties
+.superpowers/
+verification/private/
+phone-home-capture.png
+*.hprof
+*.log
+verification/screenshots/
+__pycache__/
+graphify-out/cache/

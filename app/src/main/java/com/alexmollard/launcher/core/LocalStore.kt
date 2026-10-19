@@ -1,0 +1,89 @@
+package com.alexmollard.launcher.core
+
+import android.content.Context
+import com.alexmollard.launcher.content.City
+import com.alexmollard.launcher.content.FeedSource
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.UUID
+
+class LocalStore(context: Context) {
+    private val preferences = context.applicationContext.getSharedPreferences("launcher", Context.MODE_PRIVATE)
+    private val changes = MutableStateFlow(0)
+    val revision: StateFlow<Int> = changes
+    private fun changed() { changes.value += 1 }
+    private fun string(key: String, fallback: String = "") = preferences.getString(key, fallback).orEmpty()
+    private fun put(key: String, value: String?) { preferences.edit().putString(key, value).apply(); changed() }
+    private fun array(key: String): JSONArray = runCatching { JSONArray(string(key, "[]")) }.getOrDefault(JSONArray())
+    private fun strings(key: String): List<String> = array(key).let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }
+    private fun putStrings(key: String, values: Collection<String>) = put(key, JSONArray(values.toList()).toString())
+
+    var theme: String
+        get() = string("theme", "warm")
+        set(value) = put("theme", value.takeIf { it in setOf("warm", "cool", "light", "wallpaper") } ?: "warm")
+    var wallpaperUri: String
+        get() = string("wallpaperUri")
+        set(value) = put("wallpaperUri", value)
+    var favourites: List<String>
+        get() = strings("favourites")
+        set(value) = putStrings("favourites", value.distinct().take(4))
+    val favouritesConfigured: Boolean get() = preferences.contains("favourites")
+    var compactGroups: Set<String>
+        get() = strings("compactGroups").toSet()
+        set(value) = putStrings("compactGroups", value)
+    var groupOverrides: Map<String, String>
+        get() = runCatching { JSONObject(string("groups", "{}")).let { obj -> obj.keys().asSequence().associateWith { obj.getString(it) } } }.getOrDefault(emptyMap())
+        set(value) = put("groups", JSONObject(value).toString())
+    var recentCards: Boolean
+        get() = preferences.getBoolean("recentCards", false)
+        set(value) { preferences.edit().putBoolean("recentCards", value).apply(); changed() }
+    var city: City?
+        get() = runCatching { JSONObject(string("city")).let { City(it.getString("name"), it.getDouble("lat"), it.getDouble("lon")) } }.getOrNull()
+        set(value) = put("city", value?.let { JSONObject().put("name", it.name).put("lat", it.latitude).put("lon", it.longitude).toString() })
+    var feedSources: List<FeedSource>?
+        get() = if (!preferences.contains("feeds")) null else runCatching {
+            val a = array("feeds")
+            (0 until a.length()).map { a.getJSONObject(it).let { row -> FeedSource(row.getString("id"), row.getString("title"), row.getString("url"), row.getString("category")) } }
+        }.getOrDefault(emptyList())
+        set(value) {
+            if (value == null) { preferences.edit().remove("feeds").apply(); changed() }
+            else put("feeds", JSONArray().also { a -> value.forEach { a.put(JSONObject().put("id", it.id).put("title", it.title).put("url", it.url).put("category", it.category)) } }.toString())
+        }
+    var bookmarks: Set<String>
+        get() = strings("bookmarks").toSet()
+        set(value) = putStrings("bookmarks", value)
+
+    @Synchronized fun history(): List<LaunchRecord> = runCatching {
+        val a = array("history")
+        (0 until a.length()).map { a.getJSONObject(it).let { row -> LaunchRecord(row.getString("id"), row.getLong("at"), row.getInt("count").coerceAtLeast(1)) } }
+    }.getOrDefault(emptyList())
+    private fun saveHistory(rows: Collection<LaunchRecord>) = put("history", JSONArray().also { a -> rows.forEach { a.put(JSONObject().put("id", it.appId).put("at", it.lastUsed).put("count", it.count)) } }.toString())
+    @Synchronized fun recordLaunch(appId: String, at: Long = System.currentTimeMillis()) {
+        val rows = history().associateBy { it.appId }.toMutableMap()
+        val old = rows[appId]
+        rows[appId] = LaunchRecord(appId, maxOf(at, old?.lastUsed ?: 0), ((old?.count ?: 0).toLong() + 1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+        saveHistory(rows.values)
+    }
+    @Synchronized fun mergeUsage(records: List<LaunchRecord>) {
+        val old = history()
+        val cutoff = preferences.getLong("historyClearedAt", 0L)
+        val merged = (old + records.filter { it.lastUsed > cutoff }).groupBy { it.appId }.map { (id, rows) -> LaunchRecord(id, rows.maxOf { it.lastUsed }, rows.maxOf { it.count }) }
+        // Usage queries overlap: max avoids counting the same resumed activities repeatedly.
+        if (old.toSet() != merged.toSet()) saveHistory(merged)
+    }
+    @Synchronized fun clearHistory() {
+        preferences.edit().putLong("historyClearedAt", System.currentTimeMillis()).apply()
+        saveHistory(emptyList())
+    }
+    @Synchronized fun tasks(): List<TaskItem> = runCatching {
+        val a = array("tasks")
+        (0 until a.length()).map { a.getJSONObject(it).let { row -> TaskItem(row.getString("id"), row.getString("text"), row.optBoolean("done")) } }
+    }.getOrDefault(emptyList())
+    private fun saveTasks(rows: List<TaskItem>) = put("tasks", JSONArray().also { a -> rows.forEach { a.put(JSONObject().put("id", it.id).put("text", it.text).put("done", it.done)) } }.toString())
+    @Synchronized fun addTask(text: String) { if (text.isNotBlank()) saveTasks(tasks() + TaskItem(UUID.randomUUID().toString(), text.trim())) }
+    @Synchronized fun updateTask(id: String, text: String) { if (text.isNotBlank()) saveTasks(tasks().map { if (it.id == id) it.copy(text = text.trim()) else it }) }
+    @Synchronized fun toggleTask(id: String) = saveTasks(tasks().map { if (it.id == id) it.copy(done = !it.done) else it })
+    @Synchronized fun deleteTask(id: String) = saveTasks(tasks().filterNot { it.id == id })
+}

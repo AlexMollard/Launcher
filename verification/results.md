@@ -1,0 +1,33 @@
+# Verification record
+
+Build date: 19 October 2026. Application: `com.alexmollard.launcher`, debug 0.1.0. Final device under test: dedicated LauncherVerify AVD, emulator-5556, Android API 35, 1080 x 2340. The physical S25 Ultra was not connected.
+
+## Automated checks
+
+- `:app:assembleDebug`: passed.
+- `:app:testDebugUnitTest`: 37 tests, zero failures.
+- `:app:lintDebug`: zero errors. Non-blocking findings concern KTX suggestions, intentional synchronous widget journals, development-fixture strings, target/toolchain update suggestions and minor API conventions.
+- Tests cover long/deduplicated recents, removed apps, bounded frequency weighting, gesture regions/directions, group coverage, empty/custom favourites, weather freshness, bounded image reads, RSS/Atom input and malformed XML, balanced finite editions, stale-refresh policy, widget cancellation/configuration and provider sizing.
+- A fresh independent review identified stale weather, stale news feedback, and empty favourites being reset. Regression tests were added and all three behaviours corrected. Settings lists and Recents also capture the observed store revision before memoized screen lambdas.
+
+## Runtime checks
+
+- Installed and launched the debug APK without changing the default Home app or system wallpaper.
+- Left upward gesture opened Apps with no automatic keyboard. Explicit search found Camera and tapping the actual app result launched the real Camera activity.
+- Right upward gesture opened Recents with the actual Camera launch, and left horizontal swipe opened Your space.
+- Added a task through the native UI; it updated immediately and survived a launcher process restart.
+- Widget host: denied consent and cancelled configuration both removed pending allocations; completed configuration published a real RemoteViews instance.
+- Native widget button incremented its own counter from 0 to 1; height controls changed the hosted widget size.
+- Widget configuration survived rotation. Added a second native widget, resized and reordered it, then killed and restarted the launcher process. IDs, heights, order and the widget's own counter were restored; the restored button remained interactive. Removing the extra instance released its host ID.
+- A previous shared emulator session was interrupted by a VM exit and subsequently overlapped another application's instrumentation. Final verification used the separate LauncherVerify AVD without interfering with that test run.
+- City search and selection returned real Open-Meteo weather for the explicitly selected test city; settings and Home displayed the current reading with a fetched time. Manual refresh was exercised.
+- Warm, cool and light appearance controls changed the theme. At font_scale=2.0, Apps, search, Home and scrolling content remained available; font_scale was restored to 1.0 afterwards.
+- With emulator connectivity temporarily disabled, refreshing reading preserved the six cached stories and last successful fetch time, while displaying a stale-source warning. Original Wi-Fi and mobile-data settings were restored and a subsequent online refresh returned to a fresh edition.
+- Device cache inspection confirmed a six-story edition balanced across Games, Graphics and AI. Publishers may omit thumbnails or return missing-image errors; these entries fall back to typography rather than an empty hero block.
+- No launcher fatal exception occurred during the accepted final UI checks.
+
+See `widget-results.txt`, `ui-results.json`, `offline-results.txt` and `font-results.txt` for device evidence. Screenshots are kept locally under `verification/screenshots/`. `verify_launcher.py`, `check_offline.py`, `check_font.py` and `capture_screens.py` reproduce the focused checks on the dedicated AVD.
+
+## Practical limits
+
+No claim of physical-phone or actual Ironvellum-provider validation yet. Widget tests use a separate native debug provider with configuration, size negotiation and interaction. A real provider can expose different fixed dimensions or configuration requirements. Samsung navigation/task switching is unchanged. Work/private profiles and live task screenshots are not implemented.

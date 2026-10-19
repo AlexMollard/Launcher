@@ -1,0 +1,202 @@
+{
+  "app/build.gradle.kts": {
+    "mtime": 1792380671.0724764,
+    "ast_hash": "09b68e4cef74aa3c04f8f142730d315e",
+    "semantic_hash": ""
+  },
+  "app/src/debug/java/com/alexmollard/launcher/widgets/FixtureWidgetProvider.kt": {
+    "mtime": 1792380671.104852,
+    "ast_hash": "b9a472bbfc58546c4e135f1e4a78519b",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/MainActivity.kt": {
+    "mtime": 1792380671.1013496,
+    "ast_hash": "c2f6567bb0464a357fea077ed92a2e58",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/content/ContentRepository.kt": {
+    "mtime": 1792380671.1013496,
+    "ast_hash": "bd566566dca0a3b4d5a64d7ae4f6d47f",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/content/FeedParser.kt": {
+    "mtime": 1792380671.1013496,
+    "ast_hash": "b369a205f3c75669717314a1ac512c77",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/content/ReadingRefreshPolicy.kt": {
+    "mtime": 1792380671.1013496,
+    "ast_hash": "694a8510c8419ee5869226cac0ae726b",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/core/BoundedInput.kt": {
+    "mtime": 1792380671.1013496,
+    "ast_hash": "eded44a4a34d3da9227974521a944be4",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt": {
+    "mtime": 1792380671.1023493,
+    "ast_hash": "5e90b2b84f43ff3e4ed598156be47771",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/core/Rules.kt": {
+    "mtime": 1792380671.1023493,
+    "ast_hash": "067a903d8a4c0055b7102d9e8f4b1760",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/platform/Apps.kt": {
+    "mtime": 1792380671.1023493,
+    "ast_hash": "ed170b7ddb6832a709a7743ab7c62ce4",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt": {
+    "mtime": 1792380671.1023493,
+    "ast_hash": "f397ad1bc87733c02c995e44c82983dc",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt": {
+    "mtime": 1792380671.103349,
+    "ast_hash": "534441f0a5a27d3cf3f6dd445fcdf1db",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/ui/Settings.kt": {
+    "mtime": 1792380671.103349,
+    "ast_hash": "9ccdfe19bdd888cf65ec89f1722ed887",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/ui/Theme.kt": {
+    "mtime": 1792380671.103349,
+    "ast_hash": "237f8fafb18ce41498f2b8eec8f5db76",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/widgets/WidgetController.kt": {
+    "mtime": 1792380671.103349,
+    "ast_hash": "431526bc6ad851dc2dd97f4f6dc72605",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/widgets/WidgetRules.kt": {
+    "mtime": 1792380671.103349,
+    "ast_hash": "427cd18030112bbac2eac8d7b6e10ac3",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/widgets/WidgetSection.kt": {
+    "mtime": 1792380671.103349,
+    "ast_hash": "209c2aa5941959ad93934bca3e058d99",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/alexmollard/launcher/content/FeedParserTest.kt": {
+    "mtime": 1792380671.0973577,
+    "ast_hash": "d6d823891013ec846cfa1fe4d149e943",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/alexmollard/launcher/content/ReadingRefreshPolicyTest.kt": {
+    "mtime": 1792380671.0983572,
+    "ast_hash": "4e54a15d5ae4afeb7496cd3c1e872d04",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/alexmollard/launcher/core/BoundedInputTest.kt": {
+    "mtime": 1792380671.0983572,
+    "ast_hash": "2a5dd37b87feb3703ffb42c517ae0260",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/alexmollard/launcher/core/LauncherPolicyTest.kt": {
+    "mtime": 1792380671.0983572,
+    "ast_hash": "ab81ac161b4fb603afd7555d58589e23",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/alexmollard/launcher/core/RulesTest.kt": {
+    "mtime": 1792380671.09935,
+    "ast_hash": "7c54bcf609471c223e49ecddd04a2183",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/alexmollard/launcher/widgets/WidgetRulesTest.kt": {
+    "mtime": 1792380671.09935,
+    "ast_hash": "9653ad9fcdfab39d351cb58b90a38984",
+    "semantic_hash": ""
+  },
+  "build.gradle.kts": {
+    "mtime": 1792380671.0714712,
+    "ast_hash": "6f5ef14c3ba8d211fbee9b4527d44d4d",
+    "semantic_hash": ""
+  },
+  "gradlew": {
+    "mtime": 1789014667.0296967,
+    "ast_hash": "284af0dd295163ae6e203440ced8d3a0",
+    "semantic_hash": ""
+  },
+  "settings.gradle.kts": {
+    "mtime": 1792380671.0724764,
+    "ast_hash": "36e497a24a9c288320d1ed27f8657ee2",
+    "semantic_hash": ""
+  },
+  "tools/build.ps1": {
+    "mtime": 1792380671.0724764,
+    "ast_hash": "76d91fc8b8af88d373e523740dedf6a9",
+    "semantic_hash": ""
+  },
+  "verification/verify_launcher.py": {
+    "mtime": 1792380671.089834,
+    "ast_hash": "dc1cbd4d78b5a580454ece34e6c4ddbc",
+    "semantic_hash": ""
+  },
+  "verification/widget_probe.py": {
+    "mtime": 1792380671.089834,
+    "ast_hash": "c6023ba9eb269d860c4f04a01fbc5fe3",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1792380671.0714712,
+    "ast_hash": "b0e72bb44d2ccc7352caa53d5373add9",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-10-19-launcher.md": {
+    "mtime": 1792380671.096356,
+    "ast_hash": "5d03ca81e29692bca8b55a54d03c643b",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-10-19-launcher-design.md": {
+    "mtime": 1792380671.0973577,
+    "ast_hash": "2ba58e64998e9813cacc71f9085ebf19",
+    "semantic_hash": ""
+  },
+  "verification/results.md": {
+    "mtime": 1792380671.0888224,
+    "ast_hash": "d80787a1f969ffc4ae375a444bfc91a1",
+    "semantic_hash": ""
+  },
+  "verification/widget-results.txt": {
+    "mtime": 1792380671.089834,
+    "ast_hash": "501815b04d7c92e421d502c9a0a30a20",
+    "semantic_hash": ""
+  },
+  "verification/capture_screens.py": {
+    "mtime": 1792380671.0724764,
+    "ast_hash": "e271c635e1cc49fbdf536e331cd1f60d",
+    "semantic_hash": ""
+  },
+  "verification/check_font.py": {
+    "mtime": 1792380671.073801,
+    "ast_hash": "cdf0392a3fc34477a32583ca4ca69e91",
+    "semantic_hash": ""
+  },
+  "verification/check_offline.py": {
+    "mtime": 1792380671.073801,
+    "ast_hash": "4ecb869b5ec929d62aef0aea26f2ffdd",
+    "semantic_hash": ""
+  },
+  "verification/ui-results.json": {
+    "mtime": 1792380055.5646777,
+    "ast_hash": "f7face24d7c83f42c210f0cabb8b3782",
+    "semantic_hash": ""
+  },
+  "verification/font-results.txt": {
+    "mtime": 1792380671.0813253,
+    "ast_hash": "bcd7dbee9875bb18af22353f00651041",
+    "semantic_hash": ""
+  },
+  "verification/offline-results.txt": {
+    "mtime": 1792380671.0888224,
+    "ast_hash": "d9991010e0c862fa94de22244c1089bd",
+    "semantic_hash": ""
+  }
+}

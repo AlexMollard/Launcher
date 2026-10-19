@@ -1,0 +1,8 @@
+[
+  "Left upward gesture opens Apps without automatic keyboard",
+  "Explicit search and real Camera launching",
+  "Right upward gesture opens Recents containing actual app launch",
+  "Left horizontal gesture opens Your space; adding a task updates the screen",
+  "Task survives launcher process restart",
+  "No launcher fatal exception in crash buffer"
+]

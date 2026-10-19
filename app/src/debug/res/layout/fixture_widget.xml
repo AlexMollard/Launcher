@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp" android:gravity="center_vertical"
+    android:background="@drawable/fixture_widget_background">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Native Android widget" android:textColor="#F7ECDD" android:textSize="16sp" />
+    <TextView android:id="@+id/fixture_count" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Taps: 0" android:textColor="#F7ECDD" android:textSize="22sp" />
+    <Button android:id="@+id/fixture_increment" android:layout_width="wrap_content" android:layout_height="48dp"
+        android:text="Tap widget" android:contentDescription="Increment widget counter" />
+</LinearLayout>

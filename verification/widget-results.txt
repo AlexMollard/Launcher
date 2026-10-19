@@ -1,0 +1,35 @@
+Native widget verification - emulator-5554
+
+Passed against installed debug APK:
+- Android widget consent cancellation: pending id4 journal cleared to <map/>; no retained widget instance in AppWidgetHost 20261019.
+- Required provider configuration cancellation: pending id5 journal cleared to <map/>; no retained widget instance in host.
+- Successful bind + native configuration: id6 persisted as widgets [{id:6,height:136}], pending journal removed.
+- Real RemoteViews interaction: native TAP WIDGET button changed Taps:0 to Taps:1.
+- Native resize: Taller persisted height184 and visible view grew; Shorter restored height136 and view shrank. Widget counter retained Taps:1.
+- Screenshot saved as raw PNG bytes and visually inspected: verification/screenshots/widget.png.
+
+Found integration issue:
+- WidgetSection heading uses default LocalContentColor and renders black on charcoal. Root notified to provide theme content colour.
+
+Incomplete due host emulator VM exit:
+- Multiple widget reorder, persisted widget restoration after process death, setup activity recreation, explicit removal.
+- adb devices changed from emulator-5554 device to offline, then empty after serial-targeted adb reconnect.
+- qemu-system-x86_64 process no longer present. No source changes, reinstall, app data clear, default Home change, wallpaper change, or other app mutation performed.
+
+Post-restart read-only checkpoint:
+- Widget ID6 height136 and native counter count_6=1 survived the emulator restart and APK replacement.
+- Fresh UI verification is blocked by external Ironvellum instrumentation on the same AVD: shell app_process2674 runs am instrument ... com.ironvellum.app.test/androidx.test.runner.AndroidJUnitRunner. UiAutomationService is already registered.
+- Old fixed-path UI XML was stale; no post-restart UI assertions were accepted. Probe now uses unique XML names to reject stale snapshots.
+- No external instrumentation process was stopped or modified.
+
+Dedicated AVD final verification - emulator-5556 (LauncherVerify, API35):
+- Independent AVD used to avoid the external Ironvellum instrumentation on emulator5554. No further5554 operations performed.
+- Pending consent process interruption: journal id2/bind existed; launcher backgrounded, its own process killed via run-as because am kill retained it; pid disappearance observed. Returning through task recents cancelled setup safely and restored <map/> without an empty tile.
+- Required native configuration rotated to landscape, then completed successfully. Exactly one id3 widget published at height136, pending journal removed. Restored original system settings accelerometer_rotation=1, user_rotation=0.
+- Added second real native widget id4. Move down reordered [3,4] to [4,3]; Taller persisted id4 height184.
+- Published widget process restoration: backgrounded via HOME, am kill removed launcher pid4416 (pidof empty), resumed via normal LAUNCHER monkey intent, new pid5153. Actual UI and prefs restored exact order [id4 height184, id3 height136] and native counter3=1.
+- Native button remained functional after process restoration: Taps:1 to Taps:2.
+- Removed id4 via native edit UI. Persisted list only id3 height136; dumpsys AppWidgetHost20261019 widgets.size=1, proving ID release.
+- Crash buffer empty after checks.
+- Final fixture left visible in Your space for overall screenshots. verification/screenshots/widget.png replaced with new-build raw PNG showing counter2 and readable theme heading.
+- Emulator5556 UI lease released to root after final assertion; no source edits or APK replacement during these checks.
