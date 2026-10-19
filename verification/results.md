@@ -70,3 +70,16 @@ Worth a look uses consistent image/headline rows, complete headlines, quiet sour
 All launcher-owned dialogs use LauncherSheet with a flat bottom anchor, scrollable content, accessible dismissal, and a fixed action footer. Widget selection groups by app, searches both app/widget names, expands matching choices, and displays widget grid dimensions. App category selection uses chips. Emulator evidence: screenshots/widget-picker-grouped.png, widget-picker-search.png, home-menu-sheet.png, app-actions-sheet.png. Android's own permission/provider configuration screens remain managed by Android or the widget app.
 
 Build and lint passed; 55 unit tests passed with zero failures.
+
+
+## Apps performance, Proton, and UV
+
+Apps now composes individual lazy rows rather than whole categories. Icon rasterization and monochrome alpha trimming run in Apps.load on Dispatchers.IO; UI tiles reuse prepared bitmaps. In the same four-opening debug-emulator sample, median frame time improved from 42 ms to 28 ms, p95 from 85 ms to 69 ms, and reported janky frames from 49/81 to 30/106. These are emulator measurements, not physical-phone FPS guarantees. Short-flick and pause checks passed after the performance change.
+
+Your space now offers filtered Proton Calendar/VPN widget pickers plus an opt-in Proton Mail notification panel. Only exact ch.protonmail.android notifications are accepted; grouped summaries are excluded. Previews and PendingIntents stay in process memory, disappear on removal/disconnect, and are never logged/persisted. The panel shows up to three active alerts and opens the original content intent. The dedicated emulator verified connection, rejection of a shell notification, and clearing/disconnection after notification access was revoked. The physical phone requires the user's grant; its Android notification settings were opened after installation.
+
+Home shows the selected location's forecast UV maximum labelled UV peak today, using Open-Meteo daily uv_index_max with timezone=auto. Sydney's live forecast returned and displayed 8.0 in the emulator. Existing weather caches without UV migrate by refreshing.
+
+Pollen provider research: Google Pollen API supports Australia (grass/trees), has a 5,000 monthly free usage cap, and requires billing plus a key. Ambee also supports Australian pollen but requires a provider account/key. No pollen rating is fabricated; no billing/account was created and pollen integration is pending provider setup.
+
+Build, lint, and 56 unit tests passed. APK installed on S25 with existing data retained; no launch/runtime or refresh errors appeared in its process log.

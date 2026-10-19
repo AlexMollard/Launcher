@@ -59,6 +59,11 @@ class WidgetController(private val activity: ComponentActivity) {
             .sortedBy { it.loadLabel(activity.packageManager).lowercase() }
     }
 
+    fun addFor(packageName: String) {
+        add()
+        picker.value = picker.value?.filter { it.provider.packageName == packageName }
+    }
+
     internal fun appLabel(info: AppWidgetProviderInfo): String = runCatching {
         activity.packageManager.getApplicationInfo(info.provider.packageName, 0).loadLabel(activity.packageManager).toString()
     }.getOrDefault(info.provider.packageName)

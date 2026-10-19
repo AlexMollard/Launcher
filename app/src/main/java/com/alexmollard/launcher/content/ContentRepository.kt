@@ -59,18 +59,20 @@ class ContentRepository(context: Context) {
 
     suspend fun loadWeather(city: City): Weather = withContext(Dispatchers.IO) {
         require(city.latitude.isFinite() && city.latitude in -90.0..90.0 && city.longitude.isFinite() && city.longitude in -180.0..180.0)
-        val response = JSONObject(fetch("https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,weather_code&timeformat=unixtime"))
+        val response = JSONObject(fetch("https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,weather_code&daily=uv_index_max&timezone=auto&forecast_days=1&timeformat=unixtime"))
         val current = response.getJSONObject("current")
         val temperature = current.getDouble("temperature_2m")
         require(temperature.isFinite())
-        val result = Weather(city, temperature, weatherDescription(current.getInt("weather_code")), System.currentTimeMillis())
-        cache.edit().putString("weather", JSONObject().put("name", city.name).put("lat", city.latitude).put("lon", city.longitude).put("temp", temperature).put("description", result.description).put("fetched", result.fetchedAt).toString()).apply()
+        val result = Weather(city, temperature, weatherDescription(current.getInt("weather_code")), System.currentTimeMillis(),
+            response.optJSONObject("daily")?.optJSONArray("uv_index_max")?.optDouble(0)?.takeIf { it.isFinite() && it >= 0 })
+        cache.edit().putString("weather", JSONObject().put("name", city.name).put("lat", city.latitude).put("lon", city.longitude).put("temp", temperature).put("description", result.description).put("fetched", result.fetchedAt).put("uv", result.uvMax ?: JSONObject.NULL).toString()).apply()
         result
     }
 
     fun cachedWeather(): Weather? = runCatching {
         val item = JSONObject(cache.getString("weather", null) ?: return null)
-        Weather(City(item.getString("name"), item.getDouble("lat"), item.getDouble("lon")), item.getDouble("temp"), item.getString("description"), item.getLong("fetched"))
+        if (!item.has("uv")) return null
+        Weather(City(item.getString("name"), item.getDouble("lat"), item.getDouble("lon")), item.getDouble("temp"), item.getString("description"), item.getLong("fetched"), item.optDouble("uv").takeIf { it.isFinite() && it >= 0 })
     }.getOrNull()
 
     fun cachedStories(): List<Story> = decodeStories(cache.getString("edition", null))

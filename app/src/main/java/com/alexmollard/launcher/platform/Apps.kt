@@ -7,7 +7,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.graphics.drawable.AdaptiveIconDrawable
-import android.graphics.drawable.Drawable
+import android.graphics.Bitmap
+import androidx.core.graphics.drawable.toBitmap
+import com.alexmollard.launcher.core.PixelBounds
 import android.os.Build
 import android.os.Process
 import com.alexmollard.launcher.core.AppEntry
@@ -21,8 +23,8 @@ class Apps(context: Context) {
     private val appContext = context.applicationContext
     private val launcher = appContext.getSystemService(LauncherApps::class.java)
     private val profile = Process.myUserHandle()
-    private val icons = ConcurrentHashMap<String, Drawable.ConstantState>()
-    private val monochromes = ConcurrentHashMap<String, Drawable.ConstantState>()
+    data class PreparedIcon(val bitmap: Bitmap, val monochrome: Boolean)
+    private val icons = ConcurrentHashMap<String, PreparedIcon>()
 
     suspend fun load(): List<AppEntry> = withContext(Dispatchers.IO) {
         val activities = runCatching { launcher.getActivityList(null, profile) }.getOrDefault(emptyList())
@@ -30,22 +32,26 @@ class Apps(context: Context) {
             val component = info.componentName
             val id = component.flattenToString()
             val label = runCatching { info.label.toString() }.getOrDefault(component.packageName)
-            runCatching { info.getIcon(0) }.getOrNull()?.let { drawable ->
-                drawable.constantState?.let { icons[id] = it }
-                if (Build.VERSION.SDK_INT >= 33 && drawable is AdaptiveIconDrawable) {
-                    drawable.monochrome?.constantState?.let { monochromes[id] = it } ?: monochromes.remove(id)
+            runCatching {
+                val drawable = info.getIcon(0)
+                val mono = if (Build.VERSION.SDK_INT >= 33 && drawable is AdaptiveIconDrawable) drawable.monochrome else null
+                val rendered = (mono ?: drawable).toBitmap(96, 96)
+                val bitmap = if (mono == null) rendered else {
+                    val pixels = IntArray(rendered.width * rendered.height)
+                    rendered.getPixels(pixels, 0, rendered.width, 0, 0, rendered.width, rendered.height)
+                    val bounds = PixelBounds.find(pixels, rendered.width, rendered.height)
+                    if (bounds == null) rendered else Bitmap.createBitmap(rendered, bounds.left, bounds.top, bounds.width, bounds.height)
                 }
-            }
+                icons[id] = PreparedIcon(bitmap, mono != null)
+            }.onFailure { icons.remove(id) }
             AppEntry(id, component.packageName, component.className, label, Rules.group(component.packageName, label, info.applicationInfo.category))
         }.distinctBy { it.id }.sortedBy { it.label.lowercase() }
         val validIds = loaded.map { it.id }.toSet()
         icons.keys.retainAll(validIds)
-        monochromes.keys.retainAll(validIds)
         loaded
     }
 
-    fun icon(app: AppEntry): Drawable? = icons[app.id]?.newDrawable(appContext.resources)?.mutate()
-    fun monochrome(app: AppEntry): Drawable? = monochromes[app.id]?.newDrawable(appContext.resources)?.mutate()
+    fun preparedIcon(app: AppEntry): PreparedIcon? = icons[app.id]
 
     fun launch(app: AppEntry): Boolean = try {
         launcher.startMainActivity(ComponentName(app.packageName, app.className), profile, null, null)

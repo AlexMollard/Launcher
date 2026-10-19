@@ -9,6 +9,9 @@
         <intent><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent>
     </queries>
     <application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:label="Launcher" android:theme="@style/Theme.Launcher" android:icon="@drawable/ic_launcher" android:supportsRtl="true" android:usesCleartextTraffic="false">
+        <service android:name=".proton.ProtonNotificationService" android:label="Launcher · Proton Mail alerts" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+        </service>
         <activity android:name=".widgets.WidgetConfigurationActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
             <intent-filter>

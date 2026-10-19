@@ -65,6 +65,7 @@ import java.time.format.DateTimeFormatter
             Column {
                 Text(weather?.let { "${it.temperature.toInt()}°  ${it.description}" } ?: "Set up weather", color = p.ink, fontSize = 14.sp)
                 weather?.let { Text("${it.city.name.substringBefore(',')} · ${Instant.ofEpochMilli(it.fetchedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))}", color = p.muted, fontSize = 11.sp) }
+                weather?.uvMax?.let { Text("UV peak today · ${String.format(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], "%.1f", it)}", color = p.muted, fontSize = 11.sp) }
             }
         }
         if (guide) Text("Swipe up left for Apps · right for Recents\nSwipe right for Your space · down for notifications",
@@ -84,29 +85,18 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable fun AppTile(activity: MainActivity, app: AppEntry, p: Palette, label: Boolean = true, modifier: Modifier = Modifier, click: () -> Unit, longClick: () -> Unit) {
-    val mono = remember(app.id, app.label) { activity.apps.monochrome(app) }
-    val genericIcon = remember(app.packageName, mono) {
-        if (mono != null) null else when (app.packageName) {
-            "com.android.camera", "com.android.camera2", "com.sec.android.app.camera" -> Icons.Outlined.CameraAlt
-            "com.android.documentsui", "com.google.android.documentsui" -> Icons.Outlined.Folder
-            "com.android.settings" -> Icons.Outlined.Settings
-            else -> null
-        }
+    val prepared = activity.apps.preparedIcon(app)
+    val mono = prepared?.monochrome == true
+    val genericIcon = if (mono) null else when (app.packageName) {
+        "com.android.camera", "com.android.camera2", "com.sec.android.app.camera" -> Icons.Outlined.CameraAlt
+        "com.android.documentsui", "com.google.android.documentsui" -> Icons.Outlined.Folder
+        "com.android.settings" -> Icons.Outlined.Settings
+        else -> null
     }
-    val icon = remember(app.id, app.label, genericIcon) { if (genericIcon != null) null else mono ?: activity.apps.icon(app) }
-    val bitmap = remember(icon, mono) { runCatching {
-        val rendered = icon?.toBitmap(96, 96) ?: return@runCatching null
-        if (mono == null) rendered.asImageBitmap() else {
-            // Adaptive monochrome layers include safe-zone padding; trim alpha only, never stretch a logo.
-            val pixels = IntArray(rendered.width * rendered.height)
-            rendered.getPixels(pixels, 0, rendered.width, 0, 0, rendered.width, rendered.height)
-            val bounds = PixelBounds.find(pixels, rendered.width, rendered.height) ?: return@runCatching null
-            Bitmap.createBitmap(rendered, bounds.left, bounds.top, bounds.width, bounds.height).asImageBitmap()
-        }
-    }.getOrNull() }
+    val bitmap = remember(prepared, genericIcon) { if (genericIcon == null) prepared?.bitmap?.asImageBitmap() else null }
     Column(modifier.clip(RoundedCornerShape(10.dp)).combinedClickable(onClick = click, onLongClick = longClick)
         .semantics { contentDescription = app.label }.padding(horizontal = 3.dp, vertical = if (label) 10.dp else 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (bitmap != null) Image(bitmap, null, Modifier.size(if (label) 26.dp else 23.dp), contentScale = ContentScale.Fit, colorFilter = if (mono != null) ColorFilter.tint(p.ink) else null)
+        if (bitmap != null) Image(bitmap, null, Modifier.size(if (label) 26.dp else 23.dp), contentScale = ContentScale.Fit, colorFilter = if (mono) ColorFilter.tint(p.ink) else null)
         else Icon(genericIcon ?: Icons.Outlined.Apps, null, Modifier.size(if (label) 26.dp else 23.dp), tint = p.ink)
         if (label) { Spacer(Modifier.height(9.dp)); Text(app.label, color = p.ink, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp) }
     }
@@ -134,7 +124,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         Spacer(Modifier.height(14.dp))
         TextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Find an app", fontSize = 14.sp) }, leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) }, shape = RoundedCornerShape(6.dp), colors = TextFieldDefaults.colors(focusedContainerColor = p.ink.copy(alpha = .07f), unfocusedContainerColor = p.ink.copy(alpha = .04f), focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { TextButton(onClick = { all = !all }) { Text(if (all) "Grouped apps" else "All apps") } }
-        val filtered = apps.filter { it.label.contains(query, true) || it.packageName.contains(query, true) }
+        val filtered = remember(apps, query) { apps.filter { it.label.contains(query, true) || it.packageName.contains(query, true) } }
         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
             if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (!loading && filtered.isEmpty()) item { QuietMessage(if (query.isBlank()) "No launchable apps found." else "No apps match “$query”.", p) }
@@ -144,20 +134,30 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                 val populated = groups.map { group -> group to filtered.filter { (overrides[it.id] ?: it.group) == group } }.filter { it.second.isNotEmpty() }
                 val fullWidth = populated.filter { it.second.size > 2 }.map { listOf(it) }
                 val sections = fullWidth.take(1) + populated.filter { it.second.size <= 2 }.chunked(2) + fullWidth.drop(1)
-                items(sections) { section ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        section.forEach { (group, members) ->
-                            Column(Modifier.weight(1f)) {
+                sections.forEach { section ->
+                    item(key = "heading:" + section.joinToString { it.first }) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            section.forEach { (group, members) ->
                                 val compact = group in compactGroups
-                                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable {
-                                    activity.store.compactGroups = if (compact) activity.store.compactGroups - group else activity.store.compactGroups + group
-                                }, verticalAlignment = Alignment.CenterVertically) {
-                                    Text(group.uppercase(), Modifier.weight(1f), color = p.muted, fontSize = 10.sp, letterSpacing = 1.4.sp)
-                                    Icon(if (compact) Icons.Outlined.ExpandMore else Icons.Outlined.ExpandLess, if (compact) "Expand $group" else "Collapse $group", tint = p.muted.copy(alpha = .6f), modifier = Modifier.size(16.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable {
+                                        activity.store.compactGroups = if (compact) activity.store.compactGroups - group else activity.store.compactGroups + group
+                                    }, verticalAlignment = Alignment.CenterVertically) {
+                                        Text(group.uppercase(), Modifier.weight(1f), color = p.muted, fontSize = 10.sp, letterSpacing = 1.4.sp)
+                                        Icon(if (compact) Icons.Outlined.ExpandMore else Icons.Outlined.ExpandLess, if (compact) "Expand $group" else "Collapse $group", tint = p.muted.copy(alpha = .6f), modifier = Modifier.size(16.dp))
+                                    }
+                                    if (compact) Text(members.take(4).joinToString(" · ") { it.label }, Modifier.fillMaxWidth().clickable { activity.store.compactGroups -= group }.padding(bottom = 12.dp), color = p.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
-                                if (compact) Text(members.take(4).joinToString(" · ") { it.label }, Modifier.fillMaxWidth().clickable { activity.store.compactGroups -= group }.padding(bottom = 12.dp), color = p.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                else members.sortedBy { it.label.lowercase() }.chunked(if (section.size == 2) 2 else 4).forEach { row ->
-                                    AppRow(activity, row, p, launch, edit, columns = if (section.size == 2) 2 else 4)
+                            }
+                        }
+                    }
+                    val columns = if (section.size == 2) 2 else 4
+                    val rows = section.map { (group, members) -> if (group in compactGroups) emptyList() else members.chunked(columns) }
+                    items(rows.maxOf { it.size }, key = { index -> "row:" + section.joinToString { it.first } + ":$index" }) { index ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            rows.forEach { groupRows ->
+                                Box(Modifier.weight(1f)) {
+                                    groupRows.getOrNull(index)?.let { AppRow(activity, it, p, launch, edit, columns) }
                                 }
                             }
                         }
@@ -249,6 +249,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             }
         }
         item { WidgetSection(activity.widgets) }
+        item { com.alexmollard.launcher.proton.ProtonSection(activity, p, message) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 22.sp)
