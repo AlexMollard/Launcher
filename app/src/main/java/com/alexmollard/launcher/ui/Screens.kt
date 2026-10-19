@@ -178,6 +178,8 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
 @Composable fun RecentsScreen(activity: MainActivity, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit, listState: LazyListState = rememberLazyListState()) {
     val revision by activity.store.revision.collectAsState()
     val cards = remember(revision) { activity.store.recentCards }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val visible = if (expanded) apps else apps.take(12)
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp)) {
         Spacer(Modifier.height(16.dp))
         PageHeader("Recents", p, back, settings) {
@@ -186,13 +188,20 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         Text("Recently opened", Modifier.padding(top = 6.dp), color = p.muted, fontSize = 11.sp)
         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp)) {
             if (apps.isEmpty()) item { QuietMessage("Your history starts when you open an app. There’s no eight-app limit.", p) }
-            if (cards) items(apps, key = { it.id }) { app ->
+            if (cards) items(visible, key = { it.id }) { app ->
                 Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(12.dp)).background(p.ink.copy(alpha = .05f)).clickable { launch(app) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     AppTile(activity, app, p, false, Modifier.width(48.dp), { launch(app) }, { edit(app) })
                     Column(Modifier.weight(1f).padding(start = 12.dp)) { Text(app.label, color = p.ink); Text("Open app", color = p.muted, fontSize = 12.sp) }
                     IconButton(onClick = { edit(app) }) { Icon(Icons.Outlined.MoreHoriz, "Options for ${app.label}", tint = p.muted) }
                 }
-            } else items(apps.chunked(4)) { row -> AppRow(activity, row, p, launch, edit) }
+            } else items(visible.chunked(4), key = { row -> row.first().id }) { row ->
+                Box(Modifier.padding(bottom = 18.dp)) { AppRow(activity, row, p, launch, edit) }
+            }
+            if (apps.size > 12) item {
+                TextButton(onClick = { expanded = !expanded }) {
+                    Text(if (expanded) "Show less" else "Show more history", color = p.muted, fontSize = 12.sp)
+                }
+            }
             if (!activity.apps.hasUsageAccess()) item { TextButton(onClick = activity::requestUsageAccess, modifier = Modifier.padding(top = 20.dp)) { Text("Include apps opened elsewhere", fontSize = 11.sp, color = p.muted) } }
         }
     }
@@ -275,13 +284,13 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     val saved = remember(revision, story.id) { story.id in activity.store.bookmarks }
     fun open() { if (!activity.open(Intent(Intent.ACTION_VIEW, Uri.parse(story.url)))) message("No browser is available to open this story.") }
     Column(Modifier.fillMaxWidth()) {
-        if (featured) ArticleImage(story.imageUrl, p, Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(10.dp)).clickable { open() }, hideUnavailable = true)
+        if (featured) ArticleImage(activity, story, p, Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(10.dp)).clickable { open() }, hideUnavailable = true)
         Row(Modifier.padding(top = if (featured) 12.dp else 0.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f).clickable { open() }) {
                 Text("${story.category.uppercase()} · ${story.source}", color = p.accent, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(story.title, Modifier.padding(top = 5.dp), color = p.ink, fontFamily = FontFamily.Serif, fontSize = if (featured) 21.sp else 17.sp, lineHeight = if (featured) 26.sp else 22.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
-            if (!featured) ArticleImage(story.imageUrl, p, Modifier.padding(start = 10.dp).size(width = 80.dp, height = 66.dp).clip(RoundedCornerShape(8.dp)).clickable { open() }, hideUnavailable = true)
+            if (!featured) ArticleImage(activity, story, p, Modifier.padding(start = 10.dp).size(width = 80.dp, height = 66.dp).clip(RoundedCornerShape(8.dp)).clickable { open() }, hideUnavailable = true)
             IconButton(onClick = {
                 if (!saved) activity.content.archiveStory(story)
                 activity.store.bookmarks = if (saved) activity.store.bookmarks - story.id else activity.store.bookmarks + story.id
@@ -292,22 +301,25 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     }
 }
 
-@Composable private fun ArticleImage(url: String?, p: Palette, modifier: Modifier, hideUnavailable: Boolean = false) {
-    var image by remember(url) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(url) { if (url != null) image = withContext(Dispatchers.IO) { runCatching {
-        if (!url.startsWith("https://")) return@runCatching null
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.connectTimeout = 4000; connection.readTimeout = 4000; connection.instanceFollowRedirects = false
-        try {
-            if (connection.responseCode != 200) null else {
-                val bytes = connection.inputStream.use { readLimited(it, 2_000_000) }
+private val articleBitmaps = object : android.util.LruCache<String, Bitmap>(12 * 1024 * 1024) {
+    override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+}
+
+@Composable private fun ArticleImage(activity: MainActivity, story: Story, p: Palette, modifier: Modifier, hideUnavailable: Boolean = false) {
+    var image by remember(story.id) { mutableStateOf(articleBitmaps.get(story.id)) }
+    LaunchedEffect(story.id, story.imageUrl) {
+        if (image == null) image = withContext(Dispatchers.IO) {
+            val url = activity.content.storyImage(story) ?: return@withContext null
+            runCatching {
+                val bytes = fetchBytes(url)
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
                 val sample = generateSequence(1) { it * 2 }.first { maxOf(bounds.outWidth, bounds.outHeight) / it <= 1024 }
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
-            }
-        } finally { connection.disconnect() }
-    }.getOrNull() } }
+                    ?.also { articleBitmaps.put(story.id, it) }
+            }.getOrNull()
+        }
+    }
     // Missing publisher images should not leave a large empty block in the reading layout.
     if (image == null && hideUnavailable) return
     Box(modifier.background(p.accent.copy(alpha = .12f)), contentAlignment = Alignment.Center) {

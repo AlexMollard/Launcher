@@ -36,6 +36,17 @@ class ContentRepository(context: Context) {
         FeedSource("ai", "Hugging Face", "https://huggingface.co/blog/feed.xml", "AI")
     )
 
+    suspend fun storyImage(story: Story): String? = withContext(Dispatchers.IO) {
+        story.imageUrl?.let { return@withContext it }
+        val key = "image:${story.id}"
+        if (cache.contains(key)) return@withContext cache.getString(key, null)?.takeIf { it.isNotBlank() }
+        try {
+            val image = articleImage(fetch(story.url), story.url)
+            cache.edit().putString(key, image.orEmpty()).apply()
+            image
+        } catch (_: IOException) { null }
+    }
+
     suspend fun searchCities(query: String): List<City> = withContext(Dispatchers.IO) {
         if (query.trim().length < 2) return@withContext emptyList()
         val encoded = URLEncoder.encode(query.trim().take(120), "UTF-8")
@@ -196,7 +207,9 @@ class ContentRepository(context: Context) {
 }
 
 /** HTTPS only, bounded redirects, compressed/declared bodies bounded after decoding. */
-internal fun fetch(address: String): String {
+internal fun fetch(address: String): String = fetchBytes(address).toString(Charsets.UTF_8)
+
+internal fun fetchBytes(address: String): ByteArray {
     var next = safeHttpsUrl(address) ?: throw IOException("Only public HTTPS sources are supported")
     repeat(4) {
         val connection = URI(next).toURL().openConnection() as HttpURLConnection
@@ -227,7 +240,7 @@ internal fun fetch(address: String): String {
                     output.toByteArray()
                 }
                 if (bytes.size > 2_000_000) throw IOException("Source exceeds 2 MB limit")
-                return bytes.toString(Charsets.UTF_8)
+                return bytes
             }
         } finally { connection.disconnect() }
     }

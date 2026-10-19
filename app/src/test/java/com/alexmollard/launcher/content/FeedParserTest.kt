@@ -53,6 +53,16 @@ class FeedParserTest {
         assertEquals("game0", edition.first().title)
     }
 
+    @Test fun `feed embedded images resolve relative paths`() {
+        val xml = """<rss><channel><item><title>Image</title><link>https://example.org/article</link><description><![CDATA[<img src="/photo.jpg">]]></description></item></channel></rss>"""
+        assertEquals("https://example.org/photo.jpg", FeedParser.parse(xml, games).single().imageUrl)
+    }
+    @Test fun `publisher metadata supports entities relative URLs and rejects unsafe images`() {
+        assertEquals("https://example.org/photo.jpg?a=1&b=2", articleImage("""<meta content='/photo.jpg?a=1&amp;b=2' property='og:image'>""", "https://example.org/story"))
+        assertEquals("https://example.org/twitter.jpg", articleImage("""<meta property='og:image' content='http://unsafe.org/a'><meta name='twitter:image' content='/twitter.jpg'>""", "https://example.org/story"))
+        assertNull(articleImage("<img src='/unrelated-ad.jpg'>", "https://example.org/story"))
+    }
+
     private fun story(title: String, category: String, time: Long) =
         Story(title, title, "https://example.org/$title", "Example", category, time, null)
 }

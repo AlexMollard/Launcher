@@ -7,7 +7,8 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -25,8 +27,6 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.unit.IntOffset
-import kotlin.math.roundToInt
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -114,7 +114,7 @@ import kotlinx.coroutines.withContext
             isAppearanceLightNavigationBars = p.light
         }
     }
-    BackHandler(enabled = settings || page != Page.Home || drawer.page != null) {
+    BackHandler {
         if (settings) settings = false else navigate(Page.Home)
     }
     val widgetMessage by activity.widgets.message.collectAsState()
@@ -134,8 +134,10 @@ import kotlinx.coroutines.withContext
             drawer.page?.let { current ->
                 val list = rememberLazyListState()
                 Box(Modifier.fillMaxSize().panelDismissGestures(drawer, list)) {
-                    Box(Modifier.fillMaxSize().offset { if (current == Page.Space) IntOffset((-(1f - drawer.progress) * drawer.width).roundToInt(), 0)
-                        else IntOffset(0, ((1f - drawer.progress) * drawer.height).roundToInt()) }) {
+                    Box(Modifier.fillMaxSize().graphicsLayer {
+                        translationX = if (current == Page.Space) -(1f - drawer.progress) * drawer.width else 0f
+                        translationY = if (current == Page.Space) 0f else (1f - drawer.progress) * drawer.height
+                    }) {
                         WallpaperBackdrop(wallpaper, true, p)
                         when (current) {
                             Page.Apps -> AppsScreen(activity, installed, loading, p, launch, { editApp = it }, { drawer.close() }, { settings = true }, list)
@@ -190,39 +192,50 @@ import kotlinx.coroutines.withContext
 fun Modifier.homeGestures(density: Float, bottomInset: Float, drawer: PageMotion, notifications: () -> Unit): Modifier {
     val latestNotifications by rememberUpdatedState(notifications)
     return pointerInput(density, bottomInset, drawer) {
-        var start = Offset.Zero
-        var delta = Offset.Zero
-        var target: Page? = null
-        var notified = false
-        val velocity = VelocityTracker()
-        var lastMoveMillis = 0L
-        detectDragGestures(onDragStart = {
-            start = it; delta = Offset.Zero; target = null; notified = false; velocity.resetTracking()
-        }, onDrag = { change, amount ->
-            lastMoveMillis = android.os.SystemClock.uptimeMillis()
-            velocity.addPosition(change.uptimeMillis, change.position)
-            delta += amount
-            if (target == null && !notified && Rules.opensNotifications(start.y / density, delta.x / density, delta.y / density, size.height / density, bottomInset)) {
-                notified = true
-                latestNotifications()
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            val start = down.position
+            var last = start
+            var target: Page? = null
+            var notified = false
+            var released = false
+            val velocity = VelocityTracker()
+            velocity.addPosition(down.uptimeMillis, start)
+            try {
+                do {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    velocity.addPosition(change.uptimeMillis, change.position)
+                    val total = change.position - start
+                    val amount = change.position - last
+                    last = change.position
+                    if (!change.pressed) {
+                        target?.let {
+                            val speed = velocity.calculateVelocity()
+                            drawer.release(if (it == Page.Space) -speed.x else speed.y)
+                        }
+                        released = true
+                        break
+                    }
+                    if (change.isConsumed && target == null) break
+                    if (target == null && !notified && total.getDistance() > viewConfiguration.touchSlop) {
+                        if (Rules.opensNotifications(start.y / density, total.x / density, total.y / density, size.height / density, bottomInset)) {
+                            notified = true
+                            latestNotifications()
+                        } else {
+                            target = Rules.gesture(start.x / density, start.y / density, total.x / density, total.y / density,
+                                size.width / density, size.height / density, bottomInset)
+                            target?.let {
+                                drawer.begin(it)
+                                drawer.drag(if (it == Page.Space) -total.x else total.y)
+                            }
+                        }
+                    } else if (target != null) drawer.drag(if (target == Page.Space) -amount.x else amount.y)
+                    if (target != null || notified) change.consume()
+                } while (event.changes.any { it.pressed })
+            } finally {
+                if (target != null && !released) drawer.release(0f)
             }
-            if (target == null && !notified) {
-                target = Rules.gesture(start.x / density, start.y / density, delta.x / density, delta.y / density,
-                    size.width / density, size.height / density, bottomInset)
-                if (target != null) {
-                    drawer.begin(target!!)
-                    drawer.drag(if (target == Page.Space) -delta.x else delta.y)
-                }
-            } else if (target != null) drawer.drag(if (target == Page.Space) -amount.x else amount.y)
-            if (target != null || notified) change.consume()
-        }, onDragEnd = {
-            if (target != null) {
-                val v = velocity.calculateVelocity()
-                val speed = if (android.os.SystemClock.uptimeMillis() - lastMoveMillis > 120L) 0f else if (target == Page.Space) -v.x else v.y
-                drawer.release(speed)
-            }
-        }, onDragCancel = {
-            if (target != null) drawer.release(0f)
-        })
+        }
     }
 }

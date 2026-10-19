@@ -46,3 +46,14 @@ On the refined emulator build, verified category collapse/expand, the All apps t
 The final gesture build passed 51 unit tests and lint with zero errors. Regression tests first reproduced delayed drawer recognition and the old Space direction. Apps and Recents now track upward movement before release and support downward dismissal, including from the list once it reaches the top. Your space is now on the left of Home, opening with a rightward drag and closing with a leftward drag. Motion reverses before release and settles using distance and velocity. Home swipe-down expands the native notification shade with EXPAND_STATUS_BAR; Home swipe-left remains unassigned.
 
 Dedicated-emulator checks in `check_drawer.py` and `check_home_swipes.py` passed: captured panels while the pointer remained down; verified reversal/cancellation, one-to-one closing distance, normal app-list scrolling before dismissal, both drawer directions, Space opening/closing, unused Home-left, and the actual SystemUI NotificationShade window. Evidence screenshots are `drawer-opening-held.png`, `drawer-closing-held.png`, `space-opening-held.png`, and `space-closing-held.png` under the ignored screenshots directory. No physical-phone data was used. The S25 disconnected during this iteration; this gesture build has not yet been installed there.
+
+
+## Phone feedback: gestures, Recents, and article images
+
+The S25 was still using One UI Home as its default. The user selected Personal Launcher in Android Home settings and confirmed the Home gesture works; the HOME role was then verified as com.alexmollard.launcher.
+
+Panel translation now uses a graphics layer. Home gesture routing uses the original touch-down coordinates, correcting an observed missed fast opening in the emulator. Recents initially shows 12 entries with extra row spacing and a Show more history control; stored history is unchanged. Back on Home stays on Home.
+
+Feed description images and publisher Open Graph/Twitter images are supported. Image fetches use the existing bounded HTTPS redirect handling and decoded images have a 12 MB memory cache. Two new parser tests cover embedded images, relative metadata URLs, HTML entities, and unsafe image rejection. Real publisher images were visually confirmed on the dedicated emulator (screenshots/polish-reading.png); stories without an available publisher image remain text-only.
+
+Final build: 53 unit tests passed, lint passed, and both check_drawer.py and check_home_swipes.py passed on emulator-5556. The APK was installed with replacement on the S25 and launched successfully, with no AndroidRuntime errors for its process. Perceived smoothness still needs the user's assessment on the physical phone.

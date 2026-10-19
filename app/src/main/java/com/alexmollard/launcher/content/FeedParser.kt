@@ -54,8 +54,9 @@ internal object FeedParser {
                 }
                 val media = entry.getElementsByTagNameNS("*", "thumbnail")
                 val image = (media.item(0) as? Element)?.getAttribute("url")?.let { resolve(source.url, it) }
-                    ?: children.firstOrNull { (it.localName == "enclosure" || it.localName == "content") && it.getAttribute("type").startsWith("image/") }?.getAttribute("url")?.let { resolve(source.url, it) }
-                Story(canonicalUrl(url), title, url, source.title, source.category, time, image)
+                    ?: children.firstOrNull { (it.localName == "enclosure" || it.localName == "content") && (it.getAttribute("type").startsWith("image/") || it.getAttribute("medium") == "image") }?.getAttribute("url")?.let { resolve(source.url, it) }
+                Story(canonicalUrl(url), title, url, source.title, source.category, time, image
+                    ?: articleImage(text("encoded", "description", "content", "summary"), url, embedded = true))
             }
         }.getOrDefault(emptyList())
     }
@@ -95,4 +96,13 @@ internal fun selectEdition(stories: List<Story>, limit: Int = 6): List<Story> {
         if (!added) break
     }
     return result
+}
+
+/** Publisher metadata wins; feed body images are a fallback only inside the feed itself. */
+internal fun articleImage(html: String, base: String, embedded: Boolean = false): String? {
+    val doc = org.jsoup.Jsoup.parse(html, base)
+    val metadata = doc.select("meta[property=og:image], meta[name=twitter:image]")
+        .map { it.absUrl("content") }
+    val candidates = metadata + if (embedded) doc.select("img[src]").map { it.absUrl("src") } else emptyList()
+    return candidates.firstNotNullOfOrNull(::safeHttpsUrl)
 }
