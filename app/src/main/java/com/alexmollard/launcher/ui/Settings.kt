@@ -2,6 +2,9 @@ package com.alexmollard.launcher.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -25,7 +28,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-@Composable fun SettingsScreen(activity: MainActivity, p: Palette, weather: Weather?, refreshWeather: () -> Unit, back: () -> Unit, refreshNews: () -> Unit, message: (String) -> Unit) {
+@Composable fun SettingsScreen(activity: MainActivity, p: Palette, weather: Weather?, refreshWeather: () -> Unit, back: () -> Unit, refreshNews: () -> Unit, message: (String) -> Unit, initialSection: String = "") {
     val scope = rememberCoroutineScope()
     val store = activity.store
     val revision by store.revision.collectAsState()
@@ -42,74 +45,117 @@ import java.util.UUID
     var category by remember { mutableStateOf("Graphics") }
     var sourceError by remember { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().backgroundForSettings(p)) {
-        LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(horizontal = 24.dp, vertical = 22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            item { PageHeader("Make it yours", p, back, back) }
-            item {
-                SectionLabel("APPEARANCE", p)
-                AppearanceSettings(activity, p, currentTheme, store.wallpaperUri)
+    var section by rememberSaveable(initialSection) { mutableStateOf(initialSection) }
+    fun goBack() { if (section.isNotBlank()) section = "" else back() }
+    BackHandler(onBack = ::goBack)
+    val title = when (section) {
+        "appearance" -> "Appearance"
+        "weather" -> "Weather"
+        "space" -> "Your space"
+        "apps" -> "Apps & gestures"
+        "reading" -> "Reading sources"
+        "saved" -> "Saved stories"
+        else -> "Settings"
+    }
+    Box(Modifier.fillMaxSize().background(p.surface)) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+            Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 24.dp, top = 10.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = ::goBack) { Icon(Icons.Outlined.ArrowBack, "Back", tint = p.ink) }
+                Text(title, color = p.ink, fontFamily = FontFamily.Serif, fontSize = 27.sp, lineHeight = 35.sp)
             }
-            item {
-                SectionLabel("WEATHER", p)
-                Text(selectedCity?.name ?: "Choose your city", color = p.ink)
-                OutlinedTextField(cityQuery, { cityQuery = it }, label = { Text("City name") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                TextButton(enabled = cityQuery.trim().length >= 2 && !findingCity, onClick = {
-                    findingCity = true
-                    scope.launch {
-                        try { cities = activity.content.searchCities(cityQuery); if (cities.isEmpty()) message("No matching cities found.") }
-                        catch (_: Exception) { message("Couldn’t search cities. Check your connection.") }
-                        finally { findingCity = false }
+            key(section) {
+                LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    when (section) {
+                        "appearance" -> item { AppearanceSettings(activity, p, currentTheme, store.wallpaperUri) }
+                        "weather" -> {
+                            item {
+                                MenuLabel("HOME WEATHER")
+                                Text(selectedCity?.name ?: "Choose your city", color = p.ink, fontSize = 21.sp)
+                                weather?.let { current ->
+                                    Text("${current.temperature.toInt()}° · ${current.description}\nUpdated ${Instant.ofEpochMilli(current.fetchedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM, HH:mm"))}", color = p.muted, fontSize = 13.sp, lineHeight = 20.sp)
+                                }
+                            }
+                            item {
+                                OutlinedTextField(cityQuery, { cityQuery = it.take(120) }, label = { Text("City name") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                                MenuAction(if (findingCity) "Searching…" else "Find city", enabled = cityQuery.trim().length >= 2 && !findingCity, icon = Icons.Outlined.Search, showChevron = false, onClick = {
+                                    findingCity = true
+                                    scope.launch {
+                                        try { cities = activity.content.searchCities(cityQuery); if (cities.isEmpty()) message("No matching cities found.") }
+                                        catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                                        catch (_: Exception) { message("Couldn’t search cities. Check your connection.") }
+                                        finally { findingCity = false }
+                                    }
+                                })
+                            }
+                            cities.forEach { city -> item {
+                                MenuAction(city.name, icon = Icons.Outlined.Place, onClick = { store.city = city; cities = emptyList(); cityQuery = ""; message("Weather city updated") })
+                            } }
+                            if (selectedCity != null) item { MenuAction("Refresh weather", onClick = refreshWeather, icon = Icons.Outlined.Refresh, showChevron = false) }
+                            item { MenuAction("Weather by Open-Meteo", onClick = { activity.open(Intent(Intent.ACTION_VIEW, Uri.parse("https://open-meteo.com/"))) }, icon = Icons.Outlined.OpenInNew) }
+                        }
+                        "space" -> {
+                            item { QuietMessage("Calendar events, app widgets and a small reading edition, together in Your space.", p) }
+                            item { MenuAction("Calendar access", onClick = activity::requestCalendar, subtitle = "Read-only access to your next appointment", icon = Icons.Outlined.CalendarMonth) }
+                            item { MenuAction("Reading sources", onClick = { section = "reading" }, subtitle = "Choose what appears in Worth a look", icon = Icons.Outlined.Article) }
+                            item { MenuAction("Saved stories", onClick = { section = "saved" }, subtitle = "Return to articles you bookmarked", icon = Icons.Outlined.Bookmarks) }
+                            item { MenuLabel("APP WIDGETS"); QuietMessage("Add and arrange widgets from the Your space menu. Each widget keeps its own app’s settings.", p) }
+                        }
+                        "apps" -> {
+                            item { MenuLabel("GESTURES") }
+                            item { GestureHint("Swipe up from the left", "Apps", p); GestureHint("Swipe up from the right", "Recents", p); GestureHint("Swipe right", "Your space", p); GestureHint("Swipe down on Home", "Notifications", p) }
+                            item { MenuLabel("APP HISTORY") }
+                            item { MenuAction("Usage access", onClick = activity::requestUsageAccess, subtitle = if (activity.apps.hasUsageAccess()) "On · includes apps opened outside Launcher" else "Include apps opened outside Launcher", icon = Icons.Outlined.History) }
+                            item { MenuAction("Clear app history", onClick = { confirmClear = true }, subtitle = "Remove Launcher’s local recent-app history", icon = Icons.Outlined.DeleteOutline, destructive = true, showChevron = false) }
+                            item { MenuLabel("HOME APP") }
+                            item { MenuAction("Default home app", onClick = activity::chooseDefaultHome, subtitle = "Use Launcher when you return Home", icon = Icons.Outlined.Home) }
+                        }
+                        "reading" -> {
+                            item { QuietMessage("Up to six stories per edition, balanced across your sources.", p) }
+                            sources.forEach { source -> item {
+                                Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) { Text(source.title, color = p.ink, fontSize = 16.sp); Text(source.category, color = p.muted, fontSize = 12.sp) }
+                                    IconButton(onClick = { store.feedSources = sources - source; refreshNews() }) { Icon(Icons.Outlined.DeleteOutline, "Remove ${source.title}", tint = p.muted) }
+                                }
+                            } }
+                            item { MenuAction("Add a source", enabled = sources.size < 12, onClick = { sourceName = ""; sourceUrl = ""; sourceError = ""; sourceDialog = true }, subtitle = "RSS or Atom · ${sources.size} of 12", icon = Icons.Outlined.Add) }
+                            item { MenuAction("Restore default sources", onClick = { store.feedSources = null; refreshNews() }, icon = Icons.Outlined.RestartAlt, showChevron = false) }
+                        }
+                        "saved" -> {
+                            val saved = activity.content.savedStories(bookmarks)
+                            if (saved.isEmpty()) item { QuietMessage("Bookmark a story in Your space to keep it here.", p) }
+                            saved.forEach { story -> item {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(story.title, Modifier.weight(1f).clickable { activity.open(Intent(Intent.ACTION_VIEW, Uri.parse(story.url))) }.padding(vertical = 16.dp), color = p.ink, fontSize = 16.sp, lineHeight = 23.sp)
+                                    IconButton(onClick = { store.bookmarks -= story.id }) { Icon(Icons.Outlined.BookmarkRemove, "Remove saved story", tint = p.muted) }
+                                }
+                            } }
+                        }
+                        else -> {
+                            item { MenuAction("Appearance", onClick = { section = "appearance" }, subtitle = "Wallpapers & matching colours", icon = Icons.Outlined.Palette) }
+                            item { MenuAction("Weather", onClick = { section = "weather" }, subtitle = selectedCity?.name ?: "Choose a city for Home", icon = Icons.Outlined.Cloud) }
+                            item { MenuAction("Your space", onClick = { section = "space" }, subtitle = "Calendar, widgets & reading", icon = Icons.Outlined.Dashboard) }
+                            item { MenuAction("Apps & gestures", onClick = { section = "apps" }, subtitle = "Navigation, recents & default Home", icon = Icons.Outlined.Apps) }
+                            item { MenuAction("Reading sources", onClick = { section = "reading" }, subtitle = "${sources.size} sources in your edition", icon = Icons.Outlined.Article) }
+                            item { MenuAction("Saved stories", onClick = { section = "saved" }, subtitle = "Your bookmarked articles", icon = Icons.Outlined.Bookmarks) }
+                            item { Text("Launcher 0.1 · Local-first", Modifier.padding(top = 20.dp), color = p.muted, fontSize = 12.sp) }
+                        }
                     }
-                }) { Text(if (findingCity) "Searching…" else "Find city") }
-                cities.forEach { city -> Text(city.name, Modifier.fillMaxWidth().clickable { store.city = city; cities = emptyList(); message("Weather city updated") }.padding(vertical = 12.dp), color = p.ink, fontSize = 13.sp) }
-                weather?.let { weather ->
-                    Text("${weather.temperature.toInt()}° · ${weather.description}\nUpdated ${Instant.ofEpochMilli(weather.fetchedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM, HH:mm"))}", color = p.muted, fontSize = 12.sp)
-                }
-                if (selectedCity != null) TextButton(onClick = refreshWeather) { Text("Refresh weather") }
-                TextButton(onClick = { activity.open(Intent(Intent.ACTION_VIEW, Uri.parse("https://open-meteo.com/"))) }) { Text("Weather by Open-Meteo") }
-            }
-            item {
-                SectionLabel("YOUR DAY & APP HISTORY", p)
-                TextButton(onClick = activity::requestCalendar) { Text("Allow read-only calendar access") }
-                TextButton(onClick = activity::requestUsageAccess) { Text(if (activity.apps.hasUsageAccess()) "Manage Usage Access" else "Include apps opened outside Launcher") }
-                QuietMessage("Without Usage Access, Recents remembers apps you open here. With access, it can include the rest of your rotation too.", p)
-                TextButton(onClick = { confirmClear = true }) { Text("Clear app history") }
-                TextButton(onClick = activity::chooseDefaultHome) { Text("Choose default home app") }
-            }
-            item {
-                SectionLabel("READING SOURCES", p)
-                sources.forEach { source ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) { Text(source.title, color = p.ink); Text(source.category, color = p.muted, fontSize = 12.sp) }
-                        IconButton(onClick = { store.feedSources = sources - source; refreshNews() }) { Icon(Icons.Outlined.Close, "Remove ${source.title}", tint = p.muted) }
-                    }
-                }
-                TextButton(enabled = sources.size < 12, onClick = { sourceName = ""; sourceUrl = ""; sourceError = ""; sourceDialog = true }) { Text("Add RSS or Atom source") }
-                TextButton(onClick = { store.feedSources = null; refreshNews() }) { Text("Restore default sources") }
-                QuietMessage("Up to six stories per edition, balanced across your sources. Articles open at their original publisher.", p)
-            }
-            item {
-                SectionLabel("SAVED STORIES", p)
-                val saved = activity.content.savedStories(bookmarks)
-                if (saved.isEmpty()) QuietMessage("Bookmark a story in Your space to keep it here.", p)
-                saved.forEach { story ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(story.title, Modifier.weight(1f).clickable { activity.open(Intent(Intent.ACTION_VIEW, Uri.parse(story.url))) }.padding(vertical = 10.dp), color = p.ink, fontSize = 14.sp)
-                        IconButton(onClick = { store.bookmarks -= story.id }) { Icon(Icons.Outlined.BookmarkRemove, "Remove saved story", tint = p.muted) }
-                    }
                 }
             }
-            item { Text("Launcher 0.1 · Local-first\nSwipe up left: Apps · up right: Recents\nSwipe right: Your space\nLong press wallpaper for alternative navigation.", color = p.muted, fontSize = 12.sp, lineHeight = 19.sp) }
         }
     }
     if (sourceDialog) LauncherSheet(onDismissRequest = { sourceDialog = false }, title = { Text("Add a reading source") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(sourceName, { sourceName = it.take(80) }, label = { Text("Source name") }, singleLine = true)
-            OutlinedTextField(sourceUrl, { sourceUrl = it.take(1000) }, label = { Text("HTTPS feed URL") }, singleLine = true)
-            listOf("Games", "Graphics", "AI").forEach { name -> Row(Modifier.fillMaxWidth().clickable { category = name }, verticalAlignment = Alignment.CenterVertically) { RadioButton(category == name, onClick = { category = name }); Text(name) } }
+            OutlinedTextField(sourceName, { sourceName = it.take(80) }, label = { Text("Source name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(sourceUrl, { sourceUrl = it.take(1000) }, label = { Text("HTTPS feed URL") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            MenuLabel("CATEGORY")
+            listOf("Games", "Graphics", "AI").forEach { name ->
+                MenuAction(name, onClick = { category = name }, showChevron = false,
+                    trailing = { if (category == name) Icon(Icons.Outlined.Check, "Selected", tint = p.accent) })
+            }
             if (sourceError.isNotBlank()) Text(sourceError, color = MaterialTheme.colorScheme.error)
         }
-    }, confirmButton = { TextButton(onClick = {
+    }, confirmButton = { Button(onClick = {
         if (sourceName.isBlank() || safeHttpsUrl(sourceUrl.trim()) == null) sourceError = "Enter a name and a valid public HTTPS feed URL."
         else {
             store.feedSources = ((store.feedSources ?: activity.content.defaultSources) + FeedSource(UUID.randomUUID().toString(), sourceName.trim(), sourceUrl.trim(), category)).distinctBy { it.url }.take(12)
@@ -119,5 +165,9 @@ import java.util.UUID
     if (confirmClear) LauncherSheet(onDismissRequest = { confirmClear = false }, title = { Text("Clear app history?") }, text = { Text("This only removes Launcher’s local history. New launches will start a fresh list.") }, confirmButton = { TextButton(onClick = { store.clearHistory(); confirmClear = false; message("App history cleared") }) { Text("Clear history") } }, dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } })
 }
 
-private fun Modifier.backgroundForSettings(p: Palette) = this.then(Modifier.background(p.surface))
-@Composable private fun SectionLabel(text: String, p: Palette) { Text(text, Modifier.padding(top = 12.dp, bottom = 10.dp), color = p.accent, fontSize = 10.sp, letterSpacing = 1.5.sp) }
+@Composable private fun GestureHint(gesture: String, destination: String, p: Palette) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(gesture, Modifier.weight(1f), color = p.muted, fontSize = 14.sp)
+        Text(destination, color = p.ink, fontSize = 14.sp)
+    }
+}

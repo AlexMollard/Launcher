@@ -13,6 +13,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -49,6 +51,7 @@ import kotlinx.coroutines.withContext
     var installed by remember { mutableStateOf(emptyList<AppEntry>()) }
     var loading by remember { mutableStateOf(true) }
     var settings by rememberSaveable { mutableStateOf(false) }
+    var settingsStart by remember { mutableStateOf("") }
     var homeMenu by remember { mutableStateOf(false) }
     var editApp by remember { mutableStateOf<AppEntry?>(null) }
     var weather by remember { mutableStateOf(activity.content.cachedWeather()) }
@@ -133,8 +136,8 @@ import kotlinx.coroutines.withContext
                 else { message("${app.label} is no longer available."); activity.refreshTick.intValue++ }
             }
             Box(Modifier.graphicsLayer { alpha = 1f - drawer.progress }
-                .then(if (drawer.page != null) Modifier.clearAndSetSemantics { } else Modifier)) {
-                HomeScreen(activity, installed, weather, p, drawer, ::navigate, { homeMenu = true }, { settings = true }, launch) {
+                .then(if (drawer.page != null || settings) Modifier.clearAndSetSemantics { } else Modifier)) {
+                HomeScreen(activity, installed, weather, p, drawer, ::navigate, { homeMenu = true }, { settingsStart = ""; settings = true }, launch) {
                     if (!activity.showNotifications()) message("Swipe down from the status bar to open notifications on this device.")
                 }
             }
@@ -147,25 +150,28 @@ import kotlinx.coroutines.withContext
                     }) {
                         WallpaperBackdrop(wallpaper, true, p)
                         when (current) {
-                            Page.Apps -> AppsScreen(activity, installed, loading, p, launch, { editApp = it }, { drawer.close() }, { settings = true }, list)
-                            Page.Recents -> RecentsScreen(activity, ranked, p, launch, { editApp = it }, { drawer.close() }, { settings = true }, list)
-                            Page.Space -> SpaceScreen(activity, appointment, stories, refreshing, newsStatus.ifBlank { readingStatus }, p, { refreshContent(true) }, { drawer.close() }, { settings = true }, ::message)
+                            Page.Apps -> AppsScreen(activity, installed, loading, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, list)
+                            Page.Recents -> RecentsScreen(activity, ranked, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, list)
+                            Page.Space -> SpaceScreen(activity, appointment, stories, refreshing, newsStatus.ifBlank { readingStatus }, p, { refreshContent(true) }, { drawer.close() }, { settingsStart = ""; settings = true }, ::message)
                             else -> Unit
                         }
                     }
                 }
             }
-            if (settings) SettingsScreen(activity, p, weather, { weatherRequest++ }, { settings = false }, { refreshContent(true) }, ::message)
+            if (settings) SettingsScreen(activity, p, weather, { weatherRequest++ }, { settings = false }, { refreshContent(true) }, ::message, initialSection = settingsStart)
             SnackbarHost(snackbar, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).navigationBarsPadding().padding(16.dp))
         }
-        if (homeMenu) LauncherSheet(onDismissRequest = { homeMenu = false }, title = { Text("Make it yours") }, text = {
-            Column {
-                listOf("Apps" to Page.Apps, "Recents" to Page.Recents, "Your space" to Page.Space).forEach { (title, next) ->
-                    TextButton(modifier = Modifier.fillMaxWidth(), onClick = { navigate(next); homeMenu = false }) { Text(title) }
-                }
-                TextButton(modifier = Modifier.fillMaxWidth(), onClick = { settings = true; homeMenu = false }) { Text("Appearance & settings") }
-            }
-        }, confirmButton = { TextButton(onClick = { homeMenu = false }) { Text("Close") } })
+        if (homeMenu) LauncherSheet(onDismissRequest = { homeMenu = false }, title = { Text("Home options") }, text = {
+            MenuAction("Wallpapers & colours", onClick = { settingsStart = "appearance"; settings = true; homeMenu = false },
+                subtitle = "Choose a scene and matching accents", icon = Icons.Outlined.Palette)
+            MenuAction("Add widgets", onClick = { homeMenu = false; navigate(Page.Space); activity.widgets.add() },
+                subtitle = "Put app widgets in Your space", icon = Icons.Outlined.Widgets)
+            MenuAction("Launcher settings", onClick = { settingsStart = ""; settings = true; homeMenu = false }, icon = Icons.Outlined.Settings)
+            MenuLabel("Browse")
+            MenuAction("Apps", onClick = { navigate(Page.Apps); homeMenu = false }, icon = Icons.Outlined.Apps)
+            MenuAction("Recents", onClick = { navigate(Page.Recents); homeMenu = false }, icon = Icons.Outlined.History)
+            MenuAction("Your space", onClick = { navigate(Page.Space); homeMenu = false }, icon = Icons.Outlined.Dashboard)
+        })
         editApp?.let { app -> AppActions(activity, app, installed, p) { editApp = null } }
     }
 }

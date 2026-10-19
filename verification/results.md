@@ -111,3 +111,17 @@ Build and lint succeeded, 60 unit tests passed, final short-flick regression pas
 Final emulator pass also verified Warm/Cool manual selection and Use system wallpaper, then returned to Alpine horizon with automatic accents.
 
 Physical-phone follow-up: reconnected S25 DEVICE_SERIAL, replacement install succeeded and Home launched. Your space screenshot confirms original wallpaper, existing Pull Strength widget, compact sections and populated AI inbox (110 initial unread releases). No runtime or refresh errors in process log. Final screenshot: screenshots/phone-final-update.png. Final wallpaper/inbox installation is complete.
+
+## Settings and menu UX redesign
+
+Settings now opens a six-section hub: Appearance, Weather, Your space, Apps & gestures, Reading sources, and Saved stories. Home long-press shortcuts lead directly to appearance and widget picking. App actions separate dock-slot and group choices into submenus with explicit Back controls. Shared flat, handle-free sheets use full-width action rows, wrapping labels, a single close control, and optional form footers. Widget search groups providers by app with icons/counts; widget management separates sizing, position, and removal. Proton options, task editing, source editing and wallpaper selection use the same layout.
+
+Reproduced AI leaderboard text clipping on emulator: a zero-padding rounded TextButton clipped its label/subtitle corners. Replaced it and adjacent controls with padded flat rows; release headers/titles also have explicit line heights and font padding. Screenshot before: screenshots/ai-menu-before.png; after: screenshots/ai-menu-refined.png.
+
+assembleDebug, testDebugUnitTest (60 tests, zero failures/errors), and lintDebug passed. Dedicated emulator LauncherVerify/emulator-5556: all six Settings routes and Back, clear-history cancellation, source validation/cancellation, app group/dock submenu Back and system dismissal, Home-to-widget picker, widget search/expansion, widget management controls, and Proton options checked. Home menu and Settings visually verified at font scale 2.0, then restored/read back 1.0. No phone preferences or widget data were changed.
+
+Physical S25 disconnected before this menu update could be installed. Reconnection requested; APK is ready at app/build/outputs/apk/debug/app-debug.apk.
+
+AI panel also visually verified at font scale 2.0: header wraps cleanly, leaderboard title/subtitle have no clipped corners, and controls remain scrollable. Font scale restored and read back as 1.0. Screenshot: screenshots/ai-menu-font2.png.
+
+Final short-flick regression passed for Apps, Recents, and paused short-drag return to Home.

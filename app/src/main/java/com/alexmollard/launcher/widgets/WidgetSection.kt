@@ -11,8 +11,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import com.alexmollard.launcher.ui.LauncherSheet
+import com.alexmollard.launcher.ui.MenuAction
+import com.alexmollard.launcher.ui.MenuLabel
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.graphics.drawable.toBitmap
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -20,7 +30,6 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.runtime.remember
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
@@ -49,6 +58,7 @@ fun WidgetSection(controller: WidgetController, modifier: Modifier = Modifier) {
     val providers by controller.picker.collectAsState()
     val pending by controller.pending.collectAsState()
     var editing by rememberSaveable { mutableStateOf(false) }
+    var selectedId by rememberSaveable { mutableStateOf<Int?>(null) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
@@ -64,31 +74,18 @@ fun WidgetSection(controller: WidgetController, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         if (pending != android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID) {
-            TextButton(onClick = controller::discardPending) { Text("Discard unfinished setup") }
+            MenuAction("Discard unfinished setup", onClick = controller::discardPending, destructive = true, showChevron = false)
         }
-        widgets.forEachIndexed { index, widget ->
+        widgets.forEach { widget ->
             key(widget.id) {
                 val info = controller.info(widget.id)
                 if (info == null) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Widget app unavailable", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = { controller.remove(widget.id) }) { Text("Remove") }
-                    }
+                    MenuAction("Remove unavailable widget", onClick = { controller.remove(widget.id) },
+                        subtitle = "The widget app is no longer available", destructive = true, showChevron = false)
                 } else {
-                    if (editing) {
-                        Text(controller.label(info), style = MaterialTheme.typography.labelLarge)
-                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                            TextButton(onClick = { controller.move(widget.id, -1) }, enabled = index > 0) { Text("Move up") }
-                            TextButton(onClick = { controller.move(widget.id, 1) }, enabled = index < widgets.lastIndex) { Text("Move down") }
-                            TextButton(onClick = { controller.remove(widget.id) }) { Text("Remove") }
-                        }
-                        if (info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0) {
-                            Row {
-                                TextButton(onClick = { controller.resize(widget.id, widget.heightDp - 48) }) { Text("Shorter") }
-                                TextButton(onClick = { controller.resize(widget.id, widget.heightDp + 48) }) { Text("Taller") }
-                            }
-                        }
-                    }
+                    if (editing) MenuAction(controller.label(info),
+                        onClick = { selectedId = widget.id },
+                        subtitle = "Height, position & removal")
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         val width = controller.widthFor(info, maxWidth.value.toInt())
                         val height = controller.heightFor(info, widget.heightDp)
@@ -104,6 +101,31 @@ fun WidgetSection(controller: WidgetController, modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+    widgets.firstOrNull { it.id == selectedId }?.let { selected ->
+        val info = controller.info(selected.id)
+        val index = widgets.indexOf(selected)
+        LauncherSheet(onDismissRequest = { selectedId = null }, title = { Text(info?.let(controller::label) ?: "Widget") }, text = {
+            if (info != null && info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0) {
+                val height = controller.heightFor(info, selected.heightDp)
+                MenuLabel("Height")
+                MenuAction("Make shorter", onClick = { controller.resize(selected.id, height - 48) },
+                    subtitle = "Give the widget less room", icon = Icons.Outlined.Remove,
+                    enabled = controller.heightFor(info, height - 48) < height, showChevron = false)
+                MenuAction("Make taller", onClick = { controller.resize(selected.id, height + 48) },
+                    subtitle = "Give the widget more room", icon = Icons.Outlined.Add,
+                    enabled = controller.heightFor(info, height + 48) > height, showChevron = false)
+            } else MenuLabel("This widget has a fixed height")
+            MenuLabel("Position · ${index + 1} of ${widgets.size}")
+            MenuAction("Move up", onClick = { controller.move(selected.id, -1) }, icon = Icons.Outlined.ArrowUpward,
+                enabled = index > 0, showChevron = false)
+            MenuAction("Move down", onClick = { controller.move(selected.id, 1) }, icon = Icons.Outlined.ArrowDownward,
+                enabled = index < widgets.lastIndex, showChevron = false)
+            MenuLabel("Remove from Your space")
+            MenuAction("Remove widget", onClick = { controller.remove(selected.id); selectedId = null },
+                subtitle = "The app and its data stay on your phone", icon = Icons.Outlined.DeleteOutline,
+                destructive = true, showChevron = false)
+        })
     }
     providers?.let { available ->
         var query by rememberSaveable { mutableStateOf("") }
@@ -121,25 +143,24 @@ fun WidgetSection(controller: WidgetController, modifier: Modifier = Modifier) {
                 if (matching.isEmpty()) Text(if (available.isEmpty()) "No app widgets are available." else "No matching widgets.")
                 matching.forEach { (app, entries) ->
                     val open = expanded == app || query.isNotBlank()
-                    Row(Modifier.fillMaxWidth().clickable { expanded = if (expanded == app) null else app }.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clickable { expanded = if (expanded == app) null else app }.padding(horizontal = 12.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val context = LocalContext.current
+                        val appIcon = remember(app) { runCatching { context.packageManager.getApplicationIcon(app).toBitmap(64, 64).asImageBitmap() }.getOrNull() }
+                        appIcon?.let { Image(it, null, Modifier.size(32.dp)); Spacer(Modifier.width(14.dp)) }
                         Column(Modifier.weight(1f)) {
                             Text(controller.appLabel(entries.first()), style = MaterialTheme.typography.titleMedium)
-                            Text("${entries.size} widgets", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${entries.size} ${if (entries.size == 1) "widget" else "widgets"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, if (open) "Collapse" else "Expand")
                     }
                     if (open) entries.filter { query.isBlank() || controller.appLabel(it).contains(query, true) || controller.label(it).contains(query, true) }.forEach { info ->
-                        Row(Modifier.fillMaxWidth().clickable { controller.choose(info) }.padding(start = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(controller.label(info), style = MaterialTheme.typography.bodyLarge)
-                                Text(if (info.targetCellWidth > 0 && info.targetCellHeight > 0) "${info.targetCellWidth} × ${info.targetCellHeight}" else "App widget", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Icon(Icons.Outlined.Add, "Add ${controller.label(info)}", Modifier.padding(end = 12.dp).size(20.dp))
-                        }
+                        MenuAction(controller.label(info), onClick = { controller.choose(info) },
+                            subtitle = if (info.targetCellWidth > 0 && info.targetCellHeight > 0) "${info.targetCellWidth} × ${info.targetCellHeight} cells" else "App widget",
+                            icon = Icons.Outlined.Add)
+
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = controller::dismissPicker) { Text("Done") } },
         )
     }
 }

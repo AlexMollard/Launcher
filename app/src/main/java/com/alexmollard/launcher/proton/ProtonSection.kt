@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.sp
 import com.alexmollard.launcher.MainActivity
 import com.alexmollard.launcher.ui.Palette
 import com.alexmollard.launcher.ui.LauncherSheet
+import com.alexmollard.launcher.ui.MenuAction
+import com.alexmollard.launcher.ui.MenuLabel
 
 @Composable fun ProtonSection(activity: MainActivity, p: Palette, message: (String) -> Unit) {
     val connected by ProtonAlerts.connected.collectAsState()
@@ -48,15 +50,13 @@ import com.alexmollard.launcher.ui.LauncherSheet
         }
     }
     if (options) LauncherSheet(onDismissRequest = { options = false }, title = { Text("Proton") }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Add Proton widgets to Your space", color = p.muted, fontSize = 13.sp)
-            TextButton(modifier = Modifier.fillMaxWidth(), onClick = { options = false; activity.widgets.addFor("me.proton.android.calendar") }) { Text("Calendar widget") }
-            TextButton(modifier = Modifier.fillMaxWidth(), onClick = { options = false; activity.widgets.addFor("ch.protonvpn.android") }) { Text("VPN widget") }
-            Text("Mail previews stay on this phone and disappear when the notification is removed.", color = p.muted, fontSize = 13.sp)
-            TextButton(modifier = Modifier.fillMaxWidth(), onClick = { options = false; activity.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) {
-                Text(if (connected) "Manage notification access" else "Enable notification access")
-            }
-        }
-    }, confirmButton = { TextButton(onClick = { options = false }) { Text("Done") } })
-
+        MenuLabel("Mail alerts")
+        Text(if (connected) "Connected · ${alerts.size} active alerts" else "Notification access is not connected", color = p.ink, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+        MenuAction(if (connected) "Manage notification access" else "Connect mail alerts", onClick = {
+            options = false; activity.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }, subtitle = "Mail previews stay on this phone and disappear when the notification is removed.")
+        MenuLabel("Widgets for Your space")
+        MenuAction("Proton Calendar", onClick = { options = false; activity.widgets.addFor("me.proton.android.calendar") }, subtitle = "Choose a calendar widget")
+        MenuAction("Proton VPN", onClick = { options = false; activity.widgets.addFor("ch.protonvpn.android") }, subtitle = "Choose a VPN widget")
+    })
 }

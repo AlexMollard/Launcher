@@ -275,13 +275,19 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         }
     }
     if (newTask || editingTask != null) LauncherSheet(onDismissRequest = { newTask = false; editingTask = null }, title = { Text(if (newTask) "Add a task" else "Edit task") }, text = {
-        OutlinedTextField(text, { if (it.length <= 300) text = it }, label = { Text("What needs doing?") })
-    }, confirmButton = { TextButton(enabled = text.isNotBlank(), onClick = {
+        OutlinedTextField(text, { if (it.length <= 300) text = it }, label = { Text("What needs doing?") },
+            modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 5)
+        if (editingTask != null) {
+            Spacer(Modifier.height(20.dp))
+            HorizontalDivider()
+            MenuAction("Delete task", onClick = { editingTask?.let { activity.store.deleteTask(it.id) }; editingTask = null },
+                icon = Icons.Outlined.Delete, destructive = true, showChevron = false)
+        }
+    }, confirmButton = { Button(enabled = text.isNotBlank(), onClick = {
         if (newTask) activity.store.addTask(text.trim()) else editingTask?.let { activity.store.updateTask(it.id, text.trim()) }
         newTask = false; editingTask = null
     }) { Text("Save") } }, dismissButton = {
-        Row { if (editingTask != null) TextButton(onClick = { editingTask?.let { activity.store.deleteTask(it.id) }; editingTask = null }) { Text("Delete") }
-            TextButton(onClick = { newTask = false; editingTask = null }) { Text("Cancel") } }
+        TextButton(onClick = { newTask = false; editingTask = null }) { Text("Cancel") }
     })
 }
 
@@ -341,20 +347,35 @@ private val articleBitmaps = object : android.util.LruCache<String, Bitmap>(12 *
 @Composable fun AppActions(activity: MainActivity, app: AppEntry, apps: List<AppEntry>, p: Palette, dismiss: () -> Unit) {
     val revision by activity.store.revision.collectAsState()
     val current = remember(revision) { Rules.favourites(apps, if (activity.store.favouritesConfigured) activity.store.favourites else null).map { it.id } }
-    LauncherSheet(onDismissRequest = dismiss, title = { Text(app.label) }, text = {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("FAVOURITE DOCK", color = p.muted, fontSize = 10.sp, letterSpacing = 1.sp)
-            if (app.id in current) TextButton(onClick = { activity.store.favourites = current - app.id; dismiss() }) { Text("Remove from favourites") }
-            else if (current.size < 4) TextButton(onClick = { activity.store.favourites = current + app.id; dismiss() }) { Text("Add to favourites") }
-            else current.forEachIndexed { index, id -> TextButton(onClick = { activity.store.favourites = current.toMutableList().apply { set(index, app.id) }; dismiss() }) { Text("Replace ${apps.find { it.id == id }?.label ?: "slot ${index + 1}"}") } }
-            Text("App group", Modifier.padding(top = 12.dp), color = p.muted)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tools", "Other").forEach { group ->
-                    FilterChip(selected = (activity.store.groupOverrides[app.id] ?: app.group) == group,
-                        onClick = { activity.store.groupOverrides = activity.store.groupOverrides + (app.id to group); dismiss() }, label = { Text(group) })
+    val group = remember(revision) { activity.store.groupOverrides[app.id] ?: app.group }
+    var page by remember(app.id) { mutableStateOf("") }
+    LauncherSheet(onDismissRequest = dismiss, back = if (page.isNotBlank()) ({ page = "" }) else null,
+        title = { Text(when (page) { "dock" -> "Choose dock slot"; "group" -> "Move to group"; else -> app.label }) }, text = {
+        when (page) {
+            "dock" -> {
+                Text("Choose an app to replace with ${app.label}.", color = p.muted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
+                current.forEachIndexed { index, id ->
+                    MenuAction(apps.find { it.id == id }?.label ?: "Slot ${index + 1}", onClick = {
+                        activity.store.favourites = current.toMutableList().apply { set(index, app.id) }; dismiss()
+                    }, subtitle = "Dock slot ${index + 1}", icon = Icons.Outlined.SwapHoriz, showChevron = false)
                 }
             }
-            TextButton(onClick = { activity.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}"))); dismiss() }) { Text("App info") }
+            "group" -> {
+                listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tools", "Other").forEach { choice ->
+                    MenuAction(choice, onClick = { activity.store.groupOverrides = activity.store.groupOverrides + (app.id to choice); dismiss() },
+                        showChevron = false, trailing = { if (group == choice) Icon(Icons.Outlined.Check, "Current group", tint = p.accent) })
+                }
+            }
+            else -> {
+                MenuAction("Open app", onClick = { if (activity.apps.launch(app)) { activity.store.recordLaunch(app.id); dismiss() } }, icon = Icons.Outlined.OpenInNew, showChevron = false)
+                when {
+                    app.id in current -> MenuAction("Remove from dock", onClick = { activity.store.favourites = current - app.id; dismiss() }, icon = Icons.Outlined.RemoveCircleOutline, showChevron = false)
+                    current.size < 4 -> MenuAction("Add to dock", onClick = { activity.store.favourites = current + app.id; dismiss() }, icon = Icons.Outlined.AddCircleOutline, showChevron = false)
+                    else -> MenuAction("Choose dock slot", onClick = { page = "dock" }, subtitle = "Replace one of your four favourites", icon = Icons.Outlined.SwapHoriz)
+                }
+                MenuAction("Move to group", onClick = { page = "group" }, subtitle = group, icon = Icons.Outlined.Folder)
+                MenuAction("App info", onClick = { activity.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}"))); dismiss() }, icon = Icons.Outlined.Info)
+            }
         }
-    }, confirmButton = { TextButton(onClick = dismiss) { Text("Done") } })
+    })
 }

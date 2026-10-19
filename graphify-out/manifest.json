@@ -50,18 +50,18 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt": {
-    "mtime": 1792389699.5894988,
-    "ast_hash": "2198fd9ce30d3b334e4149b33b8449c3",
+    "mtime": 1792391543.0130835,
+    "ast_hash": "45f2fd320edbf5a6243c8ceedc55648f",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt": {
-    "mtime": 1792390264.805699,
-    "ast_hash": "233e237e570cb027eb35bfaca73a3db9",
+    "mtime": 1792391295.719767,
+    "ast_hash": "c0a8265f433daa596f530c7e36688646",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Settings.kt": {
-    "mtime": 1792389699.5900197,
-    "ast_hash": "8ec4f42e2ab2c5d8f56f67f2498e226d",
+    "mtime": 1792391400.258907,
+    "ast_hash": "9e3f0d1a3547f19cc8ba5b09050efa6d",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Theme.kt": {
@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/widgets/WidgetSection.kt": {
-    "mtime": 1792387609.2808971,
-    "ast_hash": "fcec27566277adf7fabc261ee771bf19",
+    "mtime": 1792391525.2706826,
+    "ast_hash": "47b741159534864203ac476bcdb1de46",
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/content/FeedParserTest.kt": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "verification/results.md": {
-    "mtime": 1792389665.2671025,
-    "ast_hash": "4cf18bb9e435e7aed93d9b58c70142a8",
+    "mtime": 1792391059.3728888,
+    "ast_hash": "ed4e4b98a5196c8c92adb1a363df2b00",
     "semantic_hash": ""
   },
   "verification/widget-results.txt": {
@@ -245,13 +245,13 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/proton/ProtonSection.kt": {
-    "mtime": 1792389322.271785,
-    "ast_hash": "511b4980acfb85c77afd4fa80c9dba2c",
+    "mtime": 1792391305.5179772,
+    "ast_hash": "ab98e9888275ac0a65320c272cc40cf1",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt": {
-    "mtime": 1792387609.268353,
-    "ast_hash": "65dcb82812a051cf8630edad784ee01e",
+    "mtime": 1792391664.6781075,
+    "ast_hash": "4e39693ddd7ba37cbe6d47d36de575e0",
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/proton/ProtonAlertTest.kt": {
@@ -275,13 +275,13 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt": {
-    "mtime": 1792390278.869378,
-    "ast_hash": "830140ceb8ea3441e077b22089d4710f",
+    "mtime": 1792391305.5174496,
+    "ast_hash": "cd5bf5a6ef18392af4685856612330aa",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/AppearanceSettings.kt": {
-    "mtime": 1792389915.3486059,
-    "ast_hash": "2e5731efd6c04a4b9c463107cac174bf",
+    "mtime": 1792391334.695828,
+    "ast_hash": "36b2616b9d8700f409d8162937f14d31",
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/releases/ReleaseRulesTest.kt": {
@@ -307,6 +307,11 @@
   "app/src/main/assets/wallpapers/moonlit_garden.png": {
     "mtime": 1792389774.9840138,
     "ast_hash": "6425090b038673698b0c53852cc619d5",
+    "semantic_hash": ""
+  },
+  "verification/wallpaper-prompts.txt": {
+    "mtime": 1792390718.5891912,
+    "ast_hash": "2460a349fcf73816f3404fb849fee17f",
     "semantic_hash": ""
   }
 }
