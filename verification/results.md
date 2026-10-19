@@ -57,3 +57,16 @@ Panel translation now uses a graphics layer. Home gesture routing uses the origi
 Feed description images and publisher Open Graph/Twitter images are supported. Image fetches use the existing bounded HTTPS redirect handling and decoded images have a 12 MB memory cache. Two new parser tests cover embedded images, relative metadata URLs, HTML entities, and unsafe image rejection. Real publisher images were visually confirmed on the dedicated emulator (screenshots/polish-reading.png); stories without an available publisher image remain text-only.
 
 Final build: 53 unit tests passed, lint passed, and both check_drawer.py and check_home_swipes.py passed on emulator-5556. The APK was installed with replacement on the S25 and launched successfully, with no AndroidRuntime errors for its process. Perceived smoothness still needs the user's assessment on the physical phone.
+
+
+## Refresh warning, short flicks, reading layout, and menus
+
+Normal coroutine cancellation now propagates through the phone refresh instead of displaying a failure snackbar. Genuine failures remain logged as LauncherRefresh. Rapid Settings/Home transitions on the dedicated emulator returned Home without the warning; real Samsung-provider failures remain distinguishable through the new log.
+
+A short 180 px / 120 ms opening reproduced the bounce. Motion tracking now keeps moving/historical samples, handles sparse samples, uses rendered idle frames to distinguish a real pause from blocked rendering, and accepts 300 dp/s flicks. check_flick.py verifies both drawers open on that short gesture and a paused short drag returns Home. New unit coverage checks sparse samples, pauses, reversal, and short flick thresholds.
+
+Worth a look uses consistent image/headline rows, complete headlines, quiet source/save footers, and fixed thumbnail footprints to prevent loading shifts. Screenshot: screenshots/reading-refined-rows.png.
+
+All launcher-owned dialogs use LauncherSheet with a flat bottom anchor, scrollable content, accessible dismissal, and a fixed action footer. Widget selection groups by app, searches both app/widget names, expands matching choices, and displays widget grid dimensions. App category selection uses chips. Emulator evidence: screenshots/widget-picker-grouped.png, widget-picker-search.png, home-menu-sheet.png, app-actions-sheet.png. Android's own permission/provider configuration screens remain managed by Android or the widget app.
+
+Build and lint passed; 55 unit tests passed with zero failures.

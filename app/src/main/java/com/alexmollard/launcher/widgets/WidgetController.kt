@@ -59,6 +59,10 @@ class WidgetController(private val activity: ComponentActivity) {
             .sortedBy { it.loadLabel(activity.packageManager).lowercase() }
     }
 
+    internal fun appLabel(info: AppWidgetProviderInfo): String = runCatching {
+        activity.packageManager.getApplicationInfo(info.provider.packageName, 0).loadLabel(activity.packageManager).toString()
+    }.getOrDefault(info.provider.packageName)
+
     internal fun dismissPicker() { picker.value = null }
 
     internal fun choose(info: AppWidgetProviderInfo) {

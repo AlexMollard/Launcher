@@ -12,7 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.alexmollard.launcher.ui.LauncherSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.runtime.remember
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -101,24 +106,40 @@ fun WidgetSection(controller: WidgetController, modifier: Modifier = Modifier) {
         }
     }
     providers?.let { available ->
-        AlertDialog(
+        var query by rememberSaveable { mutableStateOf("") }
+        var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+        val groups = remember(available) {
+            available.groupBy { it.provider.packageName }.entries.sortedBy { controller.appLabel(it.value.first()).lowercase() }
+        }
+        LauncherSheet(
             onDismissRequest = controller::dismissPicker,
-            title = { Text("Add an app widget") },
+            title = { Text("App widgets") },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    if (available.isEmpty()) Text("No app widgets are available on this device.")
-                    available.forEach { info ->
-                        TextButton(onClick = { controller.choose(info) }, modifier = Modifier.fillMaxWidth()) {
-                            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                                Text(controller.label(info))
-                                Text(info.provider.packageName, style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(query, { query = it }, label = { Text("Search apps or widgets") }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
+                val matching = groups.filter { (_, entries) -> controller.appLabel(entries.first()).contains(query, true) || entries.any { controller.label(it).contains(query, true) } }
+                if (matching.isEmpty()) Text(if (available.isEmpty()) "No app widgets are available." else "No matching widgets.")
+                matching.forEach { (app, entries) ->
+                    val open = expanded == app || query.isNotBlank()
+                    Row(Modifier.fillMaxWidth().clickable { expanded = if (expanded == app) null else app }.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(controller.appLabel(entries.first()), style = MaterialTheme.typography.titleMedium)
+                            Text("${entries.size} widgets", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, if (open) "Collapse" else "Expand")
+                    }
+                    if (open) entries.filter { query.isBlank() || controller.appLabel(it).contains(query, true) || controller.label(it).contains(query, true) }.forEach { info ->
+                        Row(Modifier.fillMaxWidth().clickable { controller.choose(info) }.padding(start = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(controller.label(info), style = MaterialTheme.typography.bodyLarge)
+                                Text(if (info.targetCellWidth > 0 && info.targetCellHeight > 0) "${info.targetCellWidth} × ${info.targetCellHeight}" else "App widget", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+                            Icon(Icons.Outlined.Add, "Add ${controller.label(info)}", Modifier.padding(end = 12.dp).size(20.dp))
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = controller::dismissPicker) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = controller::dismissPicker) { Text("Done") } },
         )
     }
 }

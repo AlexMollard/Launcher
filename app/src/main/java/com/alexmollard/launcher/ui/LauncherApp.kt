@@ -90,7 +90,13 @@ import kotlinx.coroutines.withContext
             installed = activity.apps.load()
             store.mergeUsage(activity.apps.usageHistory(installed))
             appointment = activity.content.loadCalendar()
-        } catch (_: Exception) { message("Couldn’t refresh all phone data. Your saved settings are safe.") }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            // Resuming Home can replace an in-flight refresh; cancellation is not a data failure.
+            throw cancelled
+        } catch (error: Exception) {
+            android.util.Log.w("LauncherRefresh", "Phone data refresh failed", error)
+            message("Couldn’t refresh all phone data. Your saved settings are safe.")
+        }
         finally { loading = false }
     }
     LaunchedEffect(homeRequest) { if (homeRequest > 0) { drawer.reset(); navigate(Page.Home); settings = false } }
@@ -151,12 +157,12 @@ import kotlinx.coroutines.withContext
             if (settings) SettingsScreen(activity, p, weather, { weatherRequest++ }, { settings = false }, { refreshContent(true) }, ::message)
             SnackbarHost(snackbar, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).navigationBarsPadding().padding(16.dp))
         }
-        if (homeMenu) AlertDialog(onDismissRequest = { homeMenu = false }, title = { Text("Make it yours") }, text = {
+        if (homeMenu) LauncherSheet(onDismissRequest = { homeMenu = false }, title = { Text("Make it yours") }, text = {
             Column {
                 listOf("Apps" to Page.Apps, "Recents" to Page.Recents, "Your space" to Page.Space).forEach { (title, next) ->
-                    TextButton(onClick = { navigate(next); homeMenu = false }) { Text(title) }
+                    TextButton(modifier = Modifier.fillMaxWidth(), onClick = { navigate(next); homeMenu = false }) { Text(title) }
                 }
-                TextButton(onClick = { settings = true; homeMenu = false }) { Text("Appearance & settings") }
+                TextButton(modifier = Modifier.fillMaxWidth(), onClick = { settings = true; homeMenu = false }) { Text("Appearance & settings") }
             }
         }, confirmButton = { TextButton(onClick = { homeMenu = false }) { Text("Close") } })
         editApp?.let { app -> AppActions(activity, app, installed, p) { editApp = null } }
@@ -191,6 +197,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun Modifier.homeGestures(density: Float, bottomInset: Float, drawer: PageMotion, notifications: () -> Unit): Modifier {
     val latestNotifications by rememberUpdatedState(notifications)
+    val gestureScope = rememberCoroutineScope()
     return pointerInput(density, bottomInset, drawer) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
@@ -199,23 +206,47 @@ fun Modifier.homeGestures(density: Float, bottomInset: Float, drawer: PageMotion
             var target: Page? = null
             var notified = false
             var released = false
+            var idleFrameMillis = 0L
+            val idleFrames = gestureScope.launch {
+                var previous = withFrameNanos { it }
+                while (true) {
+                    val frame = withFrameNanos { it }
+                    // A blocked render frame is not evidence that the user held their finger still.
+                    idleFrameMillis += ((frame - previous) / 1_000_000L).coerceIn(0L, 32L)
+                    previous = frame
+                }
+            }
+            var lastMotionDelta = Offset.Zero
+            var lastMotionTime = down.uptimeMillis
+            var lastMotionVelocity = androidx.compose.ui.unit.Velocity.Zero
             val velocity = VelocityTracker()
             velocity.addPosition(down.uptimeMillis, start)
             try {
                 do {
                     val event = awaitPointerEvent()
                     val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                    velocity.addPosition(change.uptimeMillis, change.position)
                     val total = change.position - start
                     val amount = change.position - last
                     last = change.position
                     if (!change.pressed) {
                         target?.let {
-                            val speed = velocity.calculateVelocity()
-                            drawer.release(if (it == Page.Space) -speed.x else speed.y)
+                            val horizontal = it == Page.Space
+                            drawer.release(DrawerRules.releaseVelocity(
+                                if (horizontal) -lastMotionVelocity.x else lastMotionVelocity.y,
+                                if (horizontal) -total.x else total.y,
+                                if (horizontal) -lastMotionDelta.x else lastMotionDelta.y,
+                                lastMotionTime - down.uptimeMillis, idleFrameMillis))
                         }
                         released = true
                         break
+                    }
+                    if (amount != Offset.Zero) {
+                        change.historical.forEach { velocity.addPosition(it.uptimeMillis, it.position) }
+                        velocity.addPosition(change.uptimeMillis, change.position)
+                        lastMotionDelta = amount
+                        idleFrameMillis = 0L
+                        lastMotionVelocity = velocity.calculateVelocity()
+                        lastMotionTime = change.uptimeMillis
                     }
                     if (change.isConsumed && target == null) break
                     if (target == null && !notified && total.getDistance() > viewConfiguration.touchSlop) {
@@ -234,6 +265,7 @@ fun Modifier.homeGestures(density: Float, bottomInset: Float, drawer: PageMotion
                     if (target != null || notified) change.consume()
                 } while (event.changes.any { it.pressed })
             } finally {
+                idleFrames.cancel()
                 if (target != null && !released) drawer.release(0f)
             }
         }

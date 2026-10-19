@@ -250,16 +250,15 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         }
         item { WidgetSection(activity.widgets) }
         item {
-            Text("SELECTED FOR YOU", color = p.accent, fontSize = 10.sp, letterSpacing = 2.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 25.sp)
+                Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 22.sp)
                 Text("${stories.size} stories", color = p.muted, fontSize = 11.sp)
                 IconButton(onClick = refresh, enabled = !refreshing) { Icon(Icons.Outlined.Refresh, "Refresh stories", tint = p.muted) }
             }
             if (refreshing) LinearProgressIndicator(Modifier.fillMaxWidth(), color = p.accent)
             if (newsStatus.isNotBlank()) QuietMessage(newsStatus, p)
         }
-        items(stories, key = { it.id }) { story -> StoryRow(activity, story, story.id == stories.firstOrNull()?.id, p, message) }
+        items(stories, key = { it.id }) { story -> StoryRow(activity, story, p, message) }
         item {
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                 Icon(Icons.Outlined.CheckCircle, null, Modifier.size(18.dp), tint = p.muted)
@@ -268,7 +267,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             TextButton(onClick = settings, modifier = Modifier.fillMaxWidth()) { Text("Sources & saved stories") }
         }
     }
-    if (newTask || editingTask != null) AlertDialog(onDismissRequest = { newTask = false; editingTask = null }, title = { Text(if (newTask) "Add a task" else "Edit task") }, text = {
+    if (newTask || editingTask != null) LauncherSheet(onDismissRequest = { newTask = false; editingTask = null }, title = { Text(if (newTask) "Add a task" else "Edit task") }, text = {
         OutlinedTextField(text, { if (it.length <= 300) text = it }, label = { Text("What needs doing?") })
     }, confirmButton = { TextButton(enabled = text.isNotBlank(), onClick = {
         if (newTask) activity.store.addTask(text.trim()) else editingTask?.let { activity.store.updateTask(it.id, text.trim()) }
@@ -279,23 +278,26 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     })
 }
 
-@Composable private fun StoryRow(activity: MainActivity, story: Story, featured: Boolean, p: Palette, message: (String) -> Unit) {
+@Composable private fun StoryRow(activity: MainActivity, story: Story, p: Palette, message: (String) -> Unit) {
     val revision by activity.store.revision.collectAsState()
     val saved = remember(revision, story.id) { story.id in activity.store.bookmarks }
     fun open() { if (!activity.open(Intent(Intent.ACTION_VIEW, Uri.parse(story.url)))) message("No browser is available to open this story.") }
-    Column(Modifier.fillMaxWidth()) {
-        if (featured) ArticleImage(activity, story, p, Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(10.dp)).clickable { open() }, hideUnavailable = true)
-        Row(Modifier.padding(top = if (featured) 12.dp else 0.dp), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f).clickable { open() }) {
-                Text("${story.category.uppercase()} · ${story.source}", color = p.accent, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(story.title, Modifier.padding(top = 5.dp), color = p.ink, fontFamily = FontFamily.Serif, fontSize = if (featured) 21.sp else 17.sp, lineHeight = if (featured) 26.sp else 22.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+        Row(Modifier.fillMaxWidth().clickable { open() }, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text(story.category.uppercase(), color = p.accent, fontSize = 9.sp, letterSpacing = 1.sp)
+                Text(story.title, Modifier.padding(top = 6.dp), color = p.ink, fontFamily = FontFamily.Serif,
+                    fontSize = 17.sp, lineHeight = 23.sp)
             }
-            if (!featured) ArticleImage(activity, story, p, Modifier.padding(start = 10.dp).size(width = 80.dp, height = 66.dp).clip(RoundedCornerShape(8.dp)).clickable { open() }, hideUnavailable = true)
+            ArticleImage(activity, story, p, Modifier.padding(top = 4.dp).size(84.dp).clip(RoundedCornerShape(6.dp)))
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(story.source, Modifier.weight(1f), color = p.muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             IconButton(onClick = {
                 if (!saved) activity.content.archiveStory(story)
                 activity.store.bookmarks = if (saved) activity.store.bookmarks - story.id else activity.store.bookmarks + story.id
             }) {
-                Icon(if (saved) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder, if (saved) "Unsave story" else "Save story", tint = if (saved) p.accent else p.muted, modifier = Modifier.size(20.dp))
+                Icon(if (saved) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder, if (saved) "Unsave story" else "Save story", tint = if (saved) p.accent else p.muted, modifier = Modifier.size(17.dp))
             }
         }
     }
@@ -305,7 +307,7 @@ private val articleBitmaps = object : android.util.LruCache<String, Bitmap>(12 *
     override fun sizeOf(key: String, value: Bitmap) = value.byteCount
 }
 
-@Composable private fun ArticleImage(activity: MainActivity, story: Story, p: Palette, modifier: Modifier, hideUnavailable: Boolean = false) {
+@Composable private fun ArticleImage(activity: MainActivity, story: Story, p: Palette, modifier: Modifier) {
     var image by remember(story.id) { mutableStateOf(articleBitmaps.get(story.id)) }
     LaunchedEffect(story.id, story.imageUrl) {
         if (image == null) image = withContext(Dispatchers.IO) {
@@ -320,11 +322,10 @@ private val articleBitmaps = object : android.util.LruCache<String, Bitmap>(12 *
             }.getOrNull()
         }
     }
-    // Missing publisher images should not leave a large empty block in the reading layout.
-    if (image == null && hideUnavailable) return
+    // Reserve a consistent thumbnail footprint so image loading cannot move a headline off screen.
     Box(modifier.background(p.accent.copy(alpha = .12f)), contentAlignment = Alignment.Center) {
         image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-            ?: Icon(Icons.Outlined.AutoAwesome, null, tint = p.accent.copy(alpha = .65f), modifier = Modifier.size(26.dp))
+            ?: Text(story.category.uppercase(), color = p.muted, fontSize = 9.sp, letterSpacing = 1.sp)
     }
 }
 
@@ -333,14 +334,19 @@ private val articleBitmaps = object : android.util.LruCache<String, Bitmap>(12 *
 @Composable fun AppActions(activity: MainActivity, app: AppEntry, apps: List<AppEntry>, p: Palette, dismiss: () -> Unit) {
     val revision by activity.store.revision.collectAsState()
     val current = remember(revision) { Rules.favourites(apps, if (activity.store.favouritesConfigured) activity.store.favourites else null).map { it.id } }
-    AlertDialog(onDismissRequest = dismiss, title = { Text(app.label) }, text = {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-            Text("Favourite dock", color = p.muted)
+    LauncherSheet(onDismissRequest = dismiss, title = { Text(app.label) }, text = {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("FAVOURITE DOCK", color = p.muted, fontSize = 10.sp, letterSpacing = 1.sp)
             if (app.id in current) TextButton(onClick = { activity.store.favourites = current - app.id; dismiss() }) { Text("Remove from favourites") }
             else if (current.size < 4) TextButton(onClick = { activity.store.favourites = current + app.id; dismiss() }) { Text("Add to favourites") }
             else current.forEachIndexed { index, id -> TextButton(onClick = { activity.store.favourites = current.toMutableList().apply { set(index, app.id) }; dismiss() }) { Text("Replace ${apps.find { it.id == id }?.label ?: "slot ${index + 1}"}") } }
             Text("App group", Modifier.padding(top = 12.dp), color = p.muted)
-            listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tools", "Other").forEach { group -> TextButton(onClick = { activity.store.groupOverrides = activity.store.groupOverrides + (app.id to group); dismiss() }) { Text(group) } }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tools", "Other").forEach { group ->
+                    FilterChip(selected = (activity.store.groupOverrides[app.id] ?: app.group) == group,
+                        onClick = { activity.store.groupOverrides = activity.store.groupOverrides + (app.id to group); dismiss() }, label = { Text(group) })
+                }
+            }
             TextButton(onClick = { activity.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}"))); dismiss() }) { Text("App info") }
         }
     }, confirmButton = { TextButton(onClick = dismiss) { Text("Done") } })

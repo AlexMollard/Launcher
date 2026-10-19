@@ -109,7 +109,7 @@ import java.util.UUID
             item { Text("Launcher 0.1 · Local-first\nSwipe up left: Apps · up right: Recents\nSwipe left: Your space\nLong press wallpaper for alternative navigation.", color = p.muted, fontSize = 12.sp, lineHeight = 19.sp) }
         }
     }
-    if (sourceDialog) AlertDialog(onDismissRequest = { sourceDialog = false }, title = { Text("Add a reading source") }, text = {
+    if (sourceDialog) LauncherSheet(onDismissRequest = { sourceDialog = false }, title = { Text("Add a reading source") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(sourceName, { sourceName = it.take(80) }, label = { Text("Source name") }, singleLine = true)
             OutlinedTextField(sourceUrl, { sourceUrl = it.take(1000) }, label = { Text("HTTPS feed URL") }, singleLine = true)
@@ -123,7 +123,7 @@ import java.util.UUID
             sourceDialog = false; refreshNews()
         }
     }) { Text("Add source") } }, dismissButton = { TextButton(onClick = { sourceDialog = false }) { Text("Cancel") } })
-    if (confirmClear) AlertDialog(onDismissRequest = { confirmClear = false }, title = { Text("Clear app history?") }, text = { Text("This only removes Launcher’s local history. New launches will start a fresh list.") }, confirmButton = { TextButton(onClick = { store.clearHistory(); confirmClear = false; message("App history cleared") }) { Text("Clear history") } }, dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } })
+    if (confirmClear) LauncherSheet(onDismissRequest = { confirmClear = false }, title = { Text("Clear app history?") }, text = { Text("This only removes Launcher’s local history. New launches will start a fresh list.") }, confirmButton = { TextButton(onClick = { store.clearHistory(); confirmClear = false; message("App history cleared") }) { Text("Clear history") } }, dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } })
 }
 
 private fun Modifier.backgroundForSettings(p: Palette) = this.then(Modifier.background(p.surface))
