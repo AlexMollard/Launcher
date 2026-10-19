@@ -1,0 +1,17 @@
+package com.alexmollard.launcher.tram
+
+object TramRules {
+    private val dotNetDate = Regex("^/Date\\((-?\\d+)(?:[+-]\\d{4})?\\)/$")
+    fun timestamp(value: String): Long? = dotNetDate.matchEntire(value)?.groupValues?.get(1)?.toLongOrNull()
+    fun refreshDue(fetched: Long, now: Long): Boolean = fetched <= 0 || fetched - now > 15_000 || now - fetched >= 60_000
+    fun stale(fetched: Long, now: Long): Boolean = fetched <= 0 || fetched - now > 15_000 || now - fetched > 120_000
+    fun upcoming(arrival: Long, now: Long): Boolean = arrival >= now - 60_000
+    fun countdown(arrival: Long, now: Long): String = if (arrival - now < 60_000) "Due" else "${(arrival - now) / 60_000} min"
+}
+
+data class TramDirection(val route: Int, val destination: String, val up: Boolean)
+data class TramStop(val number: Int, val name: String, val route: Int, val destination: String, val up: Boolean, val suburb: String = "") {
+    val key: String get() = "$route:$number"
+}
+data class TramDeparture(val route: String, val destination: String, val arrival: Long, val realtime: Boolean, val disruption: Boolean)
+data class TramSnapshot(val departures: List<TramDeparture>, val fetchedAt: Long)

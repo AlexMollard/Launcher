@@ -20,6 +20,22 @@ class LocalStore(context: Context) {
     private fun strings(key: String): List<String> = array(key).let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }
     private fun putStrings(key: String, values: Collection<String>) = put(key, JSONArray(values.toList()).toString())
 
+    var spaceOrder: List<String>
+        get() = SpaceSections.order(strings("spaceOrder"))
+        set(value) = putStrings("spaceOrder", SpaceSections.order(value))
+    var hiddenSpaceSections: Set<String>
+        get() = strings("hiddenSpaceSections").toSet().intersect(SpaceSection.entries.map { it.id }.toSet())
+        set(value) = putStrings("hiddenSpaceSections", value.intersect(SpaceSection.entries.map { it.id }.toSet()))
+    var tramStops: List<com.alexmollard.launcher.tram.TramStop>
+        get() = runCatching {
+            val a = array("tramStops")
+            (0 until a.length()).map { a.getJSONObject(it).let { row ->
+                com.alexmollard.launcher.tram.TramStop(row.getInt("number"), row.getString("name"), row.getInt("route"), row.getString("destination"), row.getBoolean("up"), row.optString("suburb"))
+            } }.filter { it.number > 0 && it.route > 0 }.distinctBy { it.key }.take(3)
+        }.getOrDefault(emptyList())
+        set(value) = put("tramStops", JSONArray().also { a -> value.distinctBy { it.key }.take(3).forEach { stop ->
+            a.put(JSONObject().put("number", stop.number).put("name", stop.name).put("route", stop.route).put("destination", stop.destination).put("up", stop.up).put("suburb", stop.suburb))
+        } }.toString())
     var theme: String
         get() = string("theme", "warm")
         set(value) = put("theme", value.takeIf { it in setOf("warm", "cool", "light", "wallpaper") } ?: "warm")

@@ -233,6 +233,14 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     val releaseState = com.alexmollard.launcher.releases.rememberReleaseState(activity)
     val revision by activity.store.revision.collectAsState()
     val tasks = remember(revision) { activity.store.tasks() }
+    val sectionOrder = remember(revision) { activity.store.spaceOrder }
+    val hiddenSections = remember(revision) { activity.store.hiddenSpaceSections }
+    val visibleSections = remember(sectionOrder, hiddenSections) { SpaceSections.visible(sectionOrder, hiddenSections) }
+    val tramStops = remember(revision) { activity.store.tramStops }
+    val tramState = com.alexmollard.launcher.tram.rememberTramState(activity, tramStops, "tram" !in hiddenSections)
+    val hostedWidgets by activity.widgets.widgets.collectAsState()
+    var layoutOptions by remember { mutableStateOf(false) }
+    var tramOptions by remember { mutableStateOf(false) }
     val hasCalendar = activity.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) == android.content.pm.PackageManager.PERMISSION_GRANTED
     var options by remember { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -247,57 +255,78 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                 if (editing) IconButton(onClick = { editing = false }) { Icon(Icons.Outlined.Check, "Done editing", tint = p.accent) }
             }
         }
-        if (appointment != null || editing) item {
-            Row(Modifier.fillMaxWidth().clickable {
-                if (!hasCalendar) activity.requestCalendar()
-                else if (appointment == null) activity.open(Intent(Intent.ACTION_VIEW, Uri.parse("content://com.android.calendar/time/${System.currentTimeMillis()}")))
-                else activity.open(Intent(Intent.ACTION_VIEW, Uri.parse("content://com.android.calendar/time/${appointment.startMillis}")))
-            }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.CalendarToday, null, Modifier.size(18.dp), tint = p.muted)
-                Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                    val time = appointment?.let {
-                        // ContentRepository normalizes all-day entries to local midnight.
-                        val date = Instant.ofEpochMilli(it.startMillis).atZone(ZoneId.systemDefault())
-                        date.format(DateTimeFormatter.ofPattern(if (it.allDay) "EEE, d MMM · 'ALL DAY'" else "EEE, d MMM · HH:mm"))
-                    }
-                    Text(time?.let { "NEXT UP · $it" } ?: "YOUR CALENDAR", color = p.accent, fontSize = 10.sp, letterSpacing = 1.sp)
-                    Text(appointment?.title ?: if (hasCalendar) "Nothing coming up" else "Connect your calendar", color = p.ink, fontSize = 14.sp)
+        visibleSections.forEach { id ->
+            when (id) {
+                "tram" -> if (tramStops.isNotEmpty()) item(key = "tram") { com.alexmollard.launcher.tram.TramCard(activity, tramState, p) }
+                "calendar" -> {
+                    if (appointment != null || editing) item(key = "calendar") {
+                        Row(Modifier.fillMaxWidth().clickable {
+                            if (!hasCalendar) activity.requestCalendar()
+                            else if (appointment == null) activity.open(Intent(Intent.ACTION_VIEW, Uri.parse("content://com.android.calendar/time/${System.currentTimeMillis()}")))
+                            else activity.open(Intent(Intent.ACTION_VIEW, Uri.parse("content://com.android.calendar/time/${appointment.startMillis}")))
+                        }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.CalendarToday, null, Modifier.size(18.dp), tint = p.muted)
+                            Column(Modifier.padding(start = 12.dp).weight(1f)) {
+                                val time = appointment?.let {
+                                    // ContentRepository normalizes all-day entries to local midnight.
+                                    val date = Instant.ofEpochMilli(it.startMillis).atZone(ZoneId.systemDefault())
+                                    date.format(DateTimeFormatter.ofPattern(if (it.allDay) "EEE, d MMM · 'ALL DAY'" else "EEE, d MMM · HH:mm"))
+                                }
+                                Text(time?.let { "NEXT UP · $it" } ?: "YOUR CALENDAR", color = p.accent, fontSize = 10.sp, letterSpacing = 1.sp)
+                                Text(appointment?.title ?: if (hasCalendar) "Nothing coming up" else "Connect your calendar", color = p.ink, fontSize = 14.sp)
                 }
                 Icon(Icons.Outlined.ChevronRight, null, tint = p.muted)
             }
         }
-        if (tasks.isNotEmpty() || editing) item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Today", Modifier.weight(1f), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.Normal)
-                if (editing) IconButton(onClick = { newTask = true; text = "" }) { Icon(Icons.Outlined.Add, "Add task", tint = p.ink) }
-            }
-            tasks.forEach { task ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(task.done, { activity.store.toggleTask(task.id) })
-                    Text(task.text, Modifier.weight(1f).clickable { editingTask = task; text = task.text }.padding(vertical = 4.dp), color = if (task.done) p.muted else p.ink, fontSize = 13.sp)
-                    if (editing) IconButton(onClick = { editingTask = task; text = task.text }) { Icon(Icons.Outlined.MoreHoriz, "Edit ${task.text}", tint = p.muted, modifier = Modifier.size(18.dp)) }
+                }
+                "tasks" -> {
+                    if (tasks.isNotEmpty() || editing) item(key = "tasks") {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Today", Modifier.weight(1f), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.Normal)
+                            if (editing) IconButton(onClick = { newTask = true; text = "" }) { Icon(Icons.Outlined.Add, "Add task", tint = p.ink) }
+                        }
+                        tasks.forEach { task ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(task.done, { activity.store.toggleTask(task.id) })
+                                Text(task.text, Modifier.weight(1f).clickable { editingTask = task; text = task.text }.padding(vertical = 4.dp), color = if (task.done) p.muted else p.ink, fontSize = 13.sp)
+                                if (editing) IconButton(onClick = { editingTask = task; text = task.text }) { Icon(Icons.Outlined.MoreHoriz, "Edit ${task.text}", tint = p.muted, modifier = Modifier.size(18.dp)) }
                 }
             }
         }
-        item { WidgetSection(activity.widgets, controlsVisible = editing) }
-        item { com.alexmollard.launcher.proton.ProtonSection(activity, p, message) }
-        item { com.alexmollard.launcher.releases.ReleaseSection(activity, p, message, releaseState) }
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 22.sp)
+                }
+                "widgets" -> {
+                    if (hostedWidgets.isNotEmpty() || editing) item(key = "widgets") { WidgetSection(activity.widgets, controlsVisible = editing) }
+                }
+                "proton" -> {
+                    item(key = "proton") { com.alexmollard.launcher.proton.ProtonSection(activity, p, message) }
+                }
+                "releases" -> {
+                    item(key = "releases") { com.alexmollard.launcher.releases.ReleaseSection(activity, p, message, releaseState) }
+                }
+                "news" -> {
+                    item(key = "news-heading") {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 22.sp)
 
+                        }
+                        if (refreshing) LinearProgressIndicator(Modifier.fillMaxWidth(), color = p.accent)
+                        if (newsStatus.isNotBlank()) QuietMessage(newsStatus, p)
+                    }
+                    items(stories, key = { "news:${it.id}" }) { story -> StoryRow(activity, story, p, message) }
+                    if (stories.isNotEmpty()) item(key = "news-end") {
+                        Text("That’s your selection for now", Modifier.fillMaxWidth().padding(vertical = 16.dp), color = p.muted, fontSize = 12.sp)
+                    }
+                }
             }
-            if (refreshing) LinearProgressIndicator(Modifier.fillMaxWidth(), color = p.accent)
-            if (newsStatus.isNotBlank()) QuietMessage(newsStatus, p)
-        }
-        items(stories, key = { it.id }) { story -> StoryRow(activity, story, p, message) }
-        if (stories.isNotEmpty()) item {
-            Text("That’s your selection for now", Modifier.fillMaxWidth().padding(vertical = 16.dp), color = p.muted, fontSize = 12.sp)
         }
     }
+    if (layoutOptions) SpaceSectionSettings(activity.store) { layoutOptions = false }
+    if (tramOptions) com.alexmollard.launcher.tram.TramSettings(activity, tramState, p) { tramOptions = false }
     com.alexmollard.launcher.widgets.WidgetPicker(activity.widgets)
     if (protonOptions) com.alexmollard.launcher.proton.ProtonOptions(activity, p) { protonOptions = false }
     if (options) LauncherSheet(onDismissRequest = { options = false }, title = { Text("Your space") }, text = {
+        MenuAction("Arrange sections", onClick = { options = false; layoutOptions = true }, icon = Icons.Outlined.Dashboard)
+        MenuAction("Trams", onClick = { options = false; tramOptions = true }, icon = Icons.Outlined.Tram)
         MenuAction(if (editing) "Finish editing" else "Edit Your space", onClick = { editing = !editing; options = false }, icon = Icons.Outlined.Edit, showChevron = false)
         MenuAction("Add a task", onClick = { options = false; newTask = true; text = "" }, icon = Icons.Outlined.Add)
         MenuAction("Add app widgets", onClick = { options = false; activity.widgets.add() }, icon = Icons.Outlined.Widgets)

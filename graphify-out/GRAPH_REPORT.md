@@ -1,16 +1,16 @@
 # Graph Report - Launcher  (2026-10-20)
 
 ## Corpus Check
-- 59 files · ~467,995 words
+- 69 files · ~471,644 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 558 nodes · 902 edges · 38 communities (34 shown, 4 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 96 edges (avg confidence: 0.8)
+- 645 nodes · 1033 edges · 45 communities (39 shown, 6 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 104 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f694f9de`
+- Built from commit: `7eca5be6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -47,18 +47,25 @@
 - [[_COMMUNITY_Community 35|Community 35]]
 - [[_COMMUNITY_Community 36|Community 36]]
 - [[_COMMUNITY_Community 37|Community 37]]
+- [[_COMMUNITY_Community 38|Community 38]]
+- [[_COMMUNITY_Community 39|Community 39]]
+- [[_COMMUNITY_Community 41|Community 41]]
+- [[_COMMUNITY_Community 42|Community 42]]
+- [[_COMMUNITY_Community 43|Community 43]]
+- [[_COMMUNITY_Community 44|Community 44]]
+- [[_COMMUNITY_Community 45|Community 45]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `LocalStore` - 27 edges
+1. `LocalStore` - 28 edges
 2. `WidgetController` - 27 edges
 3. `MainActivity` - 18 edges
 4. `ContentRepository` - 17 edges
-5. `Verification record` - 16 edges
-6. `MenuAction()` - 14 edges
+5. `Verification record` - 17 edges
+6. `MenuAction()` - 16 edges
 7. `dump()` - 14 edges
 8. `PageMotion` - 13 edges
-9. `safeHttpsUrl()` - 12 edges
-10. `HomeScreen()` - 12 edges
+9. `SpaceScreen()` - 13 edges
+10. `safeHttpsUrl()` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `parseReleasePage()` --calls--> `safeHttpsUrl()`  [INFERRED]
@@ -67,15 +74,15 @@
   app/src/main/java/com/alexmollard/launcher/releases/ReleaseRepository.kt → app/src/main/java/com/alexmollard/launcher/content/FeedParser.kt
 - `saved()` --calls--> `JSONArray`  [INFERRED]
   app/src/main/java/com/alexmollard/launcher/releases/ReleaseRepository.kt → app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt
-- `AppearanceSettings()` --calls--> `Color`  [INFERRED]
-  app/src/main/java/com/alexmollard/launcher/ui/AppearanceSettings.kt → app/src/main/java/com/alexmollard/launcher/ui/Theme.kt
-- `HomeScreen()` --calls--> `navigate()`  [INFERRED]
-  app/src/main/java/com/alexmollard/launcher/ui/Screens.kt → app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt
+- `ProtonSection()` --calls--> `message()`  [INFERRED]
+  app/src/main/java/com/alexmollard/launcher/proton/ProtonSection.kt → app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt
+- `ReleaseSection()` --calls--> `MenuAction()`  [INFERRED]
+  app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt → app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (38 total, 4 thin omitted)
+## Communities (45 total, 6 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.12
@@ -86,20 +93,20 @@ Cohesion: 0.11
 Nodes (19): List, Long, Set, Story, String, Boolean, List, Story (+11 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.15
-Nodes (14): Boolean, City, FeedSource, Int, LaunchRecord, List, Long, Set (+6 more)
+Cohesion: 0.14
+Nodes (16): Boolean, City, FeedSource, Int, LaunchRecord, List, Long, Set (+8 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.15
-Nodes (18): Boolean, ByteArray, CalendarEntry, City, FeedSource, Int, List, Set (+10 more)
+Cohesion: 0.07
+Nodes (33): Boolean, ByteArray, CalendarEntry, City, FeedSource, Int, JSONObject, List (+25 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.11
-Nodes (16): Boolean, Int, List, String, Long, String, articleImage(), CalendarEntry (+8 more)
+Cohesion: 0.15
+Nodes (14): Boolean, MainActivity, Palette, String, Boolean, Page, String, ReleaseSection() (+6 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.13
-Nodes (9): Boolean, Bundle, Intent, WidgetController, Apps, ComponentActivity, ContentRepository, MainActivity (+1 more)
+Nodes (9): Boolean, Bundle, Intent, LocalStore, WidgetController, Apps, ComponentActivity, ContentRepository (+1 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.18
@@ -150,8 +157,8 @@ Cohesion: 0.39
 Nodes (8): android, Int, String, Color, launcherPalette(), LauncherTheme(), Palette, wallpaperAccent()
 
 ### Community 19 - "Community 19"
-Cohesion: 0.12
-Nodes (16): Apps performance, Proton, and UV, Automated checks, Consistent interaction motion and Home-aligned pager, Content-first screens and explicit management controls, Direct gesture navigation, Five-app dock, weather target, hidden history and pinned apps, Phone feedback: gestures, Recents, and article images, Practical limits (+8 more)
+Cohesion: 0.11
+Nodes (17): Apps performance, Proton, and UV, Automated checks, Consistent interaction motion and Home-aligned pager, Content-first screens and explicit management controls, Direct gesture navigation, Five-app dock, weather target, hidden history and pinned apps, Phone feedback: gestures, Recents, and article images, Practical limits (+9 more)
 
 ### Community 20 - "Community 20"
 Cohesion: 0.09
@@ -174,8 +181,8 @@ Cohesion: 0.15
 Nodes (10): Boolean, List, String, NotificationListenerService, ProtonAlertTest, acceptsProtonAlert(), MailAlert, ProtonAlerts (+2 more)
 
 ### Community 33 - "Community 33"
-Cohesion: 0.07
-Nodes (36): MainActivity, Palette, Boolean, MainActivity, Palette, String, MainActivity, Palette (+28 more)
+Cohesion: 0.08
+Nodes (34): MainActivity, Palette, Long, MainActivity, Palette, String, TramStop, MainActivity (+26 more)
 
 ### Community 35 - "Community 35"
 Cohesion: 0.50
@@ -189,25 +196,45 @@ Nodes (3): dump(), home(), Five-slot dock drag/persistence regression on Launche
 Cohesion: 0.60
 Nodes (4): dump(), home(), labels(), Normal content versus explicit management controls on LauncherVerify.
 
+### Community 38 - "Community 38"
+Cohesion: 0.16
+Nodes (13): JSONObject, List, String, TramStop, Boolean, List, MainActivity, TramStop (+5 more)
+
+### Community 39 - "Community 39"
+Cohesion: 0.23
+Nodes (8): Boolean, Long, String, TramDeparture, TramDirection, TramRules, TramSnapshot, TramStop
+
+### Community 41 - "Community 41"
+Cohesion: 0.33
+Nodes (6): Int, List, Set, String, SpaceSection, SpaceSections
+
+### Community 42 - "Community 42"
+Cohesion: 0.48
+Nodes (5): arrange(), dump(), home(), Your space ordering/visibility regression on LauncherVerify only; preserve conte, space()
+
+### Community 45 - "Community 45"
+Cohesion: 0.40
+Nodes (4): Evidence and rulings, Global constraints and examples, Tasks, Tram card and Your space layout implementation plan
+
 ## Knowledge Gaps
-- **114 isolated node(s):** `AppWidgetManager`, `Int`, `Bundle`, `Bundle`, `StateFlow` (+109 more)
+- **130 isolated node(s):** `AppWidgetManager`, `Int`, `Bundle`, `Bundle`, `StateFlow` (+125 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `JSONArray` connect `Community 3` to `Community 0`, `Community 1`, `Community 2`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
-- **Why does `safeHttpsUrl()` connect `Community 3` to `Community 1`, `Community 4`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `JSONArray` connect `Community 2` to `Community 0`, `Community 1`, `Community 3`?**
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
+- **Why does `safeHttpsUrl()` connect `Community 3` to `Community 1`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **What connects `AppWidgetManager`, `Int`, `Bundle` to the rest of the system?**
-  _125 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _142 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.11806543385490754 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.1076923076923077 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.14717741935483872 - nodes in this community are weakly interconnected._
-- **Should `Community 4` be split into smaller, more focused modules?**
-  _Cohesion score 0.10846560846560846 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13903743315508021 - nodes in this community are weakly interconnected._
+- **Should `Community 3` be split into smaller, more focused modules?**
+  _Cohesion score 0.07005649717514124 - nodes in this community are weakly interconnected._

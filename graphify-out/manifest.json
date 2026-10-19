@@ -35,8 +35,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt": {
-    "mtime": 1792448350.7862535,
-    "ast_hash": "90cf40beeda560aeef1a0f0b38823132",
+    "mtime": 1792449932.9694355,
+    "ast_hash": "3208a3da24e6c7f3297216ac9a95317c",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/core/Rules.kt": {
@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt": {
-    "mtime": 1792449443.5917244,
-    "ast_hash": "6db6aeb34a003f14f7fc5ce8dd41aa69",
+    "mtime": 1792450502.5960069,
+    "ast_hash": "97bc3ef9a957276982fc83b3c17cb546",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Settings.kt": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "verification/results.md": {
-    "mtime": 1792449295.431862,
-    "ast_hash": "cfdda03c826424924f6a4baddff77c8b",
+    "mtime": 1792451304.8312392,
+    "ast_hash": "b4bf928981096f8ab73e9ea56e20b4a5",
     "semantic_hash": ""
   },
   "verification/widget-results.txt": {
@@ -337,6 +337,56 @@
   "verification/check_content_controls.py": {
     "mtime": 1792449443.5922348,
     "ast_hash": "05c75e00f9e8fe0ec216dbcda2f24d81",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/core/SpaceSections.kt": {
+    "mtime": 1792449932.9684274,
+    "ast_hash": "d8946904ac57b89d64bed89d0f61a979",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/tram/TramRepository.kt": {
+    "mtime": 1792450043.137663,
+    "ast_hash": "fb8b90bc8f32b5b54fe1f886cae640e1",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt": {
+    "mtime": 1792451272.6523192,
+    "ast_hash": "19d58480abbc9ae41ee64096a772189a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/tram/TramState.kt": {
+    "mtime": 1792451272.6523192,
+    "ast_hash": "dc043cbdd2fda7604ca5a62f60a5ee32",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt": {
+    "mtime": 1792451053.9340963,
+    "ast_hash": "3f5dc8db5f0a611ba592be2edb41e8cf",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/ui/SpaceSectionSettings.kt": {
+    "mtime": 1792450297.6687295,
+    "ast_hash": "f16124e5747a0c92f0078ffda773c06b",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/alexmollard/launcher/core/SpaceSectionsTest.kt": {
+    "mtime": 1792449873.7715325,
+    "ast_hash": "01371941fc7729f76109592cc68b1cc1",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/alexmollard/launcher/tram/TramRulesTest.kt": {
+    "mtime": 1792451238.8831246,
+    "ast_hash": "9a6809c71fe4f9888a68ba839588a63b",
+    "semantic_hash": ""
+  },
+  "verification/check_space_layout.py": {
+    "mtime": 1792450696.925825,
+    "ast_hash": "793dc8b3246de73812751a4b412f8b76",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-10-20-tram-and-space-layout.md": {
+    "mtime": 1792451304.8409052,
+    "ast_hash": "b285e010c417289af0d53725692855c6",
     "semantic_hash": ""
   }
 }
