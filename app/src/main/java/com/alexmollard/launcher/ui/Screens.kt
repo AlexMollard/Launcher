@@ -239,6 +239,8 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     val tramStops = remember(revision) { activity.store.tramStops }
     val tramState = com.alexmollard.launcher.tram.rememberTramState(activity, tramStops, "tram" !in hiddenSections)
     val hostedWidgets by activity.widgets.widgets.collectAsState()
+    val mailConnected by com.alexmollard.launcher.proton.ProtonAlerts.connected.collectAsState()
+    val mailAlerts by com.alexmollard.launcher.proton.ProtonAlerts.alerts.collectAsState()
     var layoutOptions by remember { mutableStateOf(false) }
     var tramOptions by remember { mutableStateOf(false) }
     val hasCalendar = activity.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -248,7 +250,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     var editingTask by remember { mutableStateOf<TaskItem?>(null) }
     var newTask by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Text(java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM")).uppercase(), color = p.muted, fontSize = 10.sp, letterSpacing = 2.sp)
             PageHeader("Your space", p, back, { options = true }, menuLabel = "Your space options") {
@@ -257,10 +259,12 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         }
         visibleSections.forEach { id ->
             when (id) {
-                "tram" -> if (tramStops.isNotEmpty()) item(key = "tram") { com.alexmollard.launcher.tram.TramCard(activity, tramState, p) }
+                "tram" -> if (tramStops.isNotEmpty()) item(key = "tram") {
+                    Box(Modifier.padding(top = 8.dp)) { com.alexmollard.launcher.tram.TramCard(activity, tramState, p) }
+                }
                 "calendar" -> {
                     if (appointment != null || editing) item(key = "calendar") {
-                        Row(Modifier.fillMaxWidth().clickable {
+                        Row(Modifier.fillMaxWidth().padding(top = 16.dp).clickable {
                             if (!hasCalendar) activity.requestCalendar()
                             else if (appointment == null) activity.open(Intent(Intent.ACTION_VIEW, Uri.parse("content://com.android.calendar/time/${System.currentTimeMillis()}")))
                             else activity.open(Intent(Intent.ACTION_VIEW, Uri.parse("content://com.android.calendar/time/${appointment.startMillis}")))
@@ -272,8 +276,8 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                                     val date = Instant.ofEpochMilli(it.startMillis).atZone(ZoneId.systemDefault())
                                     date.format(DateTimeFormatter.ofPattern(if (it.allDay) "EEE, d MMM · 'ALL DAY'" else "EEE, d MMM · HH:mm"))
                                 }
-                                Text(time?.let { "NEXT UP · $it" } ?: "YOUR CALENDAR", color = p.accent, fontSize = 10.sp, letterSpacing = 1.sp)
-                                Text(appointment?.title ?: if (hasCalendar) "Nothing coming up" else "Connect your calendar", color = p.ink, fontSize = 14.sp)
+                                Text(time?.let { "NEXT UP · $it" } ?: "YOUR CALENDAR", color = p.accent, fontSize = 10.sp, lineHeight = 16.sp, letterSpacing = 1.sp)
+                                Text(appointment?.title ?: if (hasCalendar) "Nothing coming up" else "Connect your calendar", color = p.ink, fontSize = 14.sp, lineHeight = 20.sp)
                 }
                 Icon(Icons.Outlined.ChevronRight, null, tint = p.muted)
             }
@@ -281,32 +285,38 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                 }
                 "tasks" -> {
                     if (tasks.isNotEmpty() || editing) item(key = "tasks") {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Today", Modifier.weight(1f), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.Normal)
-                            if (editing) IconButton(onClick = { newTask = true; text = "" }) { Icon(Icons.Outlined.Add, "Add task", tint = p.ink) }
+                        Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Today", Modifier.weight(1f), color = p.ink, fontSize = 20.sp, lineHeight = 27.sp, fontFamily = FontFamily.Serif)
+                                if (editing) IconButton(onClick = { newTask = true; text = "" }) { Icon(Icons.Outlined.Add, "Add task", tint = p.ink) }
+                            }
+                            tasks.forEach { task ->
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(task.done, { activity.store.toggleTask(task.id) })
+                                    Text(task.text, Modifier.weight(1f).clickable { editingTask = task; text = task.text }.padding(vertical = 4.dp), color = if (task.done) p.muted else p.ink, fontSize = 14.sp, lineHeight = 20.sp)
+                                    if (editing) IconButton(onClick = { editingTask = task; text = task.text }) { Icon(Icons.Outlined.MoreHoriz, "Edit ${task.text}", tint = p.muted, modifier = Modifier.size(18.dp)) }
+                                }
+                            }
                         }
-                        tasks.forEach { task ->
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(task.done, { activity.store.toggleTask(task.id) })
-                                Text(task.text, Modifier.weight(1f).clickable { editingTask = task; text = task.text }.padding(vertical = 4.dp), color = if (task.done) p.muted else p.ink, fontSize = 13.sp)
-                                if (editing) IconButton(onClick = { editingTask = task; text = task.text }) { Icon(Icons.Outlined.MoreHoriz, "Edit ${task.text}", tint = p.muted, modifier = Modifier.size(18.dp)) }
-                }
-            }
-        }
+                    }
                 }
                 "widgets" -> {
-                    if (hostedWidgets.isNotEmpty() || editing) item(key = "widgets") { WidgetSection(activity.widgets, controlsVisible = editing) }
+                    if (hostedWidgets.isNotEmpty() || editing) item(key = "widgets") { WidgetSection(activity.widgets, Modifier.padding(top = 16.dp), controlsVisible = editing) }
                 }
                 "proton" -> {
-                    item(key = "proton") { com.alexmollard.launcher.proton.ProtonSection(activity, p, message) }
+                    if (mailConnected && mailAlerts.isNotEmpty()) item(key = "proton") {
+                        Box(Modifier.padding(top = 16.dp)) { com.alexmollard.launcher.proton.ProtonSection(activity, p, message) }
+                    }
                 }
                 "releases" -> {
-                    item(key = "releases") { com.alexmollard.launcher.releases.ReleaseSection(activity, p, message, releaseState) }
+                    item(key = "releases") {
+                        Box(Modifier.padding(top = 16.dp)) { com.alexmollard.launcher.releases.ReleaseSection(activity, p, message, releaseState) }
+                    }
                 }
                 "news" -> {
                     item(key = "news-heading") {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 22.sp)
+                        Row(Modifier.padding(top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 27.sp)
 
                         }
                         if (refreshing) LinearProgressIndicator(Modifier.fillMaxWidth(), color = p.accent)

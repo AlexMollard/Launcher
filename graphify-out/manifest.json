@@ -35,8 +35,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt": {
-    "mtime": 1792449932.9694355,
-    "ast_hash": "3208a3da24e6c7f3297216ac9a95317c",
+    "mtime": 1792451936.530937,
+    "ast_hash": "c90e843a3c652ddaf135cd6d469efc70",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/core/Rules.kt": {
@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt": {
-    "mtime": 1792450502.5960069,
-    "ast_hash": "97bc3ef9a957276982fc83b3c17cb546",
+    "mtime": 1792451969.0988479,
+    "ast_hash": "2cca6e6de9ff97027e1eea2840453287",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Settings.kt": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "verification/results.md": {
-    "mtime": 1792451512.7620127,
-    "ast_hash": "28d5e381eee2e6e15479c28e9198264e",
+    "mtime": 1792452491.4480624,
+    "ast_hash": "06c17399ce61018397f9d1cabdda44e0",
     "semantic_hash": ""
   },
   "verification/widget-results.txt": {
@@ -245,8 +245,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/proton/ProtonSection.kt": {
-    "mtime": 1792449443.5907223,
-    "ast_hash": "cdc2ed6937826a4631184c3c475fd536",
+    "mtime": 1792451969.0993507,
+    "ast_hash": "abe05b1e3ed8644df1c13b4fe767e2ba",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt": {
@@ -270,13 +270,13 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt": {
-    "mtime": 1792389905.8225043,
-    "ast_hash": "238118297e37e81ba1a2ee721d6331c0",
+    "mtime": 1792451941.4257364,
+    "ast_hash": "26b93b17d7939a4c5d2b8134a8a72dce",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt": {
-    "mtime": 1792449333.2827446,
-    "ast_hash": "e834da0cd80d349778022aebfd8241c5",
+    "mtime": 1792452063.7280104,
+    "ast_hash": "aed627c3358af9f0e047283a2eecde39",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/AppearanceSettings.kt": {
@@ -285,8 +285,8 @@
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/releases/ReleaseRulesTest.kt": {
-    "mtime": 1792389891.9955277,
-    "ast_hash": "ef2e325136756ecf24d3eeb2b73dfaab",
+    "mtime": 1792451874.584454,
+    "ast_hash": "6e86ceab65f5de4c38e603a1b117e852",
     "semantic_hash": ""
   },
   "app/src/main/assets/wallpapers/alpine_horizon.png": {
@@ -350,8 +350,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt": {
-    "mtime": 1792451494.2678761,
-    "ast_hash": "354ea128f2eb38a14e0ae1db0a00e369",
+    "mtime": 1792451936.5304148,
+    "ast_hash": "dcd113da8cba200b8bb871dd9d7ad8e2",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/tram/TramState.kt": {
@@ -360,8 +360,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt": {
-    "mtime": 1792451053.9340963,
-    "ast_hash": "3f5dc8db5f0a611ba592be2edb41e8cf",
+    "mtime": 1792451936.530937,
+    "ast_hash": "2adbe475e680b57e290b7d196de91690",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/SpaceSectionSettings.kt": {
@@ -375,8 +375,8 @@
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/tram/TramRulesTest.kt": {
-    "mtime": 1792451470.66477,
-    "ast_hash": "4184c1162e6adf2f0822252c406f7839",
+    "mtime": 1792451871.697809,
+    "ast_hash": "8f222bbef3efaa93e3906a351acab5ac",
     "semantic_hash": ""
   },
   "verification/check_space_layout.py": {
@@ -390,8 +390,28 @@
     "semantic_hash": ""
   },
   "verification/check_tram_refresh.py": {
-    "mtime": 1792451519.6608758,
-    "ast_hash": "207c43d0e636834c10bc4b978d5f326f",
+    "mtime": 1792452452.1581972,
+    "ast_hash": "fcb104d0e29fb6a4d3b2b7317f985a2e",
+    "semantic_hash": ""
+  },
+  "verification/check_release_inbox.py": {
+    "mtime": 1792452219.1007626,
+    "ast_hash": "fd903c07235f0c05d8330fb50f1e433e",
+    "semantic_hash": ""
+  },
+  "verification/check_space_polish.py": {
+    "mtime": 1792452017.6570795,
+    "ast_hash": "66c5b1689983743dd33e118e31cd5e9e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-10-20-space-polish.md": {
+    "mtime": 1792452379.523188,
+    "ast_hash": "f29e4873101f52272aad085a74ebd113",
+    "semantic_hash": ""
+  },
+  "verification/check_space_polish_font.py": {
+    "mtime": 1792452244.768065,
+    "ast_hash": "8d2afea3dfd380833a2338932610a749",
     "semantic_hash": ""
   }
 }

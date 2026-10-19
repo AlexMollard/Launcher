@@ -16,3 +16,12 @@ internal fun isModelAnnouncement(title: String): Boolean {
 /** Never drop unread entries when a publisher rotates its feed or a refresh fails. */
 internal fun mergeReleases(saved: List<Story>, incoming: List<Story>): List<Story> =
     (saved + incoming).distinctBy { it.id }.sortedByDescending { it.publishedAt }
+
+internal data class ReleaseGroup(val key: String, val entries: List<Story>, val unreadCount: Int)
+
+/** Only collapse exact repeated headlines from the same publisher; preserve every link and ID. */
+internal fun groupReleases(entries: List<Story>, read: Set<String>, includeRead: Boolean): List<ReleaseGroup> =
+    entries.distinctBy { it.id }.sortedByDescending { it.publishedAt }
+        .groupBy { it.source.lowercase(Locale.ROOT) + "\n" + it.title.trim().replace(Regex("\\s+"), " ").lowercase(Locale.ROOT) }
+        .map { (key, stories) -> ReleaseGroup(key, stories, stories.count { it.id !in read }) }
+        .filter { includeRead || it.unreadCount > 0 }

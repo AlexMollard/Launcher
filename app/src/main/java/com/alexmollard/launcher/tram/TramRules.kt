@@ -5,6 +5,12 @@ object TramRules {
     fun timestamp(value: String): Long? = dotNetDate.matchEntire(value)?.groupValues?.get(1)?.toLongOrNull()
     fun refreshDue(fetched: Long, now: Long): Boolean = fetched <= 0 || fetched - now > 15_000 || now - fetched >= 60_000
     fun stale(fetched: Long, now: Long): Boolean = fetched <= 0 || fetched - now > 15_000 || now - fetched > 120_000
+    fun selectedStop(stops: List<TramStop>, key: String): TramStop? = stops.firstOrNull { it.key == key } ?: stops.firstOrNull()
+    fun journeyLabel(stop: TramStop): String = when (stop.destination) {
+        "Flinders Street Station" -> "City"
+        "Example Terminus" -> "Home"
+        else -> stop.destination
+    }
     fun upcoming(arrival: Long, now: Long): Boolean = arrival >= now - 60_000
     // Show departures one minute early as a walking buffer; preserve provider timestamps.
     fun countdown(arrival: Long, now: Long): String {

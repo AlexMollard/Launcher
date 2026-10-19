@@ -24,4 +24,23 @@ class ReleaseRulesTest {
         assertEquals("Introducing Claude 5", result.single().title)
         assertTrue(result.single().publishedAt > 0)
     }
+    @Test fun groupsOnlyMatchingPublisherAndExactTitleWithoutDroppingLinks() {
+        val first = Story("one", "Introducing Model 3.1", "https://lab.example/a", "Lab", "AI", 1, null)
+        val duplicate = first.copy(id = "two", title = "  Introducing   Model 3.1 ", url = "https://lab.example/b", publishedAt = 2)
+        val version = first.copy(id = "version", title = "Introducing Model 3.2", publishedAt = 3)
+        val otherLab = first.copy(id = "other", source = "Another lab", publishedAt = 4)
+        val grouped = groupReleases(listOf(first, duplicate, version, otherLab), emptySet(), true)
+        assertEquals(3, grouped.size)
+        assertEquals(setOf("one", "two", "version", "other"), grouped.flatMap { it.entries }.map { it.id }.toSet())
+        assertEquals(listOf(duplicate, first), grouped.single { it.entries.size == 2 }.entries)
+    }
+    @Test fun unreadGroupsRetainReadLinksAndDisappearOnlyAfterExplicitRead() {
+        val first = Story("one", "Introducing Model 3", "https://lab.example/a", "Lab", "AI", 1, null)
+        val second = first.copy(id = "two", url = "https://lab.example/b", publishedAt = 2)
+        val before = groupReleases(listOf(first, second), setOf("one"), false)
+        assertEquals(2, before.single().entries.size)
+        assertEquals(1, before.single().unreadCount)
+        assertTrue(groupReleases(listOf(first, second), setOf("one", "two"), false).isEmpty())
+        assertEquals(1, groupReleases(listOf(first, second), setOf("one", "two"), true).size)
+    }
 }

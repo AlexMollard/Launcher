@@ -26,6 +26,9 @@ class LocalStore(context: Context) {
     var hiddenSpaceSections: Set<String>
         get() = strings("hiddenSpaceSections").toSet().intersect(SpaceSection.entries.map { it.id }.toSet())
         set(value) = putStrings("hiddenSpaceSections", value.intersect(SpaceSection.entries.map { it.id }.toSet()))
+    var selectedTramStop: String
+        get() = string("selectedTramStop")
+        set(value) = put("selectedTramStop", value.take(100))
     var tramStops: List<com.alexmollard.launcher.tram.TramStop>
         get() = runCatching {
             val a = array("tramStops")

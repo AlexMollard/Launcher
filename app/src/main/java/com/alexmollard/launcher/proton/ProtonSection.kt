@@ -25,7 +25,7 @@ import com.alexmollard.launcher.ui.MenuLabel
     if (connected && alerts.isNotEmpty()) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("PROTON MAIL", color = p.accent, fontSize = 10.sp, letterSpacing = 1.4.sp)
+                Text("Proton Mail", color = p.ink, fontSize = 20.sp, lineHeight = 27.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
                 Text(when {
                     !connected -> "Connect your mail alerts"
                     alerts.isEmpty() -> "No new mail alerts"
@@ -41,8 +41,8 @@ import com.alexmollard.launcher.ui.MenuLabel
                         else activity.packageManager.getLaunchIntentForPackage("ch.protonmail.android")?.let { activity.open(it) }
                     } catch (_: android.app.PendingIntent.CanceledException) { message("This notification is no longer available.") }
                 }.padding(vertical = 6.dp)) {
-                    Text(alert.title, color = p.ink, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (alert.preview.isNotBlank()) Text(alert.preview, color = p.muted, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(alert.title, color = p.ink, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (alert.preview.isNotBlank()) Text(alert.preview, color = p.muted, fontSize = 12.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

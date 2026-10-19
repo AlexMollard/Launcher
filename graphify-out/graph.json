@@ -150,7 +150,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "activity",
-      "community": 0,
+      "community": 10,
       "norm_label": "activity"
     },
     {
@@ -710,7 +710,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "content_feedparser",
-      "community": 40,
+      "community": 3,
       "norm_label": "feedparser.kt"
     },
     {
@@ -720,7 +720,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "content_feedparser_feedsource",
-      "community": 40,
+      "community": 3,
       "norm_label": "feedsource"
     },
     {
@@ -730,7 +730,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "content_feedparser_city",
-      "community": 40,
+      "community": 3,
       "norm_label": "city"
     },
     {
@@ -740,7 +740,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "content_feedparser_story",
-      "community": 40,
+      "community": 3,
       "norm_label": "story"
     },
     {
@@ -750,7 +750,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "content_feedparser_weather",
-      "community": 40,
+      "community": 3,
       "norm_label": "weather"
     },
     {
@@ -760,7 +760,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "content_feedparser_calendarentry",
-      "community": 40,
+      "community": 3,
       "norm_label": "calendarentry"
     },
     {
@@ -770,7 +770,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "content_feedparser_feedparser",
-      "community": 40,
+      "community": 3,
       "norm_label": "feedparser"
     },
     {
@@ -780,7 +780,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "content_feedparser_feedparser_parse",
-      "community": 40,
+      "community": 3,
       "norm_label": ".parse()"
     },
     {
@@ -790,7 +790,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_content_feedparser_kt_string",
-      "community": 40,
+      "community": 3,
       "norm_label": "string"
     },
     {
@@ -800,7 +800,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_content_feedparser_kt_list",
-      "community": 40,
+      "community": 3,
       "norm_label": "list"
     },
     {
@@ -810,7 +810,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "content_feedparser_feedparser_resolve",
-      "community": 40,
+      "community": 3,
       "norm_label": ".resolve()"
     },
     {
@@ -830,7 +830,7 @@
       "source_location": "L74",
       "_origin": "ast",
       "id": "content_feedparser_canonicalurl",
-      "community": 40,
+      "community": 3,
       "norm_label": "canonicalurl()"
     },
     {
@@ -840,7 +840,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "content_feedparser_selectedition",
-      "community": 40,
+      "community": 3,
       "norm_label": "selectedition()"
     },
     {
@@ -850,7 +850,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_content_feedparser_kt_int",
-      "community": 40,
+      "community": 3,
       "norm_label": "int"
     },
     {
@@ -860,7 +860,7 @@
       "source_location": "L102",
       "_origin": "ast",
       "id": "content_feedparser_articleimage",
-      "community": 40,
+      "community": 3,
       "norm_label": "articleimage()"
     },
     {
@@ -870,7 +870,7 @@
       "source_location": "L102",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_content_feedparser_kt_boolean",
-      "community": 40,
+      "community": 3,
       "norm_label": "boolean"
     },
     {
@@ -1197,7 +1197,7 @@
       "label": "com",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L29",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "com",
       "community": 2,
@@ -1207,7 +1207,7 @@
       "label": "Boolean",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L48",
+      "source_location": "L51",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_core_localstore_kt_boolean",
       "community": 2,
@@ -1217,7 +1217,7 @@
       "label": "Map",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L61",
+      "source_location": "L64",
       "_origin": "ast",
       "id": "map",
       "community": 2,
@@ -1227,7 +1227,7 @@
       "label": "City",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L67",
+      "source_location": "L70",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_core_localstore_kt_city",
       "community": 2,
@@ -1237,7 +1237,7 @@
       "label": "FeedSource",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L70",
+      "source_location": "L73",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_core_localstore_kt_feedsource",
       "community": 2,
@@ -1247,7 +1247,7 @@
       "label": ".history()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L83",
+      "source_location": "L86",
       "_origin": "ast",
       "id": "core_localstore_localstore_history",
       "community": 2,
@@ -1257,7 +1257,7 @@
       "label": "LaunchRecord",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L83",
+      "source_location": "L86",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_core_localstore_kt_launchrecord",
       "community": 2,
@@ -1267,7 +1267,7 @@
       "label": ".saveHistory()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L87",
+      "source_location": "L90",
       "_origin": "ast",
       "id": "core_localstore_localstore_savehistory",
       "community": 2,
@@ -1277,7 +1277,7 @@
       "label": ".recordLaunch()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L88",
+      "source_location": "L91",
       "_origin": "ast",
       "id": "core_localstore_localstore_recordlaunch",
       "community": 2,
@@ -1287,7 +1287,7 @@
       "label": "Long",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L88",
+      "source_location": "L91",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_core_localstore_kt_long",
       "community": 2,
@@ -1297,7 +1297,7 @@
       "label": ".mergeUsage()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L94",
+      "source_location": "L97",
       "_origin": "ast",
       "id": "core_localstore_localstore_mergeusage",
       "community": 2,
@@ -1307,7 +1307,7 @@
       "label": ".clearHistory()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L101",
+      "source_location": "L104",
       "_origin": "ast",
       "id": "core_localstore_localstore_clearhistory",
       "community": 2,
@@ -1317,7 +1317,7 @@
       "label": ".tasks()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L105",
+      "source_location": "L108",
       "_origin": "ast",
       "id": "core_localstore_localstore_tasks",
       "community": 2,
@@ -1327,7 +1327,7 @@
       "label": "TaskItem",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L105",
+      "source_location": "L108",
       "_origin": "ast",
       "id": "taskitem",
       "community": 2,
@@ -1337,7 +1337,7 @@
       "label": ".saveTasks()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L109",
+      "source_location": "L112",
       "_origin": "ast",
       "id": "core_localstore_localstore_savetasks",
       "community": 2,
@@ -1347,7 +1347,7 @@
       "label": ".addTask()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L110",
+      "source_location": "L113",
       "_origin": "ast",
       "id": "core_localstore_localstore_addtask",
       "community": 2,
@@ -1357,7 +1357,7 @@
       "label": ".updateTask()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L111",
+      "source_location": "L114",
       "_origin": "ast",
       "id": "core_localstore_localstore_updatetask",
       "community": 2,
@@ -1367,7 +1367,7 @@
       "label": ".toggleTask()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L112",
+      "source_location": "L115",
       "_origin": "ast",
       "id": "core_localstore_localstore_toggletask",
       "community": 2,
@@ -1377,7 +1377,7 @@
       "label": ".deleteTask()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt",
-      "source_location": "L113",
+      "source_location": "L116",
       "_origin": "ast",
       "id": "core_localstore_localstore_deletetask",
       "community": 2,
@@ -2210,7 +2210,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "releases_releaserules",
-      "community": 1,
+      "community": 40,
       "norm_label": "releaserules.kt"
     },
     {
@@ -2220,7 +2220,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "releases_releaserules_ismodelannouncement",
-      "community": 1,
+      "community": 40,
       "norm_label": "ismodelannouncement()"
     },
     {
@@ -2230,7 +2230,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releaserules_kt_string",
-      "community": 1,
+      "community": 40,
       "norm_label": "string"
     },
     {
@@ -2240,7 +2240,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releaserules_kt_boolean",
-      "community": 1,
+      "community": 40,
       "norm_label": "boolean"
     },
     {
@@ -2250,7 +2250,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "releases_releaserules_mergereleases",
-      "community": 1,
+      "community": 40,
       "norm_label": "mergereleases()"
     },
     {
@@ -2260,7 +2260,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releaserules_kt_list",
-      "community": 1,
+      "community": 40,
       "norm_label": "list"
     },
     {
@@ -2270,8 +2270,38 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releaserules_kt_story",
-      "community": 1,
+      "community": 40,
       "norm_label": "story"
+    },
+    {
+      "label": "ReleaseGroup",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "releases_releaserules_releasegroup",
+      "community": 40,
+      "norm_label": "releasegroup"
+    },
+    {
+      "label": "groupReleases()",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
+      "source_location": "L23",
+      "_origin": "ast",
+      "id": "releases_releaserules_groupreleases",
+      "community": 40,
+      "norm_label": "groupreleases()"
+    },
+    {
+      "label": "Set",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
+      "source_location": "L23",
+      "_origin": "ast",
+      "id": "app_src_main_java_com_alexmollard_launcher_releases_releaserules_kt_set",
+      "community": 40,
+      "norm_label": "set"
     },
     {
       "label": "ReleaseSection.kt",
@@ -2287,7 +2317,7 @@
       "label": "ReleaseState",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
-      "source_location": "L29",
+      "source_location": "L35",
       "_origin": "ast",
       "id": "releases_releasesection_releasestate",
       "community": 4,
@@ -2297,7 +2327,7 @@
       "label": ".refresh()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
-      "source_location": "L42",
+      "source_location": "L48",
       "_origin": "ast",
       "id": "releases_releasesection_releasestate_refresh",
       "community": 4,
@@ -2307,7 +2337,7 @@
       "label": "Boolean",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
-      "source_location": "L42",
+      "source_location": "L48",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releasesection_kt_boolean",
       "community": 4,
@@ -2317,7 +2347,7 @@
       "label": ".refreshNow()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
-      "source_location": "L47",
+      "source_location": "L53",
       "_origin": "ast",
       "id": "releases_releasesection_releasestate_refreshnow",
       "community": 4,
@@ -2327,7 +2357,7 @@
       "label": ".markRead()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
-      "source_location": "L48",
+      "source_location": "L54",
       "_origin": "ast",
       "id": "releases_releasesection_releasestate_markread",
       "community": 4,
@@ -2337,7 +2367,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
-      "source_location": "L48",
+      "source_location": "L54",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releasesection_kt_string",
       "community": 4,
@@ -2347,7 +2377,7 @@
       "label": "rememberReleaseState()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
-      "source_location": "L52",
+      "source_location": "L58",
       "_origin": "ast",
       "id": "releases_releasesection_rememberreleasestate",
       "community": 4,
@@ -2357,17 +2387,47 @@
       "label": "MainActivity",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
-      "source_location": "L52",
+      "source_location": "L58",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releasesection_kt_mainactivity",
       "community": 4,
       "norm_label": "mainactivity"
     },
     {
+      "label": "releaseDate()",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L65",
+      "_origin": "ast",
+      "id": "releases_releasesection_releasedate",
+      "community": 4,
+      "norm_label": "releasedate()"
+    },
+    {
+      "label": "Story",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L65",
+      "_origin": "ast",
+      "id": "app_src_main_java_com_alexmollard_launcher_releases_releasesection_kt_story",
+      "community": 4,
+      "norm_label": "story"
+    },
+    {
+      "label": "openRelease()",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L68",
+      "_origin": "ast",
+      "id": "releases_releasesection_openrelease",
+      "community": 4,
+      "norm_label": "openrelease()"
+    },
+    {
       "label": "ReleaseSection()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
-      "source_location": "L60",
+      "source_location": "L74",
       "_origin": "ast",
       "id": "releases_releasesection_releasesection",
       "community": 4,
@@ -2377,7 +2437,7 @@
       "label": "Palette",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
-      "source_location": "L60",
+      "source_location": "L74",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releasesection_kt_palette",
       "community": 4,
@@ -2604,10 +2664,50 @@
       "norm_label": ".stale()"
     },
     {
-      "label": ".upcoming()",
+      "label": ".selectedStop()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
       "source_location": "L8",
+      "_origin": "ast",
+      "id": "tram_tramrules_tramrules_selectedstop",
+      "community": 39,
+      "norm_label": ".selectedstop()"
+    },
+    {
+      "label": "List",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "app_src_main_java_com_alexmollard_launcher_tram_tramrules_kt_list",
+      "community": 39,
+      "norm_label": "list"
+    },
+    {
+      "label": "TramStop",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "app_src_main_java_com_alexmollard_launcher_tram_tramrules_kt_tramstop",
+      "community": 39,
+      "norm_label": "tramstop"
+    },
+    {
+      "label": ".journeyLabel()",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "tram_tramrules_tramrules_journeylabel",
+      "community": 39,
+      "norm_label": ".journeylabel()"
+    },
+    {
+      "label": ".upcoming()",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
+      "source_location": "L14",
       "_origin": "ast",
       "id": "tram_tramrules_tramrules_upcoming",
       "community": 39,
@@ -2617,7 +2717,7 @@
       "label": ".countdown()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
-      "source_location": "L10",
+      "source_location": "L16",
       "_origin": "ast",
       "id": "tram_tramrules_tramrules_countdown",
       "community": 39,
@@ -2627,7 +2727,7 @@
       "label": "TramDirection",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
-      "source_location": "L16",
+      "source_location": "L22",
       "_origin": "ast",
       "id": "tram_tramrules_tramdirection",
       "community": 39,
@@ -2637,7 +2737,7 @@
       "label": "TramStop",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
-      "source_location": "L17",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "tram_tramrules_tramstop",
       "community": 39,
@@ -2647,7 +2747,7 @@
       "label": "TramDeparture",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
-      "source_location": "L20",
+      "source_location": "L26",
       "_origin": "ast",
       "id": "tram_tramrules_tramdeparture",
       "community": 39,
@@ -2657,7 +2757,7 @@
       "label": "TramSnapshot",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
-      "source_location": "L21",
+      "source_location": "L27",
       "_origin": "ast",
       "id": "tram_tramrules_tramsnapshot",
       "community": 39,
@@ -2777,7 +2877,7 @@
       "label": "clock()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
-      "source_location": "L25",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "tram_tramui_clock",
       "community": 33,
@@ -2787,7 +2887,7 @@
       "label": "Long",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
-      "source_location": "L25",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_tram_tramui_kt_long",
       "community": 33,
@@ -2797,7 +2897,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
-      "source_location": "L25",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_tram_tramui_kt_string",
       "community": 33,
@@ -2807,7 +2907,7 @@
       "label": "openTracker()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
-      "source_location": "L26",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "tram_tramui_opentracker",
       "community": 33,
@@ -2817,7 +2917,7 @@
       "label": "MainActivity",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
-      "source_location": "L26",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_tram_tramui_kt_mainactivity",
       "community": 33,
@@ -2827,7 +2927,7 @@
       "label": "TramStop",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
-      "source_location": "L26",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_tram_tramui_kt_tramstop",
       "community": 33,
@@ -2837,7 +2937,7 @@
       "label": "TramCard()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
-      "source_location": "L32",
+      "source_location": "L38",
       "_origin": "ast",
       "id": "tram_tramui_tramcard",
       "community": 33,
@@ -2847,7 +2947,7 @@
       "label": "TramState",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
-      "source_location": "L32",
+      "source_location": "L38",
       "_origin": "ast",
       "id": "tramstate",
       "community": 33,
@@ -2857,17 +2957,27 @@
       "label": "Palette",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
-      "source_location": "L32",
+      "source_location": "L38",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_tram_tramui_kt_palette",
       "community": 33,
       "norm_label": "palette"
     },
     {
+      "label": "TramJourney()",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
+      "source_location": "L69",
+      "_origin": "ast",
+      "id": "tram_tramui_tramjourney",
+      "community": 33,
+      "norm_label": "tramjourney()"
+    },
+    {
       "label": "TramSettings()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
-      "source_location": "L76",
+      "source_location": "L102",
       "_origin": "ast",
       "id": "tram_tramui_tramsettings",
       "community": 33,
@@ -3567,7 +3677,7 @@
       "label": "open()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L358",
+      "source_location": "L368",
       "_origin": "ast",
       "id": "ui_screens_open",
       "community": 4,
@@ -4200,7 +4310,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "content_feedparsertest",
-      "community": 40,
+      "community": 3,
       "norm_label": "feedparsertest.kt"
     },
     {
@@ -4210,7 +4320,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest",
-      "community": 40,
+      "community": 3,
       "norm_label": "feedparsertest"
     },
     {
@@ -4220,7 +4330,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_rss_resolves_relative_links_and_reads_date_and_thumbnail",
-      "community": 40,
+      "community": 3,
       "norm_label": ".`rss resolves relative links and reads date and thumbnail`()"
     },
     {
@@ -4230,7 +4340,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_atom_uses_alternate_link_and_iso_timestamp",
-      "community": 40,
+      "community": 3,
       "norm_label": ".`atom uses alternate link and iso timestamp`()"
     },
     {
@@ -4240,7 +4350,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_unsafe_links_and_external_entity_documents_cannot_become_stories",
-      "community": 40,
+      "community": 3,
       "norm_label": ".`unsafe links and external entity documents cannot become stories`()"
     },
     {
@@ -4250,7 +4360,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_malformed_source_returns_empty_without_poisoning_other_results",
-      "community": 40,
+      "community": 3,
       "norm_label": ".`malformed source returns empty without poisoning other results`()"
     },
     {
@@ -4260,7 +4370,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_edition_bounds_deduplicates_and_balances_categories_despite_a_busy_source",
-      "community": 40,
+      "community": 3,
       "norm_label": ".`edition bounds deduplicates and balances categories despite a busy source`()"
     },
     {
@@ -4270,7 +4380,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_feed_embedded_images_resolve_relative_paths",
-      "community": 40,
+      "community": 3,
       "norm_label": ".`feed embedded images resolve relative paths`()"
     },
     {
@@ -4280,7 +4390,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_publisher_metadata_supports_entities_relative_urls_and_rejects_unsafe_images",
-      "community": 40,
+      "community": 3,
       "norm_label": ".`publisher metadata supports entities relative urls and rejects unsafe images`()"
     },
     {
@@ -4290,7 +4400,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_story",
-      "community": 40,
+      "community": 3,
       "norm_label": ".story()"
     },
     {
@@ -4300,7 +4410,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "app_src_test_java_com_alexmollard_launcher_content_feedparsertest_kt_string",
-      "community": 40,
+      "community": 3,
       "norm_label": "string"
     },
     {
@@ -4310,7 +4420,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "app_src_test_java_com_alexmollard_launcher_content_feedparsertest_kt_long",
-      "community": 40,
+      "community": 3,
       "norm_label": "long"
     },
     {
@@ -4980,7 +5090,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "releases_releaserulestest",
-      "community": 1,
+      "community": 40,
       "norm_label": "releaserulestest.kt"
     },
     {
@@ -4990,7 +5100,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "releases_releaserulestest_releaserulestest",
-      "community": 1,
+      "community": 40,
       "norm_label": "releaserulestest"
     },
     {
@@ -5000,7 +5110,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "releases_releaserulestest_releaserulestest_announcementsacceptknownandnewfamilies",
-      "community": 1,
+      "community": 40,
       "norm_label": ".announcementsacceptknownandnewfamilies()"
     },
     {
@@ -5010,7 +5120,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "releases_releaserulestest_releaserulestest_avoidsgenericcorporateandtutorialnews",
-      "community": 1,
+      "community": 40,
       "norm_label": ".avoidsgenericcorporateandtutorialnews()"
     },
     {
@@ -5020,7 +5130,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "releases_releaserulestest_releaserulestest_retainsmissingandunreadentriesacrossrotatingfeeds",
-      "community": 1,
+      "community": 40,
       "norm_label": ".retainsmissingandunreadentriesacrossrotatingfeeds()"
     },
     {
@@ -5032,6 +5142,26 @@
       "id": "releases_releaserulestest_releaserulestest_officialindexextractstitleswithoutdateandrejectsoffsitelinks",
       "community": 1,
       "norm_label": ".officialindexextractstitleswithoutdateandrejectsoffsitelinks()"
+    },
+    {
+      "label": ".groupsOnlyMatchingPublisherAndExactTitleWithoutDroppingLinks()",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/releases/ReleaseRulesTest.kt",
+      "source_location": "L27",
+      "_origin": "ast",
+      "id": "releases_releaserulestest_releaserulestest_groupsonlymatchingpublisherandexacttitlewithoutdroppinglinks",
+      "community": 40,
+      "norm_label": ".groupsonlymatchingpublisherandexacttitlewithoutdroppinglinks()"
+    },
+    {
+      "label": ".unreadGroupsRetainReadLinksAndDisappearOnlyAfterExplicitRead()",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/releases/ReleaseRulesTest.kt",
+      "source_location": "L37",
+      "_origin": "ast",
+      "id": "releases_releaserulestest_releaserulestest_unreadgroupsretainreadlinksanddisappearonlyafterexplicitread",
+      "community": 40,
+      "norm_label": ".unreadgroupsretainreadlinksanddisappearonlyafterexplicitread()"
     },
     {
       "label": "TramRulesTest.kt",
@@ -5092,6 +5222,16 @@
       "id": "tram_tramrulestest_tramrulestest_countdownincludesoneminuteearlybufferandnevershowsnegativeminutes",
       "community": 43,
       "norm_label": ".countdownincludesoneminuteearlybufferandnevershowsnegativeminutes()"
+    },
+    {
+      "label": ".selectedJourneySurvivesReorderAndFallsBackIfRemoved()",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/tram/TramRulesTest.kt",
+      "source_location": "L36",
+      "_origin": "ast",
+      "id": "tram_tramrulestest_tramrulestest_selectedjourneysurvivesreorderandfallsbackifremoved",
+      "community": 43,
+      "norm_label": ".selectedjourneysurvivesreorderandfallsbackifremoved()"
     },
     {
       "label": "WidgetRulesTest.kt",
@@ -5704,6 +5844,86 @@
       "norm_label": "verify stale-reading feedback on the disposable launcherverify avd, restoring co"
     },
     {
+      "label": "check_release_inbox.py",
+      "file_type": "code",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_check_release_inbox",
+      "community": 47,
+      "norm_label": "check_release_inbox.py"
+    },
+    {
+      "label": "dump()",
+      "file_type": "code",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "verification_check_release_inbox_dump",
+      "community": 47,
+      "norm_label": "dump()"
+    },
+    {
+      "label": "labels()",
+      "file_type": "code",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "verification_check_release_inbox_labels",
+      "community": 47,
+      "norm_label": "labels()"
+    },
+    {
+      "label": "tap_text()",
+      "file_type": "code",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "verification_check_release_inbox_tap_text",
+      "community": 47,
+      "norm_label": "tap_text()"
+    },
+    {
+      "label": "read_ids()",
+      "file_type": "code",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "verification_check_release_inbox_read_ids",
+      "community": 47,
+      "norm_label": "read_ids()"
+    },
+    {
+      "label": "shot()",
+      "file_type": "code",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L21",
+      "_origin": "ast",
+      "id": "verification_check_release_inbox_shot",
+      "community": 47,
+      "norm_label": "shot()"
+    },
+    {
+      "label": "inbox()",
+      "file_type": "code",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "verification_check_release_inbox_inbox",
+      "community": 47,
+      "norm_label": "inbox()"
+    },
+    {
+      "label": "Release inbox interaction on LauncherVerify only; never edits phone data.",
+      "file_type": "rationale",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_check_release_inbox_rationale_1",
+      "community": 47,
+      "norm_label": "release inbox interaction on launcherverify only; never edits phone data."
+    },
+    {
       "label": "check_space_layout.py",
       "file_type": "code",
       "source_file": "verification/check_space_layout.py",
@@ -5772,6 +5992,106 @@
       "id": "verification_check_space_layout_rationale_1",
       "community": 42,
       "norm_label": "your space ordering/visibility regression on launcherverify only; preserve conte"
+    },
+    {
+      "label": "check_space_polish.py",
+      "file_type": "code",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_check_space_polish",
+      "community": 48,
+      "norm_label": "check_space_polish.py"
+    },
+    {
+      "label": "dump()",
+      "file_type": "code",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "verification_check_space_polish_dump",
+      "community": 48,
+      "norm_label": "dump()"
+    },
+    {
+      "label": "labels()",
+      "file_type": "code",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "verification_check_space_polish_labels",
+      "community": 48,
+      "norm_label": "labels()"
+    },
+    {
+      "label": "tap_text()",
+      "file_type": "code",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "verification_check_space_polish_tap_text",
+      "community": 48,
+      "norm_label": "tap_text()"
+    },
+    {
+      "label": "space()",
+      "file_type": "code",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "verification_check_space_polish_space",
+      "community": 48,
+      "norm_label": "space()"
+    },
+    {
+      "label": "shot()",
+      "file_type": "code",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "verification_check_space_polish_shot",
+      "community": 48,
+      "norm_label": "shot()"
+    },
+    {
+      "label": "Compact journey tabs and persistence on dedicated LauncherVerify; preserve conte",
+      "file_type": "rationale",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_check_space_polish_rationale_1",
+      "community": 48,
+      "norm_label": "compact journey tabs and persistence on dedicated launcherverify; preserve conte"
+    },
+    {
+      "label": "check_space_polish_font.py",
+      "file_type": "code",
+      "source_file": "verification/check_space_polish_font.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_check_space_polish_font",
+      "community": 50,
+      "norm_label": "check_space_polish_font.py"
+    },
+    {
+      "label": "shot()",
+      "file_type": "code",
+      "source_file": "verification/check_space_polish_font.py",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "verification_check_space_polish_font_shot",
+      "community": 50,
+      "norm_label": "shot()"
+    },
+    {
+      "label": "Large-text visual check on LauncherVerify, restoring system font scale.",
+      "file_type": "rationale",
+      "source_file": "verification/check_space_polish_font.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_check_space_polish_font_rationale_1",
+      "community": 50,
+      "norm_label": "large-text visual check on launcherverify, restoring system font scale."
     },
     {
       "label": "check_tram_refresh.py",
@@ -6122,6 +6442,66 @@
       "id": "plans_2026_10_19_launcher_execution_ledger",
       "community": 14,
       "norm_label": "execution ledger"
+    },
+    {
+      "label": "2026-10-20-space-polish.md",
+      "file_type": "document",
+      "source_file": "docs/superpowers/plans/2026-10-20-space-polish.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "plans_2026_10_20_space_polish",
+      "community": 49,
+      "norm_label": "2026-10-20-space-polish.md"
+    },
+    {
+      "label": "Your space polish implementation plan",
+      "file_type": "document",
+      "source_file": "docs/superpowers/plans/2026-10-20-space-polish.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "plans_2026_10_20_space_polish_your_space_polish_implementation_plan",
+      "community": 49,
+      "norm_label": "your space polish implementation plan"
+    },
+    {
+      "label": "Constraints",
+      "file_type": "document",
+      "source_file": "docs/superpowers/plans/2026-10-20-space-polish.md",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "plans_2026_10_20_space_polish_constraints",
+      "community": 49,
+      "norm_label": "constraints"
+    },
+    {
+      "label": "Tasks",
+      "file_type": "document",
+      "source_file": "docs/superpowers/plans/2026-10-20-space-polish.md",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "plans_2026_10_20_space_polish_tasks",
+      "community": 49,
+      "norm_label": "tasks"
+    },
+    {
+      "label": "Verification focus",
+      "file_type": "document",
+      "source_file": "docs/superpowers/plans/2026-10-20-space-polish.md",
+      "source_location": "L29",
+      "_origin": "ast",
+      "id": "plans_2026_10_20_space_polish_verification_focus",
+      "community": 49,
+      "norm_label": "verification focus"
+    },
+    {
+      "label": "Evidence and rulings",
+      "file_type": "document",
+      "source_file": "docs/superpowers/plans/2026-10-20-space-polish.md",
+      "source_location": "L37",
+      "_origin": "ast",
+      "id": "plans_2026_10_20_space_polish_evidence_and_rulings",
+      "community": 49,
+      "norm_label": "evidence and rulings"
     },
     {
       "label": "2026-10-20-tram-and-space-layout.md",
@@ -6482,6 +6862,16 @@
       "id": "verification_results_one_minute_early_tram_countdown",
       "community": 19,
       "norm_label": "one-minute early tram countdown"
+    },
+    {
+      "label": "Compact journeys, dashboard rhythm and AI release inbox",
+      "file_type": "document",
+      "source_file": "verification/results.md",
+      "source_location": "L187",
+      "_origin": "ast",
+      "id": "verification_results_compact_journeys_dashboard_rhythm_and_ai_release_inbox",
+      "community": 19,
+      "norm_label": "compact journeys, dashboard rhythm and ai release inbox"
     }
   ],
   "links": [
@@ -11028,6 +11418,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
+      "source_location": "L23",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "releases_releaserules",
+      "target": "releases_releaserules_groupreleases"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
       "source_location": "L7",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -11043,6 +11443,16 @@
       "confidence_score": 1.0,
       "source": "releases_releaserules",
       "target": "releases_releaserules_mergereleases"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
+      "source_location": "L20",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "releases_releaserules",
+      "target": "releases_releaserules_releasegroup"
     },
     {
       "relation": "references",
@@ -11092,6 +11502,28 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
+      "source_location": "L23",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "releases_releaserules_groupreleases",
+      "target": "app_src_main_java_com_alexmollard_launcher_releases_releaserules_kt_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
+      "source_location": "L23",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "releases_releaserules_groupreleases",
+      "target": "app_src_main_java_com_alexmollard_launcher_releases_releaserules_kt_boolean"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
       "source_location": "L17",
       "weight": 1.0,
       "context": "return_type",
@@ -11120,6 +11552,103 @@
       "weight": 1.0,
       "source": "releases_releaserulestest_releaserulestest_retainsmissingandunreadentriesacrossrotatingfeeds",
       "target": "releases_releaserules_mergereleases"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
+      "source_location": "L23",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "releases_releaserules_groupreleases",
+      "target": "app_src_main_java_com_alexmollard_launcher_releases_releaserules_kt_list"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
+      "source_location": "L23",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "releases_releaserules_groupreleases",
+      "target": "app_src_main_java_com_alexmollard_launcher_releases_releaserules_kt_story"
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
+      "source_location": "L23",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "releases_releaserules_groupreleases",
+      "target": "releases_releaserules_releasegroup"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseRules.kt",
+      "source_location": "L23",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "releases_releaserules_groupreleases",
+      "target": "app_src_main_java_com_alexmollard_launcher_releases_releaserules_kt_set"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "app/src/test/java/com/alexmollard/launcher/releases/ReleaseRulesTest.kt",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "releases_releaserulestest_releaserulestest_groupsonlymatchingpublisherandexacttitlewithoutdroppinglinks",
+      "target": "releases_releaserules_groupreleases"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "app/src/test/java/com/alexmollard/launcher/releases/ReleaseRulesTest.kt",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "releases_releaserulestest_releaserulestest_unreadgroupsretainreadlinksanddisappearonlyafterexplicitread",
+      "target": "releases_releaserules_groupreleases"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L76",
+      "weight": 1.0,
+      "source": "releases_releasesection_releasesection",
+      "target": "releases_releaserules_groupreleases"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L68",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "releases_releasesection",
+      "target": "releases_releasesection_openrelease"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L65",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "releases_releasesection",
+      "target": "releases_releasesection_releasedate"
     },
     {
       "relation": "contains",
@@ -11273,11 +11802,33 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L65",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "releases_releasesection_releasedate",
+      "target": "app_src_main_java_com_alexmollard_launcher_releases_releasesection_kt_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
       "source_location": "L49",
       "weight": 1.0,
       "context": "parameter_type",
       "confidence_score": 1.0,
       "source": "releases_releasesection_rememberreleasestate",
+      "target": "app_src_main_java_com_alexmollard_launcher_releases_releasesection_kt_mainactivity"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L68",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "releases_releasesection_openrelease",
       "target": "app_src_main_java_com_alexmollard_launcher_releases_releasesection_kt_mainactivity"
     },
     {
@@ -11290,6 +11841,50 @@
       "confidence_score": 1.0,
       "source": "releases_releasesection_releasesection",
       "target": "app_src_main_java_com_alexmollard_launcher_releases_releasesection_kt_mainactivity"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L65",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "releases_releasesection_releasedate",
+      "target": "app_src_main_java_com_alexmollard_launcher_releases_releasesection_kt_story"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L68",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "releases_releasesection_openrelease",
+      "target": "app_src_main_java_com_alexmollard_launcher_releases_releasesection_kt_story"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "releases_releasesection_openrelease",
+      "target": "ui_launcherapp_message"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L121",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "releases_releasesection_releasesection",
+      "target": "releases_releasesection_openrelease"
     },
     {
       "relation": "references",
@@ -11312,6 +11907,17 @@
       "weight": 1.0,
       "source": "releases_releasesection_releasesection",
       "target": "ui_launcherapp_message"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt",
+      "source_location": "L129",
+      "weight": 1.0,
+      "source": "releases_releasesection_releasesection",
+      "target": "ui_launchersheet_launchersheet"
     },
     {
       "relation": "calls",
@@ -11711,11 +12317,31 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
+      "source_location": "L9",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tram_tramrules_tramrules",
+      "target": "tram_tramrules_tramrules_journeylabel"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
       "source_location": "L8",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "tram_tramrules_tramrules",
       "target": "tram_tramrules_tramrules_refreshdue"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
+      "source_location": "L8",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tram_tramrules_tramrules",
+      "target": "tram_tramrules_tramrules_selectedstop"
     },
     {
       "relation": "method",
@@ -11778,6 +12404,28 @@
       "context": "return_type",
       "confidence_score": 1.0,
       "source": "tram_tramrules_tramrules_countdown",
+      "target": "app_src_main_java_com_alexmollard_launcher_tram_tramrules_kt_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
+      "source_location": "L9",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "tram_tramrules_tramrules_journeylabel",
+      "target": "app_src_main_java_com_alexmollard_launcher_tram_tramrules_kt_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
+      "source_location": "L8",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "tram_tramrules_tramrules_selectedstop",
       "target": "app_src_main_java_com_alexmollard_launcher_tram_tramrules_kt_string"
     },
     {
@@ -11867,6 +12515,39 @@
       "confidence_score": 1.0,
       "source": "tram_tramrules_tramrules_upcoming",
       "target": "app_src_main_java_com_alexmollard_launcher_tram_tramrules_kt_boolean"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
+      "source_location": "L8",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "tram_tramrules_tramrules_selectedstop",
+      "target": "app_src_main_java_com_alexmollard_launcher_tram_tramrules_kt_list"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
+      "source_location": "L8",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "tram_tramrules_tramrules_selectedstop",
+      "target": "app_src_main_java_com_alexmollard_launcher_tram_tramrules_kt_tramstop"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
+      "source_location": "L9",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "tram_tramrules_tramrules_journeylabel",
+      "target": "app_src_main_java_com_alexmollard_launcher_tram_tramrules_kt_tramstop"
     },
     {
       "relation": "contains",
@@ -12073,6 +12754,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
+      "source_location": "L69",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tram_tramui",
+      "target": "tram_tramui_tramjourney"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
       "source_location": "L70",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -12113,6 +12804,17 @@
       "target": "tram_tramui_clock"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
+      "source_location": "L83",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tram_tramui_tramjourney",
+      "target": "tram_tramui_clock"
+    },
+    {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
@@ -12150,6 +12852,17 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
+      "source_location": "L74",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tram_tramui_tramjourney",
+      "target": "tram_tramui_opentracker"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
       "source_location": "L79",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -12171,12 +12884,34 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
+      "source_location": "L69",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "tram_tramui_tramjourney",
+      "target": "app_src_main_java_com_alexmollard_launcher_tram_tramui_kt_mainactivity"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
       "source_location": "L70",
       "weight": 1.0,
       "context": "parameter_type",
       "confidence_score": 1.0,
       "source": "tram_tramui_tramsettings",
       "target": "app_src_main_java_com_alexmollard_launcher_tram_tramui_kt_mainactivity"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
+      "source_location": "L69",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "tram_tramui_tramjourney",
+      "target": "app_src_main_java_com_alexmollard_launcher_tram_tramui_kt_tramstop"
     },
     {
       "relation": "references",
@@ -12190,6 +12925,17 @@
       "target": "app_src_main_java_com_alexmollard_launcher_tram_tramui_kt_palette"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
+      "source_location": "L64",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tram_tramui_tramcard",
+      "target": "tram_tramui_tramjourney"
+    },
+    {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
@@ -12204,12 +12950,34 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
+      "source_location": "L69",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "tram_tramui_tramjourney",
+      "target": "tramstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
       "source_location": "L70",
       "weight": 1.0,
       "context": "parameter_type",
       "confidence_score": 1.0,
       "source": "tram_tramui_tramsettings",
       "target": "tramstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramUi.kt",
+      "source_location": "L69",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "tram_tramui_tramjourney",
+      "target": "app_src_main_java_com_alexmollard_launcher_tram_tramui_kt_palette"
     },
     {
       "relation": "references",
@@ -15831,6 +16599,16 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "app/src/test/java/com/alexmollard/launcher/releases/ReleaseRulesTest.kt",
+      "source_location": "L27",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "releases_releaserulestest_releaserulestest",
+      "target": "releases_releaserulestest_releaserulestest_groupsonlymatchingpublisherandexacttitlewithoutdroppinglinks"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/releases/ReleaseRulesTest.kt",
       "source_location": "L20",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -15846,6 +16624,16 @@
       "confidence_score": 1.0,
       "source": "releases_releaserulestest_releaserulestest",
       "target": "releases_releaserulestest_releaserulestest_retainsmissingandunreadentriesacrossrotatingfeeds"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/releases/ReleaseRulesTest.kt",
+      "source_location": "L37",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "releases_releaserulestest_releaserulestest",
+      "target": "releases_releaserulestest_releaserulestest_unreadgroupsretainreadlinksanddisappearonlyafterexplicitread"
     },
     {
       "relation": "contains",
@@ -15886,6 +16674,16 @@
       "confidence_score": 1.0,
       "source": "tram_tramrulestest_tramrulestest",
       "target": "tram_tramrulestest_tramrulestest_refreshandstalenesshandleclockchangesandmissingcache"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/tram/TramRulesTest.kt",
+      "source_location": "L36",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tram_tramrulestest_tramrulestest",
+      "target": "tram_tramrulestest_tramrulestest_selectedjourneysurvivesreorderandfallsbackifremoved"
     },
     {
       "relation": "method",
@@ -16579,6 +17377,109 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_release_inbox",
+      "target": "verification_check_release_inbox_dump"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L22",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_release_inbox",
+      "target": "verification_check_release_inbox_inbox"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L12",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_release_inbox",
+      "target": "verification_check_release_inbox_labels"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_release_inbox",
+      "target": "verification_check_release_inbox_read_ids"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L21",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_release_inbox",
+      "target": "verification_check_release_inbox_shot"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L13",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_release_inbox",
+      "target": "verification_check_release_inbox_tap_text"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_release_inbox_rationale_1",
+      "target": "verification_check_release_inbox"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L24",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_release_inbox_inbox",
+      "target": "verification_check_release_inbox_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L12",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_release_inbox_labels",
+      "target": "verification_check_release_inbox_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_release_inbox.py",
+      "source_location": "L14",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_release_inbox_tap_text",
+      "target": "verification_check_release_inbox_dump"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "verification/check_space_layout.py",
       "source_location": "L18",
       "weight": 1.0,
@@ -16679,6 +17580,119 @@
       "confidence_score": 1.0,
       "source": "verification_check_space_layout_space",
       "target": "verification_check_space_layout_home"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_space_polish",
+      "target": "verification_check_space_polish_dump"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L12",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_space_polish",
+      "target": "verification_check_space_polish_labels"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L22",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_space_polish",
+      "target": "verification_check_space_polish_shot"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_space_polish",
+      "target": "verification_check_space_polish_space"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L13",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_space_polish",
+      "target": "verification_check_space_polish_tap_text"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_space_polish_rationale_1",
+      "target": "verification_check_space_polish"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L12",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_space_polish_labels",
+      "target": "verification_check_space_polish_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L20",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_space_polish_space",
+      "target": "verification_check_space_polish_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_space_polish.py",
+      "source_location": "L14",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_space_polish_tap_text",
+      "target": "verification_check_space_polish_dump"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_space_polish_font.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "verification_check_space_polish_font",
+      "target": "verification_check_space_polish_font_shot",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_space_polish_font.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "verification_check_space_polish_font_rationale_1",
+      "target": "verification_check_space_polish_font",
+      "confidence_score": 1.0
     },
     {
       "relation": "rationale_for",
@@ -17127,6 +18141,56 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "docs/superpowers/plans/2026-10-20-space-polish.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "plans_2026_10_20_space_polish",
+      "target": "plans_2026_10_20_space_polish_your_space_polish_implementation_plan"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/superpowers/plans/2026-10-20-space-polish.md",
+      "source_location": "L13",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "plans_2026_10_20_space_polish_your_space_polish_implementation_plan",
+      "target": "plans_2026_10_20_space_polish_constraints"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/superpowers/plans/2026-10-20-space-polish.md",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "plans_2026_10_20_space_polish_your_space_polish_implementation_plan",
+      "target": "plans_2026_10_20_space_polish_evidence_and_rulings",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/superpowers/plans/2026-10-20-space-polish.md",
+      "source_location": "L22",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "plans_2026_10_20_space_polish_your_space_polish_implementation_plan",
+      "target": "plans_2026_10_20_space_polish_tasks"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/superpowers/plans/2026-10-20-space-polish.md",
+      "source_location": "L29",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "plans_2026_10_20_space_polish_your_space_polish_implementation_plan",
+      "target": "plans_2026_10_20_space_polish_verification_focus"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "docs/superpowers/plans/2026-10-20-tram-and-space-layout.md",
       "source_location": "L1",
       "weight": 1.0,
@@ -17308,6 +18372,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "verification/results.md",
+      "source_location": "L187",
+      "weight": 1.0,
+      "source": "verification_results_verification_record",
+      "target": "verification_results_compact_journeys_dashboard_rhythm_and_ai_release_inbox",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/results.md",
       "source_location": "L135",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -17350,9 +18424,9 @@
       "source_file": "verification/results.md",
       "source_location": "L181",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "verification_results_verification_record",
-      "target": "verification_results_one_minute_early_tram_countdown",
-      "confidence_score": 1.0
+      "target": "verification_results_one_minute_early_tram_countdown"
     },
     {
       "relation": "contains",
@@ -17456,5 +18530,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "59adac2a81781a3a77673e2adc455ba180bd86a4"
+  "built_at_commit": "973bce34c43bed446df3988987db4802b9681b7c"
 }

@@ -183,3 +183,15 @@ Final countdown-fix build passed all 70 tests and lint. check_tram_refresh.py pa
 At user request, live countdowns subtract one whole minute as a walking buffer and clamp to Due. Raw provider arrival timestamps, cache freshness and offline clock times remain unchanged. Boundary tests cover expired arrivals, sub-minute arrivals, the two-minute transition, and longer countdowns. Updated real-provider UI check to verify the buffer.
 
 Build, all 70 unit tests and lint passed. The boundary regression failed before implementation and passed afterwards. Dedicated-emulator live-provider check confirmed the one-minute buffer against actual cached timestamps. Replacement install succeeded on S25 and LauncherVerify.
+
+## Compact journeys, dashboard rhythm and AI release inbox
+
+Added a single-journey tram card with underlined City / Home tabs, short crossfade and persisted selected stop key. Stops remain saved; deleted/unknown selection falls back safely. Refresh, one-minute early buffer, disruption markers and offline states retain their existing behavior. Normalized serif20/27 section headings, spacing and text line heights, and removed empty Proton lazy rows so hidden content leaves no blank gap. Native app widget internals remain unchanged.
+
+AI releases now show one compact latest-unread preview. The inbox leads with full article titles, source/date and NEW indicators, plus compact Unread/All, refresh and a themed options sheet for leaderboard/coverage. Conservative duplicate grouping combines only matching publisher/headline rows, retaining all source IDs/links. Different models/versions remain separate. Opening articles leaves unread untouched; explicit Mark read removes them from Unread and preserves them under All.
+
+Final assembleDebug, all 73 unit tests and lintDebug passed with zero failures/errors. Missing-helper red compilation preceded the green implementation. check_space_polish.py passed City/Home single rendering, restart persistence and repeated switching. check_release_inbox.py passed unchanged unread IDs after article launch, explicit read persistence, All, options and coverage. check_space_polish_font.py passed card, inbox and options accessibility at 200 percent font; screenshot inspection confirmed readable wrapping. Restored font_scale to original 1.0 with readback. Fresh source review reported no blocking bugs; duplicate-grouping scope is explicit above.
+
+Final APK replacement install succeeded on S25 DEVICE_SERIAL. Phone was locked during final visual checks; emulator screenshots are screenshots/space-compact-city.png, screenshots/space-compact-home.png, screenshots/ai-inbox-polished.png, screenshots/space-polish-font-200.png and screenshots/ai-inbox-font-200.png. No phone preferences were directly edited or app data cleared.
+
+Final check_tram_refresh.py passed for the selected journey against fresh on-device provider timestamps, retaining the one-minute early buffer. Final normal-size dashboard screenshot: screenshots/space-compact-final.png.

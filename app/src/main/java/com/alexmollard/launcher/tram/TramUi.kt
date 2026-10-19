@@ -2,6 +2,12 @@ package com.alexmollard.launcher.tram
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,6 +36,9 @@ private fun openTracker(activity: MainActivity, stop: TramStop) {
 }
 
 @Composable fun TramCard(activity: MainActivity, state: TramState, p: Palette) {
+    val revision by activity.store.revision.collectAsState()
+    val selectedKey = remember(revision) { activity.store.selectedTramStop }
+    val selected = TramRules.selectedStop(state.stops, selectedKey) ?: return
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Trams", Modifier.weight(1f), color = p.ink, fontSize = 20.sp, lineHeight = 27.sp, fontFamily = FontFamily.Serif)
@@ -38,38 +47,55 @@ private fun openTracker(activity: MainActivity, stop: TramStop) {
                 else Icon(Icons.Outlined.Refresh, "Refresh tram departures", Modifier.size(19.dp), tint = p.muted)
             }
         }
-        state.stops.forEach { stop ->
-            val snapshot = state.snapshots[stop.key]
-            val failed = stop.key in state.errors
-            val stale = snapshot != null && (failed || TramRules.stale(snapshot.fetchedAt, state.now))
-            val next = snapshot?.departures.orEmpty().filter { TramRules.upcoming(it.arrival, state.now) }.take(2)
-            Column(Modifier.fillMaxWidth().clickable { openTracker(activity, stop) }.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Tram, null, Modifier.size(19.dp), tint = p.accent)
-                    Text(stop.name, Modifier.weight(1f).padding(start = 10.dp, end = 8.dp), color = p.ink, fontSize = 14.sp, lineHeight = 20.sp)
-                    Icon(Icons.Outlined.ChevronRight, "Open tramTracker for ${stop.name}", Modifier.size(18.dp), tint = p.muted)
-                }
-                Text("${stop.route} → ${stop.destination}", color = p.muted, fontSize = 12.sp, lineHeight = 18.sp)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    next.forEach { departure ->
-                        val time = if (stale) clock(departure.arrival) else TramRules.countdown(departure.arrival, state.now)
-                        Column {
-                            Text(time, color = p.ink, fontSize = 23.sp, lineHeight = 29.sp, fontFamily = FontFamily.Serif)
-                            if (!departure.realtime || departure.disruption) Text(
-                                if (departure.disruption) "Service change" else "Timetable", color = p.muted, fontSize = 10.sp, lineHeight = 15.sp)
-                        }
+        if (state.stops.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            state.stops.forEach { stop ->
+                val active = stop.key == selected.key
+                val colour by androidx.compose.animation.animateColorAsState(if (active) p.accent else p.muted, label = "Journey colour")
+                Column(Modifier.width(IntrinsicSize.Min).widthIn(min = 56.dp).selectable(selected = active, role = Role.Tab,
+                    onClick = { activity.store.selectedTramStop = stop.key }), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.heightIn(min = 44.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                        Text(TramRules.journeyLabel(stop), color = colour, fontSize = 13.sp, lineHeight = 19.sp)
                     }
+                    Box(Modifier.fillMaxWidth().height(2.dp).background(if (active) p.accent else androidx.compose.ui.graphics.Color.Transparent))
                 }
-                val status = when {
-                    snapshot == null && state.checking -> "Checking departures…"
-                    snapshot == null -> "Live departures unavailable"
-                    stale -> "Last update ${clock(snapshot.fetchedAt)} · live updates unavailable"
-                    next.isEmpty() -> "No departures listed · ${clock(snapshot.fetchedAt)}"
-                    else -> "tramTRACKER · updated ${clock(snapshot.fetchedAt)}"
-                }
-                Text(status, color = p.muted, fontSize = 10.sp, lineHeight = 16.sp)
             }
         }
+        androidx.compose.animation.Crossfade(targetState = selected, animationSpec = androidx.compose.animation.core.tween(150), label = "Tram journey") { stop ->
+            TramJourney(activity, stop, state, p)
+        }
+    }
+}
+
+@Composable private fun TramJourney(activity: MainActivity, stop: TramStop, state: TramState, p: Palette) {
+    val snapshot = state.snapshots[stop.key]
+    val failed = stop.key in state.errors
+    val stale = snapshot != null && (failed || TramRules.stale(snapshot.fetchedAt, state.now))
+    val next = snapshot?.departures.orEmpty().filter { TramRules.upcoming(it.arrival, state.now) }.take(2)
+    Column(Modifier.fillMaxWidth().clickable { openTracker(activity, stop) }.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Tram, null, Modifier.size(19.dp), tint = p.accent)
+            Text(stop.name, Modifier.weight(1f).padding(start = 10.dp, end = 8.dp), color = p.ink, fontSize = 14.sp, lineHeight = 20.sp)
+            Icon(Icons.Outlined.ChevronRight, "Open tramTracker for ${stop.name}", Modifier.size(18.dp), tint = p.muted)
+        }
+        Text("${stop.route} → ${stop.destination}", color = p.muted, fontSize = 12.sp, lineHeight = 18.sp)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            next.forEach { departure ->
+                val time = if (stale) clock(departure.arrival) else TramRules.countdown(departure.arrival, state.now)
+                Column {
+                    Text(time, color = p.ink, fontSize = 23.sp, lineHeight = 29.sp, fontFamily = FontFamily.Serif)
+                    if (!departure.realtime || departure.disruption) Text(
+                        if (departure.disruption) "Service change" else "Timetable", color = p.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                }
+            }
+        }
+        val status = when {
+            snapshot == null && state.checking -> "Checking departures…"
+            snapshot == null -> "Live departures unavailable"
+            stale -> "Last update ${clock(snapshot.fetchedAt)} · live updates unavailable"
+            next.isEmpty() -> "No departures listed · ${clock(snapshot.fetchedAt)}"
+            else -> "tramTRACKER · updated ${clock(snapshot.fetchedAt)}"
+        }
+        Text(status, color = p.muted, fontSize = 10.sp, lineHeight = 16.sp)
     }
 }
 
