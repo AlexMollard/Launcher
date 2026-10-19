@@ -6,6 +6,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.graphics.Color
@@ -14,16 +16,47 @@ import androidx.compose.ui.platform.LocalContext
 
 data class Palette(val ink: Color, val muted: Color, val accent: Color, val surface: Color, val light: Boolean)
 
-@Composable fun launcherPalette(theme: String): Palette {
+/** Keep extracted colours readable on the dark launcher surfaces and on filled buttons. */
+fun wallpaperAccent(argb: Int): Color {
+    val hsl = FloatArray(3)
+    androidx.core.graphics.ColorUtils.colorToHSL(argb, hsl)
+    hsl[1] = hsl[1].coerceIn(.18f, .65f)
+    hsl[2] = hsl[2].coerceIn(.68f, .79f)
+    return Color(androidx.core.graphics.ColorUtils.HSLToColor(hsl))
+}
+
+@Composable fun launcherPalette(theme: String, wallpaper: android.graphics.Bitmap?, wallpaperUri: String, refresh: Int): Palette {
     val context = LocalContext.current
-    return remember(theme) {
+    val manager = remember(context) { WallpaperManager.getInstance(context) }
+    var systemRevision by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.compose.runtime.DisposableEffect(manager) {
+        val listener = WallpaperManager.OnColorsChangedListener { _, which ->
+            if (which and WallpaperManager.FLAG_SYSTEM != 0) systemRevision++
+        }
+        manager.addOnColorsChangedListener(listener, android.os.Handler(android.os.Looper.getMainLooper()))
+        onDispose { manager.removeOnColorsChangedListener(listener) }
+    }
+    val accent by androidx.compose.runtime.produceState(Color(0xFFF4C16E), wallpaper, wallpaperUri, refresh, systemRevision) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val colours = runCatching {
+                if (wallpaper != null) android.app.WallpaperColors.fromBitmap(wallpaper)
+                else if (wallpaperUri.isBlank()) manager.getWallpaperColors(WallpaperManager.FLAG_SYSTEM) else null
+            }.getOrNull()
+            // Secondary colours often contain the artwork's character rather than its dark backdrop.
+            val candidates = listOfNotNull(colours?.primaryColor, colours?.secondaryColor, colours?.tertiaryColor)
+            val colour = candidates.maxByOrNull {
+                val hsl = FloatArray(3)
+                androidx.core.graphics.ColorUtils.colorToHSL(it.toArgb(), hsl)
+                hsl[1] * (1f - kotlin.math.abs(hsl[2] - .5f))
+            }
+            colour?.let { wallpaperAccent(it.toArgb()) } ?: Color(0xFFF4C16E)
+        }
+    }
+    return remember(theme, accent) {
         when (theme) {
             "light" -> Palette(Color(0xFF20303B), Color(0xFF647078), Color(0xFF9B5736), Color(0xFFFFF5E5), true)
             "cool" -> Palette(Color(0xFFEEF6F5), Color(0xFFA8BCBE), Color(0xFF8BD8CB), Color(0xFF101D25), false)
-            "wallpaper" -> {
-                val colour = runCatching { WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)?.primaryColor?.toArgb() }.getOrNull()
-                Palette(Color(0xFFF7F0E5), Color(0xFFBEB9B2), colour?.let { Color(it) } ?: Color(0xFFF4C16E), Color(0xFF16191C), false)
-            }
+            "wallpaper" -> Palette(Color(0xFFF7F0E5), Color(0xFFBEB9B2), accent, lerp(Color(0xFF141719), accent, .035f), false)
             else -> Palette(Color(0xFFF4ECDF), Color(0xFFBDB5A9), Color(0xFFF6BE68), Color(0xFF181A19), false)
         }
     }

@@ -1,0 +1,9 @@
+Built-in image_gen artwork, 19 October 2026
+
+Final bundled assets in app/src/main/assets/wallpapers/:
+- amber_rooftops.png: Portrait anime background, quiet Japanese city rooftops at dusk, traveler viewed from behind, charcoal teal sky and amber windows; open upper third and dark lower edge. Original user-selected artwork retained.
+- moonlit_garden.png: Portrait anime garden, reflective pond and stone bridge, adult traveler seated, midnight navy and lavender moonlight, restrained lanterns.
+- alpine_horizon.png: Restyle generated western alpine range and traveler on ledge into drawn anime: clean outlines, flat colour shapes/cel shadows, simplified mountain snow and forest layers, no photorealistic microtextures, blue/teal/peach palette.
+- city_afterglow.png: Restyle generated modern skyline into balanced hand-drawn anime, midway between detailed painted scenery and cel animation; crisp drawn character, soft painted depth, selective architecture, simplified windows/clouds, remove photoreal glass and wet rendering, retain purple/coral dusk.
+
+All artwork generated with built-in image_gen; final two are edits of generated originals. No external downloaded imagery. Generated originals remain in Codex generated_images.

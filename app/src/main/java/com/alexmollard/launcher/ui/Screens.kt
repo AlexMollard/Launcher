@@ -208,6 +208,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
 }
 
 @Composable fun SpaceScreen(activity: MainActivity, appointment: CalendarEntry?, stories: List<Story>, refreshing: Boolean, newsStatus: String, p: Palette, refresh: () -> Unit, back: () -> Unit, settings: () -> Unit, message: (String) -> Unit) {
+    val releaseState = com.alexmollard.launcher.releases.rememberReleaseState(activity)
     val revision by activity.store.revision.collectAsState()
     val tasks = remember(revision) { activity.store.tasks() }
     val hasCalendar = activity.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -227,7 +228,11 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.CalendarToday, null, Modifier.size(18.dp), tint = p.muted)
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                    val time = appointment?.let { if (it.allDay) "ALL DAY" else Instant.ofEpochMilli(it.startMillis).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("EEE · HH:mm")) }
+                    val time = appointment?.let {
+                        // ContentRepository normalizes all-day entries to local midnight.
+                        val date = Instant.ofEpochMilli(it.startMillis).atZone(ZoneId.systemDefault())
+                        date.format(DateTimeFormatter.ofPattern(if (it.allDay) "EEE, d MMM · 'ALL DAY'" else "EEE, d MMM · HH:mm"))
+                    }
                     Text(time?.let { "NEXT UP · $it" } ?: "YOUR CALENDAR", color = p.accent, fontSize = 10.sp, letterSpacing = 1.sp)
                     Text(appointment?.title ?: if (hasCalendar) "Nothing coming up" else "Connect your calendar", color = p.ink, fontSize = 14.sp)
                 }
@@ -237,9 +242,9 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Today", Modifier.weight(1f), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.Normal)
-                IconButton(onClick = { newTask = true; text = "" }) { Icon(Icons.Outlined.Add, "Add task", tint = p.ink) }
+                if (tasks.isEmpty()) TextButton(onClick = { newTask = true; text = "" }) { Text("Add a task", color = p.muted) }
+                else IconButton(onClick = { newTask = true; text = "" }) { Icon(Icons.Outlined.Add, "Add task", tint = p.ink) }
             }
-            if (tasks.isEmpty()) Text("A little room for what matters today.", color = p.muted, fontSize = 13.sp)
             tasks.forEach { task ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(task.done, { activity.store.toggleTask(task.id) })
@@ -250,6 +255,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         }
         item { WidgetSection(activity.widgets) }
         item { com.alexmollard.launcher.proton.ProtonSection(activity, p, message) }
+        item { com.alexmollard.launcher.releases.ReleaseSection(activity, p, message, releaseState) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 22.sp)

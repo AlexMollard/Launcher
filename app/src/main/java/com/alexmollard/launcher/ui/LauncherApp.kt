@@ -66,9 +66,9 @@ import kotlinx.coroutines.withContext
     val selectedCity = remember(revision) { store.city }
     val wallpaperUri = remember(revision) { store.wallpaperUri }
     val ranked = remember(installed, history) { Rules.rank(installed, history, System.currentTimeMillis()) }
-    val p = launcherPalette(selectedTheme)
     val page = drawer.page ?: Page.Home
     val wallpaper = rememberWallpaper(activity, wallpaperUri)
+    val p = launcherPalette(selectedTheme, wallpaper, wallpaperUri, tick)
     fun navigate(next: Page) {
         if (next == Page.Home) drawer.close() else drawer.open(next)
     }
@@ -132,7 +132,8 @@ import kotlinx.coroutines.withContext
                 if (activity.apps.launch(app)) { store.recordLaunch(app.id); drawer.reset(); navigate(Page.Home) }
                 else { message("${app.label} is no longer available."); activity.refreshTick.intValue++ }
             }
-            Box(if (drawer.page != null) Modifier.clearAndSetSemantics { } else Modifier) {
+            Box(Modifier.graphicsLayer { alpha = 1f - drawer.progress }
+                .then(if (drawer.page != null) Modifier.clearAndSetSemantics { } else Modifier)) {
                 HomeScreen(activity, installed, weather, p, drawer, ::navigate, { homeMenu = true }, { settings = true }, launch) {
                     if (!activity.showNotifications()) message("Swipe down from the status bar to open notifications on this device.")
                 }
@@ -169,14 +170,16 @@ import kotlinx.coroutines.withContext
     }
 }
 
-@Composable private fun rememberWallpaper(activity: MainActivity, uri: String): Bitmap? {
-    var bitmap by remember(uri) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(uri) {
+@Composable fun rememberWallpaper(activity: MainActivity, uri: String, maxSize: Int = 1800): Bitmap? {
+    var bitmap by remember(uri, maxSize) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(uri, maxSize) {
         bitmap = if (uri.isBlank()) null else withContext(Dispatchers.IO) {
             runCatching {
-                ImageDecoder.decodeBitmap(ImageDecoder.createSource(activity.contentResolver, Uri.parse(uri))) { decoder, info, _ ->
+                val source = if (uri.startsWith("asset:wallpapers/")) ImageDecoder.createSource(activity.assets, uri.removePrefix("asset:"))
+                    else ImageDecoder.createSource(activity.contentResolver, Uri.parse(uri))
+                ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
                     decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                    val ratio = maxOf(info.size.width, info.size.height) / 1800f
+                    val ratio = maxOf(info.size.width, info.size.height) / maxSize.toFloat()
                     if (ratio > 1) decoder.setTargetSize((info.size.width / ratio).toInt(), (info.size.height / ratio).toInt())
                 }
             }.getOrNull()

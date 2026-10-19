@@ -47,14 +47,7 @@ import java.util.UUID
             item { PageHeader("Make it yours", p, back, back) }
             item {
                 SectionLabel("APPEARANCE", p)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("warm" to "Warm", "cool" to "Cool", "light" to "Light").forEach { (key, name) -> FilterChip(selected = currentTheme == key, onClick = { store.theme = key }, label = { Text(name) }) }
-                }
-                FilterChip(selected = currentTheme == "wallpaper", onClick = { store.theme = "wallpaper" }, label = { Text("Wallpaper colours") })
-                QuietMessage("Small icons, familiar layout. Long press an app to change its group or place it in your dock.", p)
-                TextButton(onClick = activity::pickWallpaper) { Icon(Icons.Outlined.Wallpaper, null); Spacer(Modifier.width(8.dp)); Text("Choose wallpaper image") }
-                if (store.wallpaperUri.isNotBlank()) TextButton(onClick = { store.wallpaperUri = "" }) { Text("Use current system wallpaper") }
-                Text("The system wallpaper stays on Home. Choose its original image here to use the same blurred artwork across the other pages.", color = p.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                AppearanceSettings(activity, p, currentTheme, store.wallpaperUri)
             }
             item {
                 SectionLabel("WEATHER", p)
@@ -106,7 +99,7 @@ import java.util.UUID
                     }
                 }
             }
-            item { Text("Launcher 0.1 · Local-first\nSwipe up left: Apps · up right: Recents\nSwipe left: Your space\nLong press wallpaper for alternative navigation.", color = p.muted, fontSize = 12.sp, lineHeight = 19.sp) }
+            item { Text("Launcher 0.1 · Local-first\nSwipe up left: Apps · up right: Recents\nSwipe right: Your space\nLong press wallpaper for alternative navigation.", color = p.muted, fontSize = 12.sp, lineHeight = 19.sp) }
         }
     }
     if (sourceDialog) LauncherSheet(onDismissRequest = { sourceDialog = false }, title = { Text("Add a reading source") }, text = {

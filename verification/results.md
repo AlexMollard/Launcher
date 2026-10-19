@@ -83,3 +83,29 @@ Home shows the selected location's forecast UV maximum labelled UV peak today, u
 Pollen provider research: Google Pollen API supports Australia (grass/trees), has a 5,000 monthly free usage cap, and requires billing plus a key. Ambee also supports Australian pollen but requires a provider account/key. No pollen rating is fabricated; no billing/account was created and pollen integration is pending provider setup.
 
 Build, lint, and 56 unit tests passed. APK installed on S25 with existing data retained; no launch/runtime or refresh errors appeared in its process log.
+
+
+## Your space density and Home bleed-through
+
+Home content fades with panel progress while its pointer handler remains mounted. Empty tasks use a single Add a task row. Proton setup actions moved into the themed options sheet; actual mail alerts remain inline. Calendar labels now include the event date, using the repository's normalized local timestamps. Widget configuration/data are unchanged.
+
+Build, lint and all 56 unit tests passed. Physical-phone and emulator visual checks are recorded after installation below.
+
+Free pollen research: Atmospore offers a no-card free account with 3,000 monthly requests and claims a global GFS/vegetation/observations model. Its public Sydney widget rendered a forecast, but authenticated Australian API data was not verified. AirHealth is paid. The user chose to leave pollen out; no account, key or billing was created. UV remains enabled.
+
+Dedicated emulator: check_flick.py and check_home_swipes.py passed. Compact Proton options opened and dismissed with Calendar/VPN actions present only in the sheet. Updated APK installed on S25 retaining widget and settings. Live screen verified November 11 all-day date, compact task/mail sections, and first full headline plus next story visible. Home ghost controls gone. Screenshot: screenshots/phone-space-refined.png. No runtime/refresh errors in current process log.
+
+
+## Wallpaper gallery and AI release inbox
+
+Four bundled image choices: Amber rooftops, Moonlit garden, Alpine horizon, City afterglow. Gallery is a scrollable two-column sheet. Built-in selection enables image-derived accents; own photos retain the selected colour mode. WallpaperColors extraction uses the selected decoded bitmap off the main thread, with bounded saturation/lightness for readability. System wallpaper colour changes refresh through the platform listener and resume tick. Existing settings persist. The user-supplied Amber rooftops attachment was confirmed pixel-identical to the bundled image.
+
+Dedicated emulator verified gallery scrolling, mountain/city selection, different derived accents, persistence after force-stop/relaunch, and selecting an external document through Android's photo/document picker. Screenshots: wallpaper-gallery.png, alpine-home.png, alpine-settings.png, city-home.png, city-settings.png.
+
+AI release inbox is separate from the six-story news selection. Eight live sources: OpenAI, Google DeepMind, Google AI, Mistral, Hugging Face, NVIDIA, Anthropic, Meta AI. All eight fetched successfully on Android; initial archive contained 110 filtered announcements. Unread entries are retained locally; Mark read persistence and Include read were checked. Refresh is owned by SpaceScreen before its lazy list, so scrolling past the entry cannot cancel/defer it. Coverage and controls scroll inside the inbox sheet. Checks run on Space opening/resume with an hourly throttle, or manual Refresh; no background worker and no notifications. Feeds/headline matching are best effort, not coverage of every company.
+
+The user chose a direct Artificial Analysis leaderboard link instead of a keyed score API. No inline score bars or fabricated scores. Emulator verified the link opens Chrome (its first-run screen prevents a full page load in this test). Inbox screenshot: ai-release-inbox.png.
+
+Build and lint succeeded, 60 unit tests passed, final short-flick regression passed for both drawers and a paused drag. Final APK is on the dedicated emulator. Physical S25 disconnected before final wallpaper/inbox installation; awaiting reconnection. Earlier compact Your space layout was installed and visually checked.
+
+Final emulator pass also verified Warm/Cool manual selection and Use system wallpaper, then returned to Alpine horizon with automatic accents.
