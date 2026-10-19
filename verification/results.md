@@ -32,3 +32,11 @@ See `widget-results.txt`, `ui-results.json`, `offline-results.txt` and `font-res
 ## Practical limits
 
 The real Ironvellum Today provider was also installed and bound on the dedicated emulator. Its native widget displays a local Full-Body Barbell demo plan (Full Body A, 3 exercises, 9 sets, about 30 minutes); no workout was started and no physical-phone data was used. The separate native debug provider covers configuration, size negotiation and interaction. Other providers can expose different fixed dimensions or configuration requirements. Physical-phone validation is still outstanding. Samsung navigation/task switching is unchanged. Work/private profiles and live task screenshots are not implemented.
+
+## Visual refinement
+
+The approved refinement replaces heavy page titles with lighter serif headings, exposes more of the blurred wallpaper, pairs small app categories, and uses quieter widget-management controls. Recents now leads with the app grid, with the optional usage-access link below it. Dashboard spacing brings the first headline onto the initial screen alongside the native workout widget.
+
+The refined APK passed all 43 unit tests, assembled successfully, and reported zero lint errors. The 2x-font check passed and the emulator font scale was restored to 1.0. Updated captures are from the dedicated emulator running this APK.
+
+On the refined emulator build, verified category collapse/expand, the All apps toggle, explicit search, widget edit controls, and the restored Ironvellum widget.

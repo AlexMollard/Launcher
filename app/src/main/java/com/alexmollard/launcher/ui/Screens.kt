@@ -107,9 +107,9 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     }.getOrNull() }
     Column(modifier.clip(RoundedCornerShape(10.dp)).combinedClickable(onClick = click, onLongClick = longClick)
         .semantics { contentDescription = app.label }.padding(horizontal = 3.dp, vertical = if (label) 10.dp else 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (bitmap != null) Image(bitmap, null, Modifier.size(if (label) 28.dp else 23.dp), contentScale = ContentScale.Fit, colorFilter = if (mono != null) ColorFilter.tint(p.ink) else null)
-        else Icon(genericIcon ?: Icons.Outlined.Apps, null, Modifier.size(if (label) 28.dp else 23.dp), tint = p.ink)
-        if (label) { Spacer(Modifier.height(9.dp)); Text(app.label, color = p.ink, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp) }
+        if (bitmap != null) Image(bitmap, null, Modifier.size(if (label) 26.dp else 23.dp), contentScale = ContentScale.Fit, colorFilter = if (mono != null) ColorFilter.tint(p.ink) else null)
+        else Icon(genericIcon ?: Icons.Outlined.Apps, null, Modifier.size(if (label) 26.dp else 23.dp), tint = p.ink)
+        if (label) { Spacer(Modifier.height(9.dp)); Text(app.label, color = p.ink, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp) }
     }
 }
 
@@ -119,9 +119,9 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     Row(Modifier.fillMaxWidth().pointerInput(Unit) {
         detectVerticalDragGestures(onDragStart = { drag = 0f }, onVerticalDrag = { _, amount -> drag += amount }, onDragEnd = { if (drag > 70 * density) back() })
     }, verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), fontSize = 27.sp, fontWeight = FontWeight.SemiBold, color = p.ink)
+        Text(title, Modifier.weight(1f), fontSize = 30.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Normal, color = p.ink)
         trailing()
-        IconButton(onClick = settings) { Icon(Icons.Outlined.Tune, "Settings", tint = p.muted, modifier = Modifier.size(21.dp)) }
+        IconButton(onClick = settings) { Icon(Icons.Outlined.MoreHoriz, "Settings", tint = p.muted, modifier = Modifier.size(21.dp)) }
         IconButton(onClick = back) { Icon(Icons.Outlined.Close, "Home", tint = p.muted, modifier = Modifier.size(21.dp)) }
     }
 }
@@ -134,10 +134,10 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     var all by rememberSaveable { mutableStateOf(false) }
     val groups = listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tools", "Other")
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp)) {
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(16.dp))
         PageHeader("Apps", p, back, settings)
         Spacer(Modifier.height(14.dp))
-        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Search apps") }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, shape = RoundedCornerShape(12.dp))
+        TextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Find an app", fontSize = 14.sp) }, leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) }, shape = RoundedCornerShape(6.dp), colors = TextFieldDefaults.colors(focusedContainerColor = p.ink.copy(alpha = .07f), unfocusedContainerColor = p.ink.copy(alpha = .04f), focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { TextButton(onClick = { all = !all }) { Text(if (all) "Grouped apps" else "All apps") } }
         val filtered = apps.filter { it.label.contains(query, true) || it.packageName.contains(query, true) }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -145,31 +145,38 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             if (!loading && filtered.isEmpty()) item { QuietMessage(if (query.isBlank()) "No launchable apps found." else "No apps match “$query”.", p) }
             if (all || query.isNotBlank()) {
                 items(filtered.sortedBy { it.label.lowercase() }.chunked(4)) { row -> AppRow(activity, row, p, launch, edit) }
-            } else groups.forEach { group ->
-                val members = filtered.filter { (overrides[it.id] ?: it.group) == group }
-                if (members.isNotEmpty()) {
-                    val compact = group in compactGroups
-                    item(key = "$group-heading") {
-                        Row(Modifier.fillMaxWidth().clickable {
-                            activity.store.compactGroups = if (compact) activity.store.compactGroups - group else activity.store.compactGroups + group
-                        }.padding(top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(group, Modifier.weight(1f), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                            Text("${members.size}", color = p.muted, fontSize = 12.sp)
-                            Icon(if (compact) Icons.Outlined.ExpandMore else Icons.Outlined.ExpandLess, if (compact) "Expand $group" else "Collapse $group", tint = p.muted, modifier = Modifier.padding(start = 8.dp).size(20.dp))
+            } else {
+                val populated = groups.map { group -> group to filtered.filter { (overrides[it.id] ?: it.group) == group } }.filter { it.second.isNotEmpty() }
+                val fullWidth = populated.filter { it.second.size > 2 }.map { listOf(it) }
+                val sections = fullWidth.take(1) + populated.filter { it.second.size <= 2 }.chunked(2) + fullWidth.drop(1)
+                items(sections) { section ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        section.forEach { (group, members) ->
+                            Column(Modifier.weight(1f)) {
+                                val compact = group in compactGroups
+                                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable {
+                                    activity.store.compactGroups = if (compact) activity.store.compactGroups - group else activity.store.compactGroups + group
+                                }, verticalAlignment = Alignment.CenterVertically) {
+                                    Text(group.uppercase(), Modifier.weight(1f), color = p.muted, fontSize = 10.sp, letterSpacing = 1.4.sp)
+                                    Icon(if (compact) Icons.Outlined.ExpandMore else Icons.Outlined.ExpandLess, if (compact) "Expand $group" else "Collapse $group", tint = p.muted.copy(alpha = .6f), modifier = Modifier.size(16.dp))
+                                }
+                                if (compact) Text(members.take(4).joinToString(" · ") { it.label }, Modifier.fillMaxWidth().clickable { activity.store.compactGroups -= group }.padding(bottom = 12.dp), color = p.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                else members.sortedBy { it.label.lowercase() }.chunked(if (section.size == 2) 2 else 4).forEach { row ->
+                                    AppRow(activity, row, p, launch, edit, columns = if (section.size == 2) 2 else 4)
+                                }
+                            }
                         }
                     }
-                    if (compact) item { Text(members.take(4).joinToString(" · ") { it.label }, Modifier.fillMaxWidth().clickable { activity.store.compactGroups -= group }.padding(bottom = 12.dp), color = p.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    else items(members.sortedBy { it.label.lowercase() }.chunked(4)) { row -> AppRow(activity, row, p, launch, edit) }
                 }
             }
         }
     }
 }
 
-@Composable private fun AppRow(activity: MainActivity, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit) {
+@Composable private fun AppRow(activity: MainActivity, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, columns: Int = 4) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         apps.forEach { app -> AppTile(activity, app, p, modifier = Modifier.weight(1f), click = { launch(app) }, longClick = { edit(app) }) }
-        repeat(4 - apps.size) { Spacer(Modifier.weight(1f)) }
+        repeat(columns - apps.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 
@@ -177,12 +184,11 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     val revision by activity.store.revision.collectAsState()
     val cards = remember(revision) { activity.store.recentCards }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp)) {
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(16.dp))
         PageHeader("Recents", p, back, settings) {
             IconButton(onClick = { activity.store.recentCards = !cards }) { Icon(if (cards) Icons.Outlined.GridView else Icons.Outlined.ViewAgenda, if (cards) "Icon view" else "Larger app view", tint = p.ink) }
         }
-        Text(if (activity.apps.hasUsageAccess()) "Recent use, with your regulars close" else "Apps opened through Launcher", color = p.muted, fontSize = 12.sp)
-        if (!activity.apps.hasUsageAccess()) TextButton(onClick = activity::requestUsageAccess) { Text("Include apps opened elsewhere") }
+        Text("Recently opened", Modifier.padding(top = 6.dp), color = p.muted, fontSize = 11.sp)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp)) {
             if (apps.isEmpty()) item { QuietMessage("Your history starts when you open an app. There’s no eight-app limit.", p) }
             if (cards) items(apps, key = { it.id }) { app ->
@@ -192,6 +198,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                     IconButton(onClick = { edit(app) }) { Icon(Icons.Outlined.MoreHoriz, "Options for ${app.label}", tint = p.muted) }
                 }
             } else items(apps.chunked(4)) { row -> AppRow(activity, row, p, launch, edit) }
+            if (!activity.apps.hasUsageAccess()) item { TextButton(onClick = activity::requestUsageAccess, modifier = Modifier.padding(top = 20.dp)) { Text("Include apps opened elsewhere", fontSize = 11.sp, color = p.muted) } }
         }
     }
 }
@@ -207,7 +214,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     var horizontal by remember { mutableFloatStateOf(0f) }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().pointerInput(Unit) {
         detectHorizontalDragGestures(onDragStart = { horizontal = 0f }, onHorizontalDrag = { _, amount -> horizontal += amount }, onDragEnd = { if (horizontal > 100 * density) back() })
-    }, contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    }, contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Text(java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM")).uppercase(), color = p.muted, fontSize = 10.sp, letterSpacing = 2.sp)
             PageHeader("Your space", p, back, settings)
@@ -218,25 +225,25 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                 else if (appointment == null) activity.open(Intent(Intent.ACTION_VIEW, Uri.parse("content://com.android.calendar/time/${System.currentTimeMillis()}")))
                 else activity.open(Intent(Intent.ACTION_VIEW, Uri.parse("content://com.android.calendar/time/${appointment.startMillis}")))
             }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.CalendarToday, null, Modifier.size(24.dp), tint = p.ink)
-                Column(Modifier.padding(start = 16.dp).weight(1f)) {
+                Icon(Icons.Outlined.CalendarToday, null, Modifier.size(18.dp), tint = p.muted)
+                Column(Modifier.padding(start = 12.dp).weight(1f)) {
                     val time = appointment?.let { if (it.allDay) "ALL DAY" else Instant.ofEpochMilli(it.startMillis).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("EEE · HH:mm")) }
                     Text(time?.let { "NEXT UP · $it" } ?: "YOUR CALENDAR", color = p.accent, fontSize = 10.sp, letterSpacing = 1.sp)
-                    Text(appointment?.title ?: if (hasCalendar) "Nothing coming up" else "Connect your calendar", color = p.ink, fontSize = 17.sp)
+                    Text(appointment?.title ?: if (hasCalendar) "Nothing coming up" else "Connect your calendar", color = p.ink, fontSize = 14.sp)
                 }
                 Icon(Icons.Outlined.ChevronRight, null, tint = p.muted)
             }
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Today", Modifier.weight(1f), color = p.ink, fontSize = 19.sp, fontWeight = FontWeight.Medium)
+                Text("Today", Modifier.weight(1f), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.Normal)
                 IconButton(onClick = { newTask = true; text = "" }) { Icon(Icons.Outlined.Add, "Add task", tint = p.ink) }
             }
             if (tasks.isEmpty()) Text("A little room for what matters today.", color = p.muted, fontSize = 13.sp)
             tasks.forEach { task ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(task.done, { activity.store.toggleTask(task.id) })
-                    Text(task.text, Modifier.weight(1f).clickable { editingTask = task; text = task.text }.padding(vertical = 10.dp), color = if (task.done) p.muted else p.ink, fontSize = 14.sp)
+                    Text(task.text, Modifier.weight(1f).clickable { editingTask = task; text = task.text }.padding(vertical = 4.dp), color = if (task.done) p.muted else p.ink, fontSize = 13.sp)
                     IconButton(onClick = { editingTask = task; text = task.text }) { Icon(Icons.Outlined.MoreHoriz, "Edit ${task.text}", tint = p.muted, modifier = Modifier.size(18.dp)) }
                 }
             }
@@ -245,7 +252,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         item {
             Text("SELECTED FOR YOU", color = p.accent, fontSize = 10.sp, letterSpacing = 2.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 29.sp)
+                Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 25.sp)
                 Text("${stories.size} stories", color = p.muted, fontSize = 11.sp)
                 IconButton(onClick = refresh, enabled = !refreshing) { Icon(Icons.Outlined.Refresh, "Refresh stories", tint = p.muted) }
             }
@@ -277,7 +284,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     val saved = remember(revision, story.id) { story.id in activity.store.bookmarks }
     fun open() { if (!activity.open(Intent(Intent.ACTION_VIEW, Uri.parse(story.url)))) message("No browser is available to open this story.") }
     Column(Modifier.fillMaxWidth()) {
-        if (featured) ArticleImage(story.imageUrl, p, Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(10.dp)).clickable { open() }, hideUnavailable = true)
+        if (featured) ArticleImage(story.imageUrl, p, Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(10.dp)).clickable { open() }, hideUnavailable = true)
         Row(Modifier.padding(top = if (featured) 12.dp else 0.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f).clickable { open() }) {
                 Text("${story.category.uppercase()} · ${story.source}", color = p.accent, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

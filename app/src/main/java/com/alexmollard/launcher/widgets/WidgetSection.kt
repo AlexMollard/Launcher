@@ -16,6 +16,14 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,12 +47,12 @@ fun WidgetSection(controller: WidgetController, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Widgets", style = MaterialTheme.typography.titleMedium)
+            Text("FROM YOUR APPS", fontSize = 10.sp, letterSpacing = 1.4.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row {
-                if (widgets.isNotEmpty()) TextButton(onClick = { editing = !editing }) {
-                    Text(if (editing) "Done" else "Edit")
+                if (widgets.isNotEmpty()) IconButton(onClick = { editing = !editing }) {
+                    Icon(if (editing) Icons.Outlined.Check else Icons.Outlined.MoreHoriz, if (editing) "Done" else "Edit widgets", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                TextButton(onClick = controller::add) { Text("Add widget") }
+                IconButton(onClick = controller::add) { Icon(Icons.Outlined.Add, "Add widget", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
         if (widgets.isEmpty()) Text("Add your workout widget or another app widget here.",

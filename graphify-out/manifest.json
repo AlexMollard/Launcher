@@ -50,13 +50,13 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt": {
-    "mtime": 1792380671.1023493,
-    "ast_hash": "f397ad1bc87733c02c995e44c82983dc",
+    "mtime": 1792382870.297786,
+    "ast_hash": "0d79f7a6e8f706b36dc2adf0f2db44bc",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt": {
-    "mtime": 1792381603.6636524,
-    "ast_hash": "5efad8a87c09ffcc6782669c29c31e21",
+    "mtime": 1792382953.666206,
+    "ast_hash": "a9116154b74c14d93d3d554a1a1d4b2b",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Settings.kt": {
@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/widgets/WidgetSection.kt": {
-    "mtime": 1792380671.103349,
-    "ast_hash": "209c2aa5941959ad93934bca3e058d99",
+    "mtime": 1792382870.297786,
+    "ast_hash": "278d7fe79b3c214bc1acc8d7cfc6e7c4",
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/content/FeedParserTest.kt": {
@@ -135,8 +135,8 @@
     "semantic_hash": ""
   },
   "verification/verify_launcher.py": {
-    "mtime": 1792380671.089834,
-    "ast_hash": "dc1cbd4d78b5a580454ece34e6c4ddbc",
+    "mtime": 1792382953.667205,
+    "ast_hash": "9ab3d69673a67959dc4adee7187ce8d4",
     "semantic_hash": ""
   },
   "verification/widget_probe.py": {
@@ -175,8 +175,8 @@
     "semantic_hash": ""
   },
   "verification/check_font.py": {
-    "mtime": 1792380671.073801,
-    "ast_hash": "cdf0392a3fc34477a32583ca4ca69e91",
+    "mtime": 1792382953.666206,
+    "ast_hash": "8d2210103076e0d20cdec52c395563ef",
     "semantic_hash": ""
   },
   "verification/check_offline.py": {
@@ -190,7 +190,7 @@
     "semantic_hash": ""
   },
   "verification/font-results.txt": {
-    "mtime": 1792380671.0813253,
+    "mtime": 1792383036.718597,
     "ast_hash": "bcd7dbee9875bb18af22353f00651041",
     "semantic_hash": ""
   },

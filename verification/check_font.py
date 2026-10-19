@@ -13,7 +13,7 @@ try:
     adb('shell','input','swipe','200','1980','200','1000','320')
     nodes = list(dump().iter('node'))
     labels = {n.get('text') for n in nodes}
-    assert 'Apps' in labels and 'Search apps' in labels
+    assert 'Apps' in labels and 'Find an app' in labels
     assert any(n.get('content-desc') == 'Home' and n.get('enabled') == 'true' for n in nodes)
     Path(__file__).with_name('font-results.txt').write_text('PASS At font_scale=2.0 Apps, search and Home remain available; content scrolls.\n',encoding='utf-8')
     print('PASS Apps/search/Home controls present at 2x font scale')

@@ -162,8 +162,8 @@ import kotlinx.coroutines.withContext
         }
     }
     Box(Modifier.fillMaxSize()) {
-        bitmap?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().then(if (overlay) Modifier.blur(30.dp) else Modifier), contentScale = ContentScale.Crop) }
-        if (overlay) Box(Modifier.fillMaxSize().background(p.surface.copy(alpha = if (bitmap == null) .94f else .82f)))
+        bitmap?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().then(if (overlay) Modifier.blur(18.dp) else Modifier), contentScale = ContentScale.Crop) }
+        if (overlay) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(p.surface.copy(alpha = if (bitmap == null) .94f else .75f), p.surface.copy(alpha = if (bitmap == null) .94f else .55f), p.surface.copy(alpha = if (bitmap == null) .94f else .68f)))))
         else Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .06f), Color.Transparent, Color.Black.copy(alpha = .32f)))))
     }
 }
