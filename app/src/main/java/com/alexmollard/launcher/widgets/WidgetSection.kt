@@ -1,5 +1,11 @@
 package com.alexmollard.launcher.widgets
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import android.appwidget.AppWidgetProviderInfo
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -153,11 +159,14 @@ fun WidgetSection(controller: WidgetController, modifier: Modifier = Modifier) {
                         }
                         Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, if (open) "Collapse" else "Expand")
                     }
-                    if (open) entries.filter { query.isBlank() || controller.appLabel(it).contains(query, true) || controller.label(it).contains(query, true) }.forEach { info ->
+                    AnimatedVisibility(open, enter = expandVertically(tween(160)) + fadeIn(tween(120)), exit = shrinkVertically(tween(160)) + fadeOut(tween(100))) {
+                    Column { entries.filter { query.isBlank() || controller.appLabel(it).contains(query, true) || controller.label(it).contains(query, true) }.forEach { info ->
                         MenuAction(controller.label(info), onClick = { controller.choose(info) },
                             subtitle = if (info.targetCellWidth > 0 && info.targetCellHeight > 0) "${info.targetCellWidth} × ${info.targetCellHeight} cells" else "App widget",
                             icon = Icons.Outlined.Add)
 
+                    }
+                    }
                     }
                 }
             },

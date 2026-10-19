@@ -10,12 +10,18 @@ data class TaskItem(val id: String, val text: String, val done: Boolean = false)
 enum class Page { Home, Apps, Recents, Space }
 
 object Rules {
+    const val DOCK_CAPACITY = 5
+    const val RECENTS_PIN_CAPACITY = 12
     fun favourites(apps: List<AppEntry>, saved: List<String>?): List<AppEntry> {
-        if (saved != null) return saved.distinct().take(4).mapNotNull { id -> apps.find { it.id == id } }
+        if (saved != null) return saved.distinct().take(DOCK_CAPACITY).mapNotNull { id -> apps.find { it.id == id } }
         val preferred = listOf("instagram", "messag", "firefox", "ironvellum").mapNotNull { term ->
             apps.firstOrNull { it.packageName.contains(term, true) || it.label.contains(term, true) }
         }
-        return (preferred + apps.filter { it.group in listOf("Social", "Everyday", "Fitness") } + apps).distinctBy { it.id }.take(4)
+        return (preferred + apps.filter { it.group in listOf("Social", "Everyday", "Fitness") } + apps).distinctBy { it.id }.take(DOCK_CAPACITY)
+    }
+    fun moveFavourite(ids: List<String>, from: Int, to: Int): List<String> {
+        if (from !in ids.indices || to !in ids.indices || from == to) return ids
+        return ids.toMutableList().apply { add(to, removeAt(from)) }
     }
     fun weatherRefreshDue(city: String, cachedCity: String?, fetchedAt: Long, now: Long, forced: Boolean): Boolean =
         forced || city != cachedCity || fetchedAt <= 0 || now - fetchedAt >= 15 * 60_000 || fetchedAt > now

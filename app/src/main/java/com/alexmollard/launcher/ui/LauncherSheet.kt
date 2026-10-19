@@ -10,6 +10,8 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.RectangleShape
@@ -31,8 +33,10 @@ import androidx.compose.ui.unit.sp
     dismissButton: (@Composable () -> Unit)? = null,
     back: (() -> Unit)? = null,
 ) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
     ModalBottomSheet(onDismissRequest = onDismissRequest,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = sheetState,
         shape = RectangleShape, dragHandle = null,
         containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp) {
@@ -45,7 +49,7 @@ import androidx.compose.ui.unit.sp
                     ProvideTextStyle(MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif,
                         fontSize = 25.sp, lineHeight = 33.sp, platformStyle = PlatformTextStyle(includeFontPadding = true)), content = title)
                 }
-                IconButton(onClick = onDismissRequest) { Icon(Icons.Outlined.Close, "Close menu") }
+                IconButton(onClick = { scope.launch { sheetState.hide(); onDismissRequest() } }) { Icon(Icons.Outlined.Close, "Close menu") }
             }
             Column(Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState())
                 .padding(horizontal = 4.dp).padding(bottom = 20.dp)) { text() }

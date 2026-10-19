@@ -28,8 +28,17 @@ class LocalStore(context: Context) {
         set(value) = put("wallpaperUri", value)
     var favourites: List<String>
         get() = strings("favourites")
-        set(value) = putStrings("favourites", value.distinct().take(4))
+        set(value) = putStrings("favourites", value.distinct().take(Rules.DOCK_CAPACITY))
     val favouritesConfigured: Boolean get() = preferences.contains("favourites")
+    var recentsPins: List<String>
+        get() = strings("recentsPins")
+        set(value) = putStrings("recentsPins", value.distinct().take(Rules.RECENTS_PIN_CAPACITY))
+    var weatherApp: String
+        get() = string("weatherApp")
+        set(value) = put("weatherApp", value)
+    var hiddenRecents: Set<String>
+        get() = strings("hiddenRecents").toSet()
+        set(value) = putStrings("hiddenRecents", value)
     var compactGroups: Set<String>
         get() = strings("compactGroups").toSet()
         set(value) = putStrings("compactGroups", value)

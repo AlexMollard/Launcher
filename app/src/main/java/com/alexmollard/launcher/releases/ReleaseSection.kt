@@ -96,7 +96,7 @@ internal class ReleaseState(private val repository: ReleaseRepository, private v
                 }
                 if (visible.isEmpty()) item { Text(if (checking) "Looking for announcements…" else "No unread announcements. Saved releases remain available under Include read.", color = p.muted, modifier = Modifier.padding(vertical = 20.dp)) }
                 items(visible, key = { it.id }) { entry ->
-                    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+                    Column(Modifier.animateItem().fillMaxWidth().padding(vertical = 12.dp)) {
                         Text(entry.source + if (entry.publishedAt > 0) " · " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(entry.publishedAt)) else " · Date unavailable", fontSize = 11.sp, color = p.muted)
                         Text(entry.title, color = p.ink, fontSize = 17.sp, lineHeight = 24.sp, style = LocalTextStyle.current.copy(platformStyle = PlatformTextStyle(includeFontPadding = true)), modifier = Modifier.fillMaxWidth().clickable {
                             try {

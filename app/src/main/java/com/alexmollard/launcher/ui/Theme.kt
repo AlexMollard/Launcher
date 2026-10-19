@@ -1,5 +1,7 @@
 package com.alexmollard.launcher.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import android.app.WallpaperManager
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -52,7 +54,7 @@ fun wallpaperAccent(argb: Int): Color {
             colour?.let { wallpaperAccent(it.toArgb()) } ?: Color(0xFFF4C16E)
         }
     }
-    return remember(theme, accent) {
+    val target = remember(theme, accent) {
         when (theme) {
             "light" -> Palette(Color(0xFF20303B), Color(0xFF647078), Color(0xFF9B5736), Color(0xFFFFF5E5), true)
             "cool" -> Palette(Color(0xFFEEF6F5), Color(0xFFA8BCBE), Color(0xFF8BD8CB), Color(0xFF101D25), false)
@@ -60,6 +62,11 @@ fun wallpaperAccent(argb: Int): Color {
             else -> Palette(Color(0xFFF4ECDF), Color(0xFFBDB5A9), Color(0xFFF6BE68), Color(0xFF181A19), false)
         }
     }
+    val ink by animateColorAsState(target.ink, tween(180), label = "Text colour")
+    val muted by animateColorAsState(target.muted, tween(180), label = "Secondary colour")
+    val animatedAccent by animateColorAsState(target.accent, tween(180), label = "Accent colour")
+    val surface by animateColorAsState(target.surface, tween(180), label = "Surface colour")
+    return Palette(ink, muted, animatedAccent, surface, target.light)
 }
 
 @Composable fun LauncherTheme(p: Palette, content: @Composable () -> Unit) {

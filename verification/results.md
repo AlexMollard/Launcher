@@ -131,3 +131,25 @@ Final short-flick regression passed for Apps, Recents, and paused short-drag ret
 Added a finger-tracking two-page pager: left from Recents opens Apps, right from Apps returns to Recents. Each list keeps its own position; vertical dismissal observes the visible list and retains stationary pointer coordinates. Sideways gestures lock out vertical dismissal. check_app_pager.py passed both directions, short-drag cancellation, swipe-down close and direct Apps entry. Build/lint and 60 unit tests passed.
 
 Replacement install on S25 DEVICE_SERIAL succeeded, retaining data, and MainActivity launched successfully. This includes the previous menu/text-clipping update. Physical gesture inspection was obstructed by system UI, so gesture verification is from LauncherVerify.
+
+## Consistent interaction motion and Home-aligned pager
+
+The user clarified the spatial order: Apps is the left page and Recents the right page, matching Home's swipe-up zones. Swipe left from Apps to Recents; swipe right from Recents to Apps. Updated check_app_pager.py passed both directions, direct entry from both Home zones, short-drag cancellation and vertical dismissal.
+
+Added short Settings entry/exit and section transitions, app-menu subsection crossfades, app icon press/release scale, animated group/Recents list changes, widget-group expand/collapse, AI read-item removal, smooth palette changes and animated sheet Close controls. Existing Material touch ripples, switches/checkboxes, platform app launches and finger-tracking drawers remain in use; no artificial wait is added before actions. Third-party widget contents and Android-owned screens retain their own interaction behavior.
+
+Final assembleDebug, 60 unit tests and lintDebug passed (zero test failures/errors; zero lint errors). Installed final APK on S25 DEVICE_SERIAL with replacement install, retaining app data. MainActivity started successfully; no AndroidRuntime errors in its process log.
+
+Menu-motion smoke checks passed all six Settings sections/Back, app submenu and animated Close, widget expand/collapse, and navigation with animator duration scale 0. The emulator's original unset animation-scale value was restored.
+
+## Five-app dock, weather target, hidden history and pinned apps
+
+Dock capacity is shared at five across default selection, persistence and menus. Existing choices remain intact. Home supports long-press drag reorder with lifted feedback, animated neighbouring slots, save-on-drop and cancellation rollback; accessible Move left/right actions are available. Added policy tests for five-slot order/capacity, preserving existing four selections, and reorder bounds.
+
+Weather clicks open the selected app. Settings > Weather provides a searchable app picker, with Automatic preferring Samsung Weather. An unavailable explicit selection reports that state instead of silently changing apps. An unconfigured weather tile still opens location setup. Physical S25 package resolution confirmed Samsung's launcher activity, and tapping Home weather opened com.sec.android.daemonapp/.app.MainActivity after installation. Emulator picker was verified using Calendar as the chosen target.
+
+App actions now support Hide/Show in Recents and Pin/Unpin from Recents. Hiding affects the Recents view and removes any explicit pin; All apps stays unchanged. Settings > Apps & gestures lists hidden apps for restoration. Recents has a separate four-column pinned grid capped at 12, after its recent-history section. The plus action opens Apps for selection. Home favourites and pins are independent. Emulator verified pin display, hiding from history while remaining in All apps, and restoration. Screenshot: screenshots/recents-pinned.png.
+
+Fixed the transient dock grid icon: Browse apps is shown only after app discovery completes and the dock is actually empty, not while its app list is loading. Final replacement APK installed successfully on S25 and launched; existing settings/data were retained.
+
+Final dock-loading build passed assembleDebug, lintDebug and 63 unit tests. check_dock_reorder.py passed five-slot drag and persistence after restart. check_flick.py passed both short-flick drawer openings and paused-drag cancellation.

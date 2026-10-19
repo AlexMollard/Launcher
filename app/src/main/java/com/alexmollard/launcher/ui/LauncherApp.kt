@@ -1,5 +1,11 @@
 package com.alexmollard.launcher.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.tween
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
@@ -70,7 +76,8 @@ import kotlinx.coroutines.withContext
     val selectedTheme = remember(revision) { store.theme }
     val selectedCity = remember(revision) { store.city }
     val wallpaperUri = remember(revision) { store.wallpaperUri }
-    val ranked = remember(installed, history) { Rules.rank(installed, history, System.currentTimeMillis()) }
+    val hiddenRecents = remember(revision) { store.hiddenRecents }
+    val ranked = remember(installed, history, hiddenRecents) { Rules.rank(installed, history, System.currentTimeMillis()).filterNot { it.id in hiddenRecents } }
     val page = drawer.page ?: Page.Home
     val wallpaper = rememberWallpaper(activity, wallpaperUri)
     val p = launcherPalette(selectedTheme, wallpaper, wallpaperUri, tick)
@@ -86,7 +93,7 @@ import kotlinx.coroutines.withContext
                 val sources = store.feedSources ?: activity.content.defaultSources
                 stories = activity.content.loadStories(sources, force)
                 newsStatus = if (stories.isEmpty() && sources.isNotEmpty()) "No stories available. Try refreshing or check your sources." else ""
-            } catch (_: Exception) { newsStatus = "CouldnÃ¢â‚¬â„¢t refresh. Saved stories are still available." }
+            } catch (_: Exception) { newsStatus = "Couldn't refresh. Saved stories are still available." }
             finally { refreshing = false }
         }
     }
@@ -100,7 +107,7 @@ import kotlinx.coroutines.withContext
             throw cancelled
         } catch (error: Exception) {
             android.util.Log.w("LauncherRefresh", "Phone data refresh failed", error)
-            message("CouldnÃ¢â‚¬â„¢t refresh all phone data. Your saved settings are safe.")
+            message("Couldn't refresh all phone data. Your saved settings are safe.")
         }
         finally { loading = false }
     }
@@ -139,7 +146,20 @@ import kotlinx.coroutines.withContext
             }
             Box(Modifier.graphicsLayer { alpha = 1f - drawer.progress }
                 .then(if (drawer.page != null || settings) Modifier.clearAndSetSemantics { } else Modifier)) {
-                HomeScreen(activity, installed, weather, p, drawer, ::navigate, { homeMenu = true }, { settingsStart = ""; settings = true }, launch) {
+                HomeScreen(activity, installed, loading, weather, p, drawer, ::navigate, { homeMenu = true }, {
+                    if (weather == null) { settingsStart = "weather"; settings = true }
+                    else {
+                        val chosen = store.weatherApp.takeIf { it.isNotBlank() }
+                        val chosenApp = installed.firstOrNull { it.id == chosen }
+                        val samsungWeather = activity.packageManager.getLaunchIntentForPackage("com.sec.android.daemonapp")
+                        val otherWeather = installed.firstOrNull { it.label.contains("weather", ignoreCase = true) }
+                        if (chosenApp != null) launch(chosenApp)
+                        else if (chosen != null) message("Your selected weather app is unavailable. Choose another in Settings > Weather.")
+                        else if (samsungWeather != null && activity.open(samsungWeather)) Unit
+                        else if (otherWeather != null) launch(otherWeather)
+                        else message("No weather app is installed.")
+                    }
+                }, launch) {
                     if (!activity.showNotifications()) message("Swipe down from the status bar to open notifications on this device.")
                 }
             }
@@ -148,8 +168,8 @@ import kotlinx.coroutines.withContext
                 val recentsList = rememberLazyListState()
                 val appsList = rememberLazyListState()
                 val spaceList = rememberLazyListState()
-                val pager = rememberPagerState(initialPage = if (current == Page.Recents) 0 else 1, pageCount = { 2 })
-                val activeList = if (current == Page.Space) spaceList else if (pager.currentPage == 0) recentsList else appsList
+                val pager = rememberPagerState(initialPage = if (current == Page.Apps) 0 else 1, pageCount = { 2 })
+                val activeList = if (current == Page.Space) spaceList else if (pager.currentPage == 0) appsList else recentsList
                 Box(Modifier.fillMaxSize().panelDismissGestures(drawer, activeList)) {
                     Box(Modifier.fillMaxSize().graphicsLayer {
                         translationX = if (current == Page.Space) -(1f - drawer.progress) * drawer.width else 0f
@@ -159,16 +179,20 @@ import kotlinx.coroutines.withContext
                         if (current == Page.Space) {
                             SpaceScreen(activity, appointment, stories, refreshing, newsStatus.ifBlank { readingStatus }, p, { refreshContent(true) }, { drawer.close() }, { settingsStart = ""; settings = true }, ::message)
                         } else {
-                            // Recents sits to the left of Apps; the pager follows the finger.
+                            // Match Home: Apps on the left, Recents on the right; follow the finger.
                             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), key = { it }) { index ->
-                                if (index == 0) RecentsScreen(activity, ranked, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, recentsList)
+                                if (index == 1) RecentsScreen(activity, ranked, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, recentsList, installed) { scope.launch { pager.animateScrollToPage(0) } }
                                 else AppsScreen(activity, installed, loading, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, appsList)
                             }
                         }
                     }
                 }
             }
-            if (settings) SettingsScreen(activity, p, weather, { weatherRequest++ }, { settings = false }, { refreshContent(true) }, ::message, initialSection = settingsStart)
+            AnimatedVisibility(visible = settings,
+                enter = fadeIn(tween(140)) + slideInVertically(tween(180)) { it / 24 },
+                exit = fadeOut(tween(120)) + slideOutVertically(tween(140)) { it / 24 }) {
+                SettingsScreen(activity, p, weather, { weatherRequest++ }, { settings = false }, { refreshContent(true) }, ::message, initialSection = settingsStart, apps = installed)
+            }
             SnackbarHost(snackbar, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).navigationBarsPadding().padding(16.dp))
         }
         if (homeMenu) LauncherSheet(onDismissRequest = { homeMenu = false }, title = { Text("Home options") }, text = {

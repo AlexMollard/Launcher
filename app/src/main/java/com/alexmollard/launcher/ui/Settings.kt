@@ -1,5 +1,7 @@
 package com.alexmollard.launcher.ui
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -17,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.alexmollard.launcher.core.AppEntry
+import androidx.compose.foundation.lazy.items
 import com.alexmollard.launcher.MainActivity
 import com.alexmollard.launcher.content.City
 import com.alexmollard.launcher.content.FeedSource
@@ -28,7 +32,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-@Composable fun SettingsScreen(activity: MainActivity, p: Palette, weather: Weather?, refreshWeather: () -> Unit, back: () -> Unit, refreshNews: () -> Unit, message: (String) -> Unit, initialSection: String = "") {
+@Composable fun SettingsScreen(activity: MainActivity, p: Palette, weather: Weather?, refreshWeather: () -> Unit, back: () -> Unit, refreshNews: () -> Unit, message: (String) -> Unit, initialSection: String = "", apps: List<AppEntry> = emptyList()) {
     val scope = rememberCoroutineScope()
     val store = activity.store
     val revision by store.revision.collectAsState()
@@ -45,6 +49,11 @@ import java.util.UUID
     var category by remember { mutableStateOf("Graphics") }
     var sourceError by remember { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
+    var weatherPicker by remember { mutableStateOf(false) }
+    var weatherQuery by remember { mutableStateOf("") }
+    var hiddenPicker by remember { mutableStateOf(false) }
+    val weatherApp = remember(revision) { store.weatherApp }
+    val hiddenRecents = remember(revision) { store.hiddenRecents }
     var section by rememberSaveable(initialSection) { mutableStateOf(initialSection) }
     fun goBack() { if (section.isNotBlank()) section = "" else back() }
     BackHandler(onBack = ::goBack)
@@ -63,11 +72,14 @@ import java.util.UUID
                 IconButton(onClick = ::goBack) { Icon(Icons.Outlined.ArrowBack, "Back", tint = p.ink) }
                 Text(title, color = p.ink, fontFamily = FontFamily.Serif, fontSize = 27.sp, lineHeight = 35.sp)
             }
-            key(section) {
-                LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    when (section) {
+            Crossfade(targetState = section, modifier = Modifier.weight(1f), animationSpec = tween(160), label = "Settings section") { shownSection ->
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    when (shownSection) {
                         "appearance" -> item { AppearanceSettings(activity, p, currentTheme, store.wallpaperUri) }
                         "weather" -> {
+                            item { MenuAction("Weather app", onClick = { weatherQuery = ""; weatherPicker = true },
+                                subtitle = if (weatherApp.isBlank()) "Automatic · Samsung Weather when available" else apps.firstOrNull { it.id == weatherApp }?.label ?: "Selected app unavailable",
+                                icon = Icons.Outlined.OpenInNew) }
                             item {
                                 MenuLabel("HOME WEATHER")
                                 Text(selectedCity?.name ?: "Choose your city", color = p.ink, fontSize = 21.sp)
@@ -102,10 +114,11 @@ import java.util.UUID
                         }
                         "apps" -> {
                             item { MenuLabel("GESTURES") }
-                            item { GestureHint("Swipe up from the left", "Apps", p); GestureHint("Swipe up from the right", "Recents", p); GestureHint("Swipe right", "Your space", p); GestureHint("Swipe down on Home", "Notifications", p) }
+                            item { GestureHint("Swipe up from the left", "Apps", p); GestureHint("Swipe up from the right", "Recents", p); GestureHint("Swipe right", "Your space", p); GestureHint("Swipe sideways in drawers", "Recents / Apps", p); GestureHint("Swipe down on Home", "Notifications", p) }
                             item { MenuLabel("APP HISTORY") }
                             item { MenuAction("Usage access", onClick = activity::requestUsageAccess, subtitle = if (activity.apps.hasUsageAccess()) "On · includes apps opened outside Launcher" else "Include apps opened outside Launcher", icon = Icons.Outlined.History) }
                             item { MenuAction("Clear app history", onClick = { confirmClear = true }, subtitle = "Remove Launcher’s local recent-app history", icon = Icons.Outlined.DeleteOutline, destructive = true, showChevron = false) }
+                            item { MenuAction("Hidden from Recents", onClick = { hiddenPicker = true }, subtitle = "${hiddenRecents.size} apps · still visible in All apps", icon = Icons.Outlined.VisibilityOff) }
                             item { MenuLabel("HOME APP") }
                             item { MenuAction("Default home app", onClick = activity::chooseDefaultHome, subtitle = "Use Launcher when you return Home", icon = Icons.Outlined.Home) }
                         }
@@ -144,6 +157,21 @@ import java.util.UUID
             }
         }
     }
+    if (weatherPicker) LauncherSheet(onDismissRequest = { weatherPicker = false }, title = { Text("Weather app") }, text = {
+        OutlinedTextField(weatherQuery, { weatherQuery = it }, label = { Text("Find an app") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        MenuAction("Automatic", onClick = { store.weatherApp = ""; weatherPicker = false }, subtitle = "Samsung Weather when available", showChevron = false)
+        val matching = apps.filter { it.label.contains(weatherQuery, true) }.sortedBy { it.label.lowercase() }
+        if (matching.isEmpty()) QuietMessage("No apps match your search.", p)
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+            items(matching, key = { it.id }) { app -> MenuAction(app.label, onClick = { store.weatherApp = app.id; weatherPicker = false }, showChevron = false,
+                trailing = { if (weatherApp == app.id) Icon(Icons.Outlined.Check, "Selected") }) }
+        }
+    })
+    if (hiddenPicker) LauncherSheet(onDismissRequest = { hiddenPicker = false }, title = { Text("Hidden from Recents") }, text = {
+        val hidden = apps.filter { it.id in hiddenRecents }.sortedBy { it.label.lowercase() }
+        if (hidden.isEmpty()) QuietMessage("No installed apps are hidden from Recents.", p)
+        hidden.forEach { app -> MenuAction(app.label, onClick = { store.hiddenRecents -= app.id }, subtitle = "Tap to show in Recents again", icon = Icons.Outlined.Visibility, showChevron = false) }
+    })
     if (sourceDialog) LauncherSheet(onDismissRequest = { sourceDialog = false }, title = { Text("Add a reading source") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(sourceName, { sourceName = it.take(80) }, label = { Text("Source name") }, singleLine = true, modifier = Modifier.fillMaxWidth())

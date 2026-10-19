@@ -1,5 +1,11 @@
 package com.alexmollard.launcher.ui
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -48,8 +54,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-@Composable fun HomeScreen(activity: MainActivity, apps: List<AppEntry>, weather: Weather?, p: Palette, drawer: PageMotion,
-    navigate: (Page) -> Unit, menu: () -> Unit, settings: () -> Unit, launch: (AppEntry) -> Unit, notifications: () -> Unit) {
+@Composable fun HomeScreen(activity: MainActivity, apps: List<AppEntry>, loading: Boolean, weather: Weather?, p: Palette, drawer: PageMotion,
+    navigate: (Page) -> Unit, menu: () -> Unit, weatherClick: () -> Unit, launch: (AppEntry) -> Unit, notifications: () -> Unit) {
     val density = LocalDensity.current
     val bottomInset = WindowInsets.navigationBars.getBottom(density) / density.density
     val revision by activity.store.revision.collectAsState()
@@ -59,7 +65,7 @@ import java.time.format.DateTimeFormatter
     LaunchedEffect(drawer.page) { if (drawer.page != null) { guide = false; activity.getPreferences(0).edit().putBoolean("gesturesSeen", true).apply() } }
     Box(Modifier.fillMaxSize().homeGestures(density.density, bottomInset, drawer, notifications).pointerInput(Unit) { detectTapGestures(onLongPress = { menu() }) }) {
         Row(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 26.dp, top = 24.dp)
-            .clip(RoundedCornerShape(8.dp)).clickable(onClick = settings).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
+            .clip(RoundedCornerShape(8.dp)).clickable(onClick = weatherClick).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Cloud, null, Modifier.size(22.dp), tint = p.accent)
             Spacer(Modifier.width(9.dp))
             Column {
@@ -72,10 +78,7 @@ import java.time.format.DateTimeFormatter
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 104.dp, start = 24.dp, end = 24.dp)
                 .clickable { guide = false; activity.getPreferences(0).edit().putBoolean("gesturesSeen", true).apply() },
             color = p.ink.copy(alpha = .75f), fontSize = 11.sp, lineHeight = 18.sp)
-        Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().fillMaxWidth().padding(horizontal = 34.dp, vertical = 16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            favourites.take(4).forEach { app -> AppTile(activity, app, p, false, Modifier.width(56.dp), { launch(app) }, menu) }
-            if (favourites.isEmpty()) IconButton(onClick = { navigate(Page.Apps) }) { Icon(Icons.Outlined.Apps, "Browse apps", tint = p.ink, modifier = Modifier.size(24.dp)) }
-        }
+        Dock(activity, favourites, loading, p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding(), launch) { navigate(Page.Apps) }
     }
 }
 
@@ -84,7 +87,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
 }
 
 @OptIn(ExperimentalFoundationApi::class)
-@Composable fun AppTile(activity: MainActivity, app: AppEntry, p: Palette, label: Boolean = true, modifier: Modifier = Modifier, click: () -> Unit, longClick: () -> Unit) {
+@Composable fun AppTile(activity: MainActivity, app: AppEntry, p: Palette, label: Boolean = true, modifier: Modifier = Modifier, click: () -> Unit, longClick: (() -> Unit)?) {
     val prepared = activity.apps.preparedIcon(app)
     val mono = prepared?.monochrome == true
     val genericIcon = if (mono) null else when (app.packageName) {
@@ -94,7 +97,11 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         else -> null
     }
     val bitmap = remember(prepared, genericIcon) { if (genericIcon == null) prepared?.bitmap?.asImageBitmap() else null }
-    Column(modifier.clip(RoundedCornerShape(10.dp)).combinedClickable(onClick = click, onLongClick = longClick)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) .94f else 1f, tween(if (pressed) 70 else 120), label = "App press")
+    Column(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(10.dp))
+        .combinedClickable(interactionSource = interaction, indication = LocalIndication.current, onClick = click, onLongClick = longClick)
         .semantics { contentDescription = app.label }.padding(horizontal = 3.dp, vertical = if (label) 10.dp else 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (bitmap != null) Image(bitmap, null, Modifier.size(if (label) 26.dp else 23.dp), contentScale = ContentScale.Fit, colorFilter = if (mono) ColorFilter.tint(p.ink) else null)
         else Icon(genericIcon ?: Icons.Outlined.Apps, null, Modifier.size(if (label) 26.dp else 23.dp), tint = p.ink)
@@ -136,7 +143,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                 val sections = fullWidth.take(1) + populated.filter { it.second.size <= 2 }.chunked(2) + fullWidth.drop(1)
                 sections.forEach { section ->
                     item(key = "heading:" + section.joinToString { it.first }) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Row(Modifier.animateItem().fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             section.forEach { (group, members) ->
                                 val compact = group in compactGroups
                                 Column(Modifier.weight(1f)) {
@@ -154,7 +161,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                     val columns = if (section.size == 2) 2 else 4
                     val rows = section.map { (group, members) -> if (group in compactGroups) emptyList() else members.chunked(columns) }
                     items(rows.maxOf { it.size }, key = { index -> "row:" + section.joinToString { it.first } + ":$index" }) { index ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Row(Modifier.animateItem().fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             rows.forEach { groupRows ->
                                 Box(Modifier.weight(1f)) {
                                     groupRows.getOrNull(index)?.let { AppRow(activity, it, p, launch, edit, columns) }
@@ -175,9 +182,12 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     }
 }
 
-@Composable fun RecentsScreen(activity: MainActivity, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit, listState: LazyListState = rememberLazyListState()) {
+@Composable fun RecentsScreen(activity: MainActivity, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit, listState: LazyListState = rememberLazyListState(), installed: List<AppEntry> = apps, browseApps: () -> Unit = {}) {
     val revision by activity.store.revision.collectAsState()
     val cards = remember(revision) { activity.store.recentCards }
+    val pinnedIds = remember(revision) { activity.store.recentsPins }
+    val hidden = remember(revision) { activity.store.hiddenRecents }
+    val pinned = remember(pinnedIds, installed, hidden) { pinnedIds.filterNot { it in hidden }.mapNotNull { id -> installed.firstOrNull { it.id == id } } }
     var expanded by rememberSaveable { mutableStateOf(false) }
     val visible = if (expanded) apps else apps.take(12)
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp)) {
@@ -189,18 +199,31 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp)) {
             if (apps.isEmpty()) item { QuietMessage("Your history starts when you open an app. There’s no eight-app limit.", p) }
             if (cards) items(visible, key = { it.id }) { app ->
-                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(12.dp)).background(p.ink.copy(alpha = .05f)).clickable { launch(app) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.animateItem().fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(12.dp)).background(p.ink.copy(alpha = .05f)).clickable { launch(app) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     AppTile(activity, app, p, false, Modifier.width(48.dp), { launch(app) }, { edit(app) })
                     Column(Modifier.weight(1f).padding(start = 12.dp)) { Text(app.label, color = p.ink); Text("Open app", color = p.muted, fontSize = 12.sp) }
                     IconButton(onClick = { edit(app) }) { Icon(Icons.Outlined.MoreHoriz, "Options for ${app.label}", tint = p.muted) }
                 }
             } else items(visible.chunked(4), key = { row -> row.first().id }) { row ->
-                Box(Modifier.padding(bottom = 18.dp)) { AppRow(activity, row, p, launch, edit) }
+                Box(Modifier.animateItem().padding(bottom = 18.dp)) { AppRow(activity, row, p, launch, edit) }
             }
             if (apps.size > 12) item {
                 TextButton(onClick = { expanded = !expanded }) {
                     Text(if (expanded) "Show less" else "Show more history", color = p.muted, fontSize = 12.sp)
                 }
+            }
+            item(key = "pinned-heading") {
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Pinned apps", color = p.ink, fontSize = 20.sp, fontFamily = FontFamily.Serif)
+                        Text("${pinned.size} of ${Rules.RECENTS_PIN_CAPACITY} · separate from your Home dock", color = p.muted, fontSize = 11.sp)
+                    }
+                    IconButton(onClick = browseApps) { Icon(Icons.Outlined.Add, "Pin an app", tint = p.accent) }
+                }
+                if (pinned.isEmpty()) Text("Long-press an app and choose Pin to Recents.", Modifier.padding(vertical = 12.dp), color = p.muted, fontSize = 12.sp)
+            }
+            items(pinned.chunked(4), key = { row -> "pinned:" + row.first().id }) { row ->
+                Box(Modifier.animateItem().padding(bottom = 12.dp)) { AppRow(activity, row, p, launch, edit) }
             }
             if (!activity.apps.hasUsageAccess()) item { TextButton(onClick = activity::requestUsageAccess, modifier = Modifier.padding(top = 20.dp)) { Text("Include apps opened elsewhere", fontSize = 11.sp, color = p.muted) } }
         }
@@ -348,10 +371,15 @@ private val articleBitmaps = object : android.util.LruCache<String, Bitmap>(12 *
     val revision by activity.store.revision.collectAsState()
     val current = remember(revision) { Rules.favourites(apps, if (activity.store.favouritesConfigured) activity.store.favourites else null).map { it.id } }
     val group = remember(revision) { activity.store.groupOverrides[app.id] ?: app.group }
+    val hidden = remember(revision) { app.id in activity.store.hiddenRecents }
+    val pins = remember(revision) { activity.store.recentsPins }
+    val pinned = app.id in pins
     var page by remember(app.id) { mutableStateOf("") }
     LauncherSheet(onDismissRequest = dismiss, back = if (page.isNotBlank()) ({ page = "" }) else null,
         title = { Text(when (page) { "dock" -> "Choose dock slot"; "group" -> "Move to group"; else -> app.label }) }, text = {
-        when (page) {
+        Crossfade(targetState = page, animationSpec = tween(140), label = "App action page") { shownPage ->
+        Column {
+        when (shownPage) {
             "dock" -> {
                 Text("Choose an app to replace with ${app.label}.", color = p.muted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
                 current.forEachIndexed { index, id ->
@@ -370,12 +398,26 @@ private val articleBitmaps = object : android.util.LruCache<String, Bitmap>(12 *
                 MenuAction("Open app", onClick = { if (activity.apps.launch(app)) { activity.store.recordLaunch(app.id); dismiss() } }, icon = Icons.Outlined.OpenInNew, showChevron = false)
                 when {
                     app.id in current -> MenuAction("Remove from dock", onClick = { activity.store.favourites = current - app.id; dismiss() }, icon = Icons.Outlined.RemoveCircleOutline, showChevron = false)
-                    current.size < 4 -> MenuAction("Add to dock", onClick = { activity.store.favourites = current + app.id; dismiss() }, icon = Icons.Outlined.AddCircleOutline, showChevron = false)
-                    else -> MenuAction("Choose dock slot", onClick = { page = "dock" }, subtitle = "Replace one of your four favourites", icon = Icons.Outlined.SwapHoriz)
+                    current.size < Rules.DOCK_CAPACITY -> MenuAction("Add to dock", onClick = { activity.store.favourites = current + app.id; dismiss() }, icon = Icons.Outlined.AddCircleOutline, showChevron = false)
+                    else -> MenuAction("Choose dock slot", onClick = { page = "dock" }, subtitle = "Replace one of your five favourites", icon = Icons.Outlined.SwapHoriz)
                 }
                 MenuAction("Move to group", onClick = { page = "group" }, subtitle = group, icon = Icons.Outlined.Folder)
+                MenuAction(if (pinned) "Unpin from Recents" else "Pin to Recents", onClick = {
+                    activity.store.recentsPins = if (pinned) pins - app.id else pins + app.id
+                    if (!pinned) activity.store.hiddenRecents -= app.id
+                    dismiss()
+                }, enabled = pinned || pins.size < Rules.RECENTS_PIN_CAPACITY,
+                    subtitle = if (!pinned && pins.size >= Rules.RECENTS_PIN_CAPACITY) "All 12 pins are used · unpin an app first" else "Keep in the Pinned apps section",
+                    icon = Icons.Outlined.PushPin, showChevron = false)
+                MenuAction(if (hidden) "Show in Recents" else "Hide from Recents", onClick = {
+                    activity.store.hiddenRecents = if (hidden) activity.store.hiddenRecents - app.id else activity.store.hiddenRecents + app.id
+                    if (!hidden) activity.store.recentsPins -= app.id
+                    dismiss()
+                }, subtitle = "Always available in All apps", icon = Icons.Outlined.History, showChevron = false)
                 MenuAction("App info", onClick = { activity.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}"))); dismiss() }, icon = Icons.Outlined.Info)
             }
+        }
+        }
         }
     })
 }
