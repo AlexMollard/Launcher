@@ -153,3 +153,11 @@ App actions now support Hide/Show in Recents and Pin/Unpin from Recents. Hiding 
 Fixed the transient dock grid icon: Browse apps is shown only after app discovery completes and the dock is actually empty, not while its app list is loading. Final replacement APK installed successfully on S25 and launched; existing settings/data were retained.
 
 Final dock-loading build passed assembleDebug, lintDebug and 63 unit tests. check_dock_reorder.py passed five-slot drag and persistence after restart. check_flick.py passed both short-flick drawer openings and paused-drag cancellation.
+
+## Content-first screens and explicit management controls
+
+Removed persistent pin capacity/setup captions, the pinned-grid plus button, normal-view task/widget add buttons, unconnected Proton prompts, empty calendar/task setup sections, duplicate reading-management links and story-count/refresh controls. Normal screens show content; Recents and Your space menus expose pinning, view selection, task/widget creation, Proton/calendar setup, refresh and settings. Your space has an explicit edit mode for widget management and task controls with a Done action. Existing app/widget/task/news state is retained.
+
+Build, lint and all 63 unit tests passed. Replacement install succeeded on S25 DEVICE_SERIAL. Phone was locked during attempted visual inspection; visual/interaction verification uses LauncherVerify only.
+
+Emulator checks passed: clean Recents with Pin apps available in its menu; Your space without normal-view add/setup prompts; task creation, edit-mode widget controls and Done; and Proton setup. Widget picker and Proton options were moved outside lazy content so menu actions are available independently of section visibility; final targeted checks opened and dismissed both. Removed the generic normal-view widget heading and explanatory AI-inbox caption. Final build/lint and all 63 tests passed; final APK replacement install and Home launch succeeded on S25. Screenshot: screenshots/space-content-only.png.

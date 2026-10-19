@@ -62,7 +62,7 @@ internal class ReleaseState(private val repository: ReleaseRepository, private v
     Row(Modifier.fillMaxWidth().clickable { opened = true }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("AI model releases", color = p.ink, fontSize = 20.sp, fontFamily = FontFamily.Serif)
-            Text(if (checking) "Checking announcements…" else if (unread > 0) "$unread unread · kept until you read them" else "Your model announcement inbox", color = p.muted, fontSize = 12.sp)
+            Text(if (checking) "Checking announcements…" else if (unread > 0) "$unread unread" else "Up to date", color = p.muted, fontSize = 12.sp)
         }
         Icon(Icons.Outlined.ChevronRight, "Open AI model releases", tint = p.accent)
     }

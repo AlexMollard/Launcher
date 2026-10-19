@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt": {
-    "mtime": 1792448656.9857216,
-    "ast_hash": "a2045b9b3f1ee39cffb81d6e3f71de0b",
+    "mtime": 1792449443.5917244,
+    "ast_hash": "6db6aeb34a003f14f7fc5ce8dd41aa69",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Settings.kt": {
@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/widgets/WidgetSection.kt": {
-    "mtime": 1792447433.2652607,
-    "ast_hash": "a6e2417e09fe4316b45b8ca06fe159fa",
+    "mtime": 1792449443.5907223,
+    "ast_hash": "3414aba0a64fc963d9cea6bfc00b40a8",
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/content/FeedParserTest.kt": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "verification/results.md": {
-    "mtime": 1792448812.4115226,
-    "ast_hash": "af3f0cb55536b22e677f4596d9cc776f",
+    "mtime": 1792449295.431862,
+    "ast_hash": "cfdda03c826424924f6a4baddff77c8b",
     "semantic_hash": ""
   },
   "verification/widget-results.txt": {
@@ -245,8 +245,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/proton/ProtonSection.kt": {
-    "mtime": 1792391305.5179772,
-    "ast_hash": "ab98e9888275ac0a65320c272cc40cf1",
+    "mtime": 1792449443.5907223,
+    "ast_hash": "cdc2ed6937826a4631184c3c475fd536",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt": {
@@ -275,8 +275,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt": {
-    "mtime": 1792447541.3030045,
-    "ast_hash": "ea65805a0a6dc038c12236c2747c0dd0",
+    "mtime": 1792449333.2827446,
+    "ast_hash": "e834da0cd80d349778022aebfd8241c5",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/AppearanceSettings.kt": {
@@ -332,6 +332,11 @@
   "verification/check_dock_reorder.py": {
     "mtime": 1792448781.3935487,
     "ast_hash": "e5158d2de7a922522226ccc36ad8c979",
+    "semantic_hash": ""
+  },
+  "verification/check_content_controls.py": {
+    "mtime": 1792449443.5922348,
+    "ast_hash": "05c75e00f9e8fe0ec216dbcda2f24d81",
     "semantic_hash": ""
   }
 }

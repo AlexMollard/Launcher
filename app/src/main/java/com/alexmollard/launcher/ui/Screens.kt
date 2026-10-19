@@ -69,7 +69,7 @@ import java.time.format.DateTimeFormatter
             Icon(Icons.Outlined.Cloud, null, Modifier.size(22.dp), tint = p.accent)
             Spacer(Modifier.width(9.dp))
             Column {
-                Text(weather?.let { "${it.temperature.toInt()}°  ${it.description}" } ?: "Set up weather", color = p.ink, fontSize = 14.sp)
+                Text(weather?.let { "${it.temperature.toInt()}°  ${it.description}" } ?: "Weather", color = p.ink, fontSize = 14.sp)
                 weather?.let { Text("${it.city.name.substringBefore(',')} · ${Instant.ofEpochMilli(it.fetchedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))}", color = p.muted, fontSize = 11.sp) }
                 weather?.uvMax?.let { Text("UV peak today · ${String.format(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], "%.1f", it)}", color = p.muted, fontSize = 11.sp) }
             }
@@ -109,11 +109,11 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     }
 }
 
-@Composable fun PageHeader(title: String, p: Palette, back: () -> Unit, settings: () -> Unit, trailing: @Composable RowScope.() -> Unit = {}) {
+@Composable fun PageHeader(title: String, p: Palette, back: () -> Unit, settings: () -> Unit, menuLabel: String = "Settings", trailing: @Composable RowScope.() -> Unit = {}) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), fontSize = 30.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Normal, color = p.ink)
         trailing()
-        IconButton(onClick = settings) { Icon(Icons.Outlined.MoreHoriz, "Settings", tint = p.muted, modifier = Modifier.size(21.dp)) }
+        IconButton(onClick = settings) { Icon(Icons.Outlined.MoreHoriz, menuLabel, tint = p.muted, modifier = Modifier.size(21.dp)) }
         IconButton(onClick = back) { Icon(Icons.Outlined.Close, "Home", tint = p.muted, modifier = Modifier.size(21.dp)) }
     }
 }
@@ -188,20 +188,19 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     val pinnedIds = remember(revision) { activity.store.recentsPins }
     val hidden = remember(revision) { activity.store.hiddenRecents }
     val pinned = remember(pinnedIds, installed, hidden) { pinnedIds.filterNot { it in hidden }.mapNotNull { id -> installed.firstOrNull { it.id == id } } }
+    var options by remember { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     val visible = if (expanded) apps else apps.take(12)
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp)) {
         Spacer(Modifier.height(16.dp))
-        PageHeader("Recents", p, back, settings) {
-            IconButton(onClick = { activity.store.recentCards = !cards }) { Icon(if (cards) Icons.Outlined.GridView else Icons.Outlined.ViewAgenda, if (cards) "Icon view" else "Larger app view", tint = p.ink) }
-        }
+        PageHeader("Recents", p, back, { options = true }, menuLabel = "Recents options")
         Text("Recently opened", Modifier.padding(top = 6.dp), color = p.muted, fontSize = 11.sp)
         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp)) {
-            if (apps.isEmpty()) item { QuietMessage("Your history starts when you open an app. There’s no eight-app limit.", p) }
+            if (apps.isEmpty()) item { QuietMessage("Nothing recently opened.", p) }
             if (cards) items(visible, key = { it.id }) { app ->
                 Row(Modifier.animateItem().fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(12.dp)).background(p.ink.copy(alpha = .05f)).clickable { launch(app) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     AppTile(activity, app, p, false, Modifier.width(48.dp), { launch(app) }, { edit(app) })
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) { Text(app.label, color = p.ink); Text("Open app", color = p.muted, fontSize = 12.sp) }
+                    Text(app.label, Modifier.weight(1f).padding(start = 12.dp), color = p.ink)
                     IconButton(onClick = { edit(app) }) { Icon(Icons.Outlined.MoreHoriz, "Options for ${app.label}", tint = p.muted) }
                 }
             } else items(visible.chunked(4), key = { row -> row.first().id }) { row ->
@@ -212,22 +211,22 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                     Text(if (expanded) "Show less" else "Show more history", color = p.muted, fontSize = 12.sp)
                 }
             }
-            item(key = "pinned-heading") {
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Pinned apps", color = p.ink, fontSize = 20.sp, fontFamily = FontFamily.Serif)
-                        Text("${pinned.size} of ${Rules.RECENTS_PIN_CAPACITY} · separate from your Home dock", color = p.muted, fontSize = 11.sp)
-                    }
-                    IconButton(onClick = browseApps) { Icon(Icons.Outlined.Add, "Pin an app", tint = p.accent) }
-                }
-                if (pinned.isEmpty()) Text("Long-press an app and choose Pin to Recents.", Modifier.padding(vertical = 12.dp), color = p.muted, fontSize = 12.sp)
+            if (pinned.isNotEmpty()) item(key = "pinned-heading") {
+                Text("Pinned apps", Modifier.padding(top = 12.dp, bottom = 6.dp), color = p.ink, fontSize = 20.sp, fontFamily = FontFamily.Serif)
             }
             items(pinned.chunked(4), key = { row -> "pinned:" + row.first().id }) { row ->
                 Box(Modifier.animateItem().padding(bottom = 12.dp)) { AppRow(activity, row, p, launch, edit) }
             }
-            if (!activity.apps.hasUsageAccess()) item { TextButton(onClick = activity::requestUsageAccess, modifier = Modifier.padding(top = 20.dp)) { Text("Include apps opened elsewhere", fontSize = 11.sp, color = p.muted) } }
+
         }
     }
+    if (options) LauncherSheet(onDismissRequest = { options = false }, title = { Text("Recents") }, text = {
+        MenuAction("Pin apps", onClick = { options = false; browseApps() }, subtitle = "Long-press an app to pin it · up to 12", icon = Icons.Outlined.PushPin)
+        MenuAction(if (cards) "Use app icons" else "Use larger app view", onClick = { activity.store.recentCards = !cards; options = false }, icon = Icons.Outlined.GridView, showChevron = false)
+        if (!activity.apps.hasUsageAccess()) MenuAction("Include apps opened elsewhere", onClick = { options = false; activity.requestUsageAccess() }, icon = Icons.Outlined.History)
+        MenuAction("Launcher settings", onClick = { options = false; settings() }, icon = Icons.Outlined.Settings)
+    })
+
 }
 
 @Composable fun SpaceScreen(activity: MainActivity, appointment: CalendarEntry?, stories: List<Story>, refreshing: Boolean, newsStatus: String, p: Palette, refresh: () -> Unit, back: () -> Unit, settings: () -> Unit, message: (String) -> Unit) {
@@ -235,15 +234,20 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     val revision by activity.store.revision.collectAsState()
     val tasks = remember(revision) { activity.store.tasks() }
     val hasCalendar = activity.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    var options by remember { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf(false) }
+    var protonOptions by remember { mutableStateOf(false) }
     var editingTask by remember { mutableStateOf<TaskItem?>(null) }
     var newTask by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Text(java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM")).uppercase(), color = p.muted, fontSize = 10.sp, letterSpacing = 2.sp)
-            PageHeader("Your space", p, back, settings)
+            PageHeader("Your space", p, back, { options = true }, menuLabel = "Your space options") {
+                if (editing) IconButton(onClick = { editing = false }) { Icon(Icons.Outlined.Check, "Done editing", tint = p.accent) }
+            }
         }
-        item {
+        if (appointment != null || editing) item {
             Row(Modifier.fillMaxWidth().clickable {
                 if (!hasCalendar) activity.requestCalendar()
                 else if (appointment == null) activity.open(Intent(Intent.ACTION_VIEW, Uri.parse("content://com.android.calendar/time/${System.currentTimeMillis()}")))
@@ -262,41 +266,46 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                 Icon(Icons.Outlined.ChevronRight, null, tint = p.muted)
             }
         }
-        item {
+        if (tasks.isNotEmpty() || editing) item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Today", Modifier.weight(1f), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.Normal)
-                if (tasks.isEmpty()) TextButton(onClick = { newTask = true; text = "" }) { Text("Add a task", color = p.muted) }
-                else IconButton(onClick = { newTask = true; text = "" }) { Icon(Icons.Outlined.Add, "Add task", tint = p.ink) }
+                if (editing) IconButton(onClick = { newTask = true; text = "" }) { Icon(Icons.Outlined.Add, "Add task", tint = p.ink) }
             }
             tasks.forEach { task ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(task.done, { activity.store.toggleTask(task.id) })
                     Text(task.text, Modifier.weight(1f).clickable { editingTask = task; text = task.text }.padding(vertical = 4.dp), color = if (task.done) p.muted else p.ink, fontSize = 13.sp)
-                    IconButton(onClick = { editingTask = task; text = task.text }) { Icon(Icons.Outlined.MoreHoriz, "Edit ${task.text}", tint = p.muted, modifier = Modifier.size(18.dp)) }
+                    if (editing) IconButton(onClick = { editingTask = task; text = task.text }) { Icon(Icons.Outlined.MoreHoriz, "Edit ${task.text}", tint = p.muted, modifier = Modifier.size(18.dp)) }
                 }
             }
         }
-        item { WidgetSection(activity.widgets) }
+        item { WidgetSection(activity.widgets, controlsVisible = editing) }
         item { com.alexmollard.launcher.proton.ProtonSection(activity, p, message) }
         item { com.alexmollard.launcher.releases.ReleaseSection(activity, p, message, releaseState) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 22.sp)
-                Text("${stories.size} stories", color = p.muted, fontSize = 11.sp)
-                IconButton(onClick = refresh, enabled = !refreshing) { Icon(Icons.Outlined.Refresh, "Refresh stories", tint = p.muted) }
+
             }
             if (refreshing) LinearProgressIndicator(Modifier.fillMaxWidth(), color = p.accent)
             if (newsStatus.isNotBlank()) QuietMessage(newsStatus, p)
         }
         items(stories, key = { it.id }) { story -> StoryRow(activity, story, p, message) }
-        item {
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                Icon(Icons.Outlined.CheckCircle, null, Modifier.size(18.dp), tint = p.muted)
-                Text(if (stories.isEmpty()) "Your reading space is ready" else "That’s your selection for now", Modifier.padding(start = 8.dp), color = p.muted, fontSize = 12.sp)
-            }
-            TextButton(onClick = settings, modifier = Modifier.fillMaxWidth()) { Text("Sources & saved stories") }
+        if (stories.isNotEmpty()) item {
+            Text("That’s your selection for now", Modifier.fillMaxWidth().padding(vertical = 16.dp), color = p.muted, fontSize = 12.sp)
         }
     }
+    com.alexmollard.launcher.widgets.WidgetPicker(activity.widgets)
+    if (protonOptions) com.alexmollard.launcher.proton.ProtonOptions(activity, p) { protonOptions = false }
+    if (options) LauncherSheet(onDismissRequest = { options = false }, title = { Text("Your space") }, text = {
+        MenuAction(if (editing) "Finish editing" else "Edit Your space", onClick = { editing = !editing; options = false }, icon = Icons.Outlined.Edit, showChevron = false)
+        MenuAction("Add a task", onClick = { options = false; newTask = true; text = "" }, icon = Icons.Outlined.Add)
+        MenuAction("Add app widgets", onClick = { options = false; activity.widgets.add() }, icon = Icons.Outlined.Widgets)
+        MenuAction("Proton", onClick = { options = false; protonOptions = true }, icon = Icons.Outlined.MailOutline)
+        if (!hasCalendar) MenuAction("Connect calendar", onClick = { options = false; activity.requestCalendar() }, icon = Icons.Outlined.CalendarMonth)
+        MenuAction("Refresh stories", onClick = { options = false; refresh() }, enabled = !refreshing, icon = Icons.Outlined.Refresh, showChevron = false)
+        MenuAction("Sources, saved stories & settings", onClick = { options = false; settings() }, icon = Icons.Outlined.Settings)
+    })
     if (newTask || editingTask != null) LauncherSheet(onDismissRequest = { newTask = false; editingTask = null }, title = { Text(if (newTask) "Add a task" else "Edit task") }, text = {
         OutlinedTextField(text, { if (it.length <= 300) text = it }, label = { Text("What needs doing?") },
             modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 5)

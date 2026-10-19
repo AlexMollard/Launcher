@@ -58,25 +58,19 @@ import androidx.compose.ui.viewinterop.AndroidView
 
 /** Place in the dashboard's vertical scroll. Provider content and click handling remain native. */
 @Composable
-fun WidgetSection(controller: WidgetController, modifier: Modifier = Modifier) {
+fun WidgetSection(controller: WidgetController, modifier: Modifier = Modifier, controlsVisible: Boolean = false) {
     val widgets by controller.widgets.collectAsState()
     val message by controller.message.collectAsState()
-    val providers by controller.picker.collectAsState()
     val pending by controller.pending.collectAsState()
-    var editing by rememberSaveable { mutableStateOf(false) }
+    val editing = controlsVisible
     var selectedId by rememberSaveable { mutableStateOf<Int?>(null) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        if (controlsVisible) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
             Text("FROM YOUR APPS", fontSize = 10.sp, letterSpacing = 1.4.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row {
-                if (widgets.isNotEmpty()) IconButton(onClick = { editing = !editing }) {
-                    Icon(if (editing) Icons.Outlined.Check else Icons.Outlined.MoreHoriz, if (editing) "Done" else "Edit widgets", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                IconButton(onClick = controller::add) { Icon(Icons.Outlined.Add, "Add widget", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
+            if (controlsVisible) IconButton(onClick = controller::add) { Icon(Icons.Outlined.Add, "Add widget", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        if (widgets.isEmpty()) Text("Add your workout widget or another app widget here.",
+        if (widgets.isEmpty() && controlsVisible) Text("Add your workout widget or another app widget here.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         if (pending != android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID) {
@@ -133,6 +127,11 @@ fun WidgetSection(controller: WidgetController, modifier: Modifier = Modifier) {
                 destructive = true, showChevron = false)
         })
     }
+}
+
+/** Keep picker presentation mounted even when widget content is outside the lazy viewport. */
+@Composable fun WidgetPicker(controller: WidgetController) {
+    val providers by controller.picker.collectAsState()
     providers?.let { available ->
         var query by rememberSaveable { mutableStateOf("") }
         var expanded by rememberSaveable { mutableStateOf<String?>(null) }

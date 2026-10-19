@@ -22,8 +22,7 @@ import com.alexmollard.launcher.ui.MenuLabel
 @Composable fun ProtonSection(activity: MainActivity, p: Palette, message: (String) -> Unit) {
     val connected by ProtonAlerts.connected.collectAsState()
     val alerts by ProtonAlerts.alerts.collectAsState()
-    var options by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    if (connected && alerts.isNotEmpty()) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("PROTON MAIL", color = p.accent, fontSize = 10.sp, letterSpacing = 1.4.sp)
@@ -33,7 +32,6 @@ import com.alexmollard.launcher.ui.MenuLabel
                     else -> "${alerts.size} active ${if (alerts.size == 1) "alert" else "alerts"}"
                 }, color = p.muted, fontSize = 12.sp)
             }
-            IconButton(onClick = { options = true }) { Icon(Icons.Outlined.MoreHoriz, "Proton options", tint = p.muted) }
         }
         if (connected) {
             alerts.take(3).forEach { alert ->
@@ -49,14 +47,19 @@ import com.alexmollard.launcher.ui.MenuLabel
             }
         }
     }
-    if (options) LauncherSheet(onDismissRequest = { options = false }, title = { Text("Proton") }, text = {
+}
+
+@Composable fun ProtonOptions(activity: MainActivity, p: Palette, dismissOptions: () -> Unit) {
+    val connected by ProtonAlerts.connected.collectAsState()
+    val alerts by ProtonAlerts.alerts.collectAsState()
+    LauncherSheet(onDismissRequest = dismissOptions, title = { Text("Proton") }, text = {
         MenuLabel("Mail alerts")
         Text(if (connected) "Connected · ${alerts.size} active alerts" else "Notification access is not connected", color = p.ink, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
         MenuAction(if (connected) "Manage notification access" else "Connect mail alerts", onClick = {
-            options = false; activity.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            dismissOptions(); activity.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }, subtitle = "Mail previews stay on this phone and disappear when the notification is removed.")
         MenuLabel("Widgets for Your space")
-        MenuAction("Proton Calendar", onClick = { options = false; activity.widgets.addFor("me.proton.android.calendar") }, subtitle = "Choose a calendar widget")
-        MenuAction("Proton VPN", onClick = { options = false; activity.widgets.addFor("ch.protonvpn.android") }, subtitle = "Choose a VPN widget")
+        MenuAction("Proton Calendar", onClick = { dismissOptions(); activity.widgets.addFor("me.proton.android.calendar") }, subtitle = "Choose a calendar widget")
+        MenuAction("Proton VPN", onClick = { dismissOptions(); activity.widgets.addFor("ch.protonvpn.android") }, subtitle = "Choose a VPN widget")
     })
 }
