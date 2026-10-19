@@ -177,3 +177,9 @@ Added an accessible refresh button beside the Trams heading, disabled with a pro
 User reported countdowns ahead of the native tracker. Verified official pid-viewmodel.js uses whole-minute floor rounding; replaced our ceiling rule and changed visible clock ticks from 15 seconds to one second (network requests remain at most once per minute unless manually refreshed). Added exact boundary assertions; the changed test failed against ceiling rounding before the fix.
 
 Final countdown-fix build passed all 70 tests and lint. check_tram_refresh.py passed against fresh on-device cached provider timestamps and visible countdowns. Short-flick Apps/Recents and paused-drag cancellation checks passed on rerun. Final APK replacement install succeeded on emulator and S25.
+
+## One-minute early tram countdown
+
+At user request, live countdowns subtract one whole minute as a walking buffer and clamp to Due. Raw provider arrival timestamps, cache freshness and offline clock times remain unchanged. Boundary tests cover expired arrivals, sub-minute arrivals, the two-minute transition, and longer countdowns. Updated real-provider UI check to verify the buffer.
+
+Build, all 70 unit tests and lint passed. The boundary regression failed before implementation and passed afterwards. Dedicated-emulator live-provider check confirmed the one-minute buffer against actual cached timestamps. Replacement install succeeded on S25 and LauncherVerify.

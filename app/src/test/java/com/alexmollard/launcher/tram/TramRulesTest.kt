@@ -23,11 +23,13 @@ class TramRulesTest {
         assertFalse(TramRules.stale(2805, 2000))
         assertTrue(TramRules.stale(65000, 2000))
     }
-    @Test fun countdownMatchesTrackerWholeMinutesAndExpiredEntriesDoNotMasqueradeAsDue() {
+    @Test fun countdownIncludesOneMinuteEarlyBufferAndNeverShowsNegativeMinutes() {
         assertEquals("Due", TramRules.countdown(1000, 2000))
         assertEquals("Due", TramRules.countdown(61000, 2000))
-        assertEquals("1 min", TramRules.countdown(62001, 2000))
-        assertEquals("3 min", TramRules.countdown(241999, 2000))
+        assertEquals("Due", TramRules.countdown(62001, 2000))
+        assertEquals("Due", TramRules.countdown(121999, 2000))
+        assertEquals("1 min", TramRules.countdown(122000, 2000))
+        assertEquals("2 min", TramRules.countdown(241999, 2000))
         assertFalse(TramRules.upcoming(1000, 62000))
         assertTrue(TramRules.upcoming(1000, 61000))
     }

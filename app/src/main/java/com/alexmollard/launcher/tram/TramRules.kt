@@ -6,7 +6,11 @@ object TramRules {
     fun refreshDue(fetched: Long, now: Long): Boolean = fetched <= 0 || fetched - now > 15_000 || now - fetched >= 60_000
     fun stale(fetched: Long, now: Long): Boolean = fetched <= 0 || fetched - now > 15_000 || now - fetched > 120_000
     fun upcoming(arrival: Long, now: Long): Boolean = arrival >= now - 60_000
-    fun countdown(arrival: Long, now: Long): String = if (arrival - now < 60_000) "Due" else "${(arrival - now) / 60_000} min"
+    // Show departures one minute early as a walking buffer; preserve provider timestamps.
+    fun countdown(arrival: Long, now: Long): String {
+        val minutes = (arrival - now) / 60_000 - 1
+        return if (minutes <= 0) "Due" else "$minutes min"
+    }
 }
 
 data class TramDirection(val route: Int, val destination: String, val up: Boolean)

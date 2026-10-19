@@ -710,7 +710,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "content_feedparser",
-      "community": 3,
+      "community": 40,
       "norm_label": "feedparser.kt"
     },
     {
@@ -720,7 +720,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "content_feedparser_feedsource",
-      "community": 3,
+      "community": 40,
       "norm_label": "feedsource"
     },
     {
@@ -730,7 +730,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "content_feedparser_city",
-      "community": 3,
+      "community": 40,
       "norm_label": "city"
     },
     {
@@ -740,7 +740,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "content_feedparser_story",
-      "community": 3,
+      "community": 40,
       "norm_label": "story"
     },
     {
@@ -750,7 +750,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "content_feedparser_weather",
-      "community": 3,
+      "community": 40,
       "norm_label": "weather"
     },
     {
@@ -760,7 +760,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "content_feedparser_calendarentry",
-      "community": 3,
+      "community": 40,
       "norm_label": "calendarentry"
     },
     {
@@ -770,7 +770,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "content_feedparser_feedparser",
-      "community": 3,
+      "community": 40,
       "norm_label": "feedparser"
     },
     {
@@ -780,7 +780,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "content_feedparser_feedparser_parse",
-      "community": 3,
+      "community": 40,
       "norm_label": ".parse()"
     },
     {
@@ -790,7 +790,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_content_feedparser_kt_string",
-      "community": 3,
+      "community": 40,
       "norm_label": "string"
     },
     {
@@ -800,7 +800,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_content_feedparser_kt_list",
-      "community": 3,
+      "community": 40,
       "norm_label": "list"
     },
     {
@@ -810,7 +810,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "content_feedparser_feedparser_resolve",
-      "community": 3,
+      "community": 40,
       "norm_label": ".resolve()"
     },
     {
@@ -830,7 +830,7 @@
       "source_location": "L74",
       "_origin": "ast",
       "id": "content_feedparser_canonicalurl",
-      "community": 3,
+      "community": 40,
       "norm_label": "canonicalurl()"
     },
     {
@@ -840,7 +840,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "content_feedparser_selectedition",
-      "community": 3,
+      "community": 40,
       "norm_label": "selectedition()"
     },
     {
@@ -850,7 +850,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_content_feedparser_kt_int",
-      "community": 3,
+      "community": 40,
       "norm_label": "int"
     },
     {
@@ -860,7 +860,7 @@
       "source_location": "L102",
       "_origin": "ast",
       "id": "content_feedparser_articleimage",
-      "community": 3,
+      "community": 40,
       "norm_label": "articleimage()"
     },
     {
@@ -870,7 +870,7 @@
       "source_location": "L102",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_content_feedparser_kt_boolean",
-      "community": 3,
+      "community": 40,
       "norm_label": "boolean"
     },
     {
@@ -1140,7 +1140,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "jsonarray",
-      "community": 2,
+      "community": 3,
       "norm_label": "jsonarray"
     },
     {
@@ -2617,7 +2617,7 @@
       "label": ".countdown()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
-      "source_location": "L9",
+      "source_location": "L10",
       "_origin": "ast",
       "id": "tram_tramrules_tramrules_countdown",
       "community": 39,
@@ -2627,7 +2627,7 @@
       "label": "TramDirection",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
-      "source_location": "L12",
+      "source_location": "L16",
       "_origin": "ast",
       "id": "tram_tramrules_tramdirection",
       "community": 39,
@@ -2637,7 +2637,7 @@
       "label": "TramStop",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
-      "source_location": "L13",
+      "source_location": "L17",
       "_origin": "ast",
       "id": "tram_tramrules_tramstop",
       "community": 39,
@@ -2647,7 +2647,7 @@
       "label": "TramDeparture",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
-      "source_location": "L16",
+      "source_location": "L20",
       "_origin": "ast",
       "id": "tram_tramrules_tramdeparture",
       "community": 39,
@@ -2657,7 +2657,7 @@
       "label": "TramSnapshot",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/tram/TramRules.kt",
-      "source_location": "L17",
+      "source_location": "L21",
       "_origin": "ast",
       "id": "tram_tramrules_tramsnapshot",
       "community": 39,
@@ -4200,7 +4200,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "content_feedparsertest",
-      "community": 3,
+      "community": 40,
       "norm_label": "feedparsertest.kt"
     },
     {
@@ -4210,7 +4210,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest",
-      "community": 3,
+      "community": 40,
       "norm_label": "feedparsertest"
     },
     {
@@ -4220,7 +4220,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_rss_resolves_relative_links_and_reads_date_and_thumbnail",
-      "community": 3,
+      "community": 40,
       "norm_label": ".`rss resolves relative links and reads date and thumbnail`()"
     },
     {
@@ -4230,7 +4230,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_atom_uses_alternate_link_and_iso_timestamp",
-      "community": 3,
+      "community": 40,
       "norm_label": ".`atom uses alternate link and iso timestamp`()"
     },
     {
@@ -4240,7 +4240,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_unsafe_links_and_external_entity_documents_cannot_become_stories",
-      "community": 3,
+      "community": 40,
       "norm_label": ".`unsafe links and external entity documents cannot become stories`()"
     },
     {
@@ -4250,7 +4250,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_malformed_source_returns_empty_without_poisoning_other_results",
-      "community": 3,
+      "community": 40,
       "norm_label": ".`malformed source returns empty without poisoning other results`()"
     },
     {
@@ -4260,7 +4260,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_edition_bounds_deduplicates_and_balances_categories_despite_a_busy_source",
-      "community": 3,
+      "community": 40,
       "norm_label": ".`edition bounds deduplicates and balances categories despite a busy source`()"
     },
     {
@@ -4270,7 +4270,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_feed_embedded_images_resolve_relative_paths",
-      "community": 3,
+      "community": 40,
       "norm_label": ".`feed embedded images resolve relative paths`()"
     },
     {
@@ -4280,7 +4280,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_publisher_metadata_supports_entities_relative_urls_and_rejects_unsafe_images",
-      "community": 3,
+      "community": 40,
       "norm_label": ".`publisher metadata supports entities relative urls and rejects unsafe images`()"
     },
     {
@@ -4290,7 +4290,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "content_feedparsertest_feedparsertest_story",
-      "community": 3,
+      "community": 40,
       "norm_label": ".story()"
     },
     {
@@ -4300,7 +4300,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "app_src_test_java_com_alexmollard_launcher_content_feedparsertest_kt_string",
-      "community": 3,
+      "community": 40,
       "norm_label": "string"
     },
     {
@@ -4310,7 +4310,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "app_src_test_java_com_alexmollard_launcher_content_feedparsertest_kt_long",
-      "community": 3,
+      "community": 40,
       "norm_label": "long"
     },
     {
@@ -5084,14 +5084,14 @@
       "norm_label": ".smallproviderclockskewdoesnotmarkfreshpredictionsunavailable()"
     },
     {
-      "label": ".countdownMatchesTrackerWholeMinutesAndExpiredEntriesDoNotMasqueradeAsDue()",
+      "label": ".countdownIncludesOneMinuteEarlyBufferAndNeverShowsNegativeMinutes()",
       "file_type": "code",
       "source_file": "app/src/test/java/com/alexmollard/launcher/tram/TramRulesTest.kt",
       "source_location": "L26",
       "_origin": "ast",
-      "id": "tram_tramrulestest_tramrulestest_countdownmatchestrackerwholeminutesandexpiredentriesdonotmasqueradeasdue",
+      "id": "tram_tramrulestest_tramrulestest_countdownincludesoneminuteearlybufferandnevershowsnegativeminutes",
       "community": 43,
-      "norm_label": ".countdownmatchestrackerwholeminutesandexpiredentriesdonotmasqueradeasdue()"
+      "norm_label": ".countdownincludesoneminuteearlybufferandnevershowsnegativeminutes()"
     },
     {
       "label": "WidgetRulesTest.kt",
@@ -5774,6 +5774,26 @@
       "norm_label": "your space ordering/visibility regression on launcherverify only; preserve conte"
     },
     {
+      "label": "check_tram_refresh.py",
+      "file_type": "code",
+      "source_file": "verification/check_tram_refresh.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_check_tram_refresh",
+      "community": 46,
+      "norm_label": "check_tram_refresh.py"
+    },
+    {
+      "label": "Verify live tram refresh and provider countdown with the one-minute early buffer",
+      "file_type": "rationale",
+      "source_file": "verification/check_tram_refresh.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_check_tram_refresh_rationale_1",
+      "community": 46,
+      "norm_label": "verify live tram refresh and provider countdown with the one-minute early buffer"
+    },
+    {
       "label": "ui-results.json",
       "file_type": "code",
       "source_file": "verification/ui-results.json",
@@ -6452,6 +6472,16 @@
       "id": "verification_results_tram_departures_and_configurable_your_space_sections",
       "community": 19,
       "norm_label": "tram departures and configurable your space sections"
+    },
+    {
+      "label": "One-minute early tram countdown",
+      "file_type": "document",
+      "source_file": "verification/results.md",
+      "source_location": "L181",
+      "_origin": "ast",
+      "id": "verification_results_one_minute_early_tram_countdown",
+      "community": 19,
+      "norm_label": "one-minute early tram countdown"
     }
   ],
   "links": [
@@ -15833,9 +15863,9 @@
       "source_file": "app/src/test/java/com/alexmollard/launcher/tram/TramRulesTest.kt",
       "source_location": "L26",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tram_tramrulestest_tramrulestest",
-      "target": "tram_tramrulestest_tramrulestest_countdownmatchestrackerwholeminutesandexpiredentriesdonotmasqueradeasdue",
-      "confidence_score": 1.0
+      "target": "tram_tramrulestest_tramrulestest_countdownincludesoneminuteearlybufferandnevershowsnegativeminutes"
     },
     {
       "relation": "method",
@@ -16651,6 +16681,16 @@
       "target": "verification_check_space_layout_home"
     },
     {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_tram_refresh.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_tram_refresh_rationale_1",
+      "target": "verification_check_tram_refresh"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "verification/verify_launcher.py",
@@ -17308,6 +17348,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "verification/results.md",
+      "source_location": "L181",
+      "weight": 1.0,
+      "source": "verification_results_verification_record",
+      "target": "verification_results_one_minute_early_tram_countdown",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/results.md",
       "source_location": "L51",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -17406,5 +17456,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "7eca5be6297d889586d5af39dceb5daa87b67535"
+  "built_at_commit": "59adac2a81781a3a77673e2adc455ba180bd86a4"
 }
