@@ -10,7 +10,7 @@ This repository currently contains only a captured phone screenshot. There is no
 
 1. Unlock to the existing wallpaper with small weather text and four small, unlabelled favourites. Swipe upward on the left to browse automatically grouped apps. The keyboard appears only after tapping search. Tapping an app launches its real installed activity.
 2. Swipe upward on the right to see app-launch history beyond eight apps. A just-used app appears first; frequent apps receive a modest boost below that immediate entry. Apps removed from the phone disappear from the list without errors. History survives restarting the launcher.
-3. Swipe left to open Your space: next appointment, a couple of tasks, actual Android widgets, and a finite selection of news. Add Ironvellum's existing widget using Android's consent/configuration flow; its controls remain functional and its appearance belongs to Ironvellum. Cancelling widget setup must leave no empty tile or leaked widget ID.
+3. Swipe right to open Your space: next appointment, a couple of tasks, actual Android widgets, and a finite selection of news. Add Ironvellum's existing widget using Android's consent/configuration flow; its controls remain functional and its appearance belongs to Ironvellum. Cancelling widget setup must leave no empty tile or leaked widget ID.
 
 ## Screens and gestures
 
@@ -18,7 +18,7 @@ This repository currently contains only a captured phone screenshot. There is no
 - Apps: full-screen softened wallpaper treatment, search, automatic groups, expanded sections or compact folders per group, optional alphabetical All apps view. Group assignment and presentation are editable and persisted. No automatic keyboard, floating sheet, top grab handle or rounded sheet edge.
 - Recents: full-screen app icons with labels, scrollable history, no artificial eight-item limit. Recency dominates frequency; an explicitly just-used app stays first. Provide an optional larger preview-style layout using app icons and labels, without promising live task screenshots unavailable to an ordinary launcher.
 - Your space: a vertically scrollable personal dashboard plus a curated reading section. A next-event summary and local checkable tasks lead into user-added app widgets. News uses one featured story and a few supporting stories, with an explicit end. Do not invent live appointments, weather, exercises or headlines.
-- From Home: upward swipe starting in the lower left opens Apps; upward swipe from the lower right opens Recents; swipe left opens Your space. Recognise gestures above Android's system-navigation inset. Downward dismissal or Back returns Apps/Recents to Home; swipe right or Back returns Your space to Home. Scrolling content, interacting with a widget or typing in search must not accidentally navigate.
+- From Home: upward swipe starting in the lower left opens Apps; upward swipe from the lower right opens Recents; swipe right opens Your space. Recognise gestures above Android's system-navigation inset. Downward dismissal or Back returns Apps/Recents to Home; swipe left or Back returns Your space to Home. Scrolling content, interacting with a widget or typing in search must not accidentally navigate.
 - Provide accessible alternative navigation in the Home long-press menu for users who cannot perform the gestures. App accessibility descriptions retain their names even when visual labels are hidden.
 - Motion is brief, responsive and interruptible. Apps and Recents move upward and settle into continuous full-screen surfaces.
 
@@ -66,3 +66,5 @@ Root access, replacement of Samsung's system task switcher, live screenshots of 
 ## Review status
 
 Independent builder check completed: nothing important left unresolved. Approved by the user in chat before implementation. Visual and interaction design above comes from the approved conversation; implementation defaults are called out separately.
+
+Gesture refinement approved on 19 October: Apps/Recents and Your space track the finger continuously and settle on release. Your space sits left of Home. Home swipe-down opens the system notification shade; Home swipe-left remains unassigned pending discussion.

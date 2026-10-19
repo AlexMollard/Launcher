@@ -40,3 +40,9 @@ The approved refinement replaces heavy page titles with lighter serif headings, 
 The refined APK passed all 43 unit tests, assembled successfully, and reported zero lint errors. The 2x-font check passed and the emulator font scale was restored to 1.0. Updated captures are from the dedicated emulator running this APK.
 
 On the refined emulator build, verified category collapse/expand, the All apps toggle, explicit search, widget edit controls, and the restored Ironvellum widget.
+
+## Direct gesture navigation
+
+The final gesture build passed 51 unit tests and lint with zero errors. Regression tests first reproduced delayed drawer recognition and the old Space direction. Apps and Recents now track upward movement before release and support downward dismissal, including from the list once it reaches the top. Your space is now on the left of Home, opening with a rightward drag and closing with a leftward drag. Motion reverses before release and settles using distance and velocity. Home swipe-down expands the native notification shade with EXPAND_STATUS_BAR; Home swipe-left remains unassigned.
+
+Dedicated-emulator checks in `check_drawer.py` and `check_home_swipes.py` passed: captured panels while the pointer remained down; verified reversal/cancellation, one-to-one closing distance, normal app-list scrolling before dismissal, both drawer directions, Space opening/closing, unused Home-left, and the actual SystemUI NotificationShade window. Evidence screenshots are `drawer-opening-held.png`, `drawer-closing-held.png`, `space-opening-held.png`, and `space-closing-held.png` under the ignored screenshots directory. No physical-phone data was used. The S25 disconnected during this iteration; this gesture build has not yet been installed there.

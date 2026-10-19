@@ -24,11 +24,26 @@ class RulesTest {
     @Test fun upwardOriginSplitsAppsAndRecents() {
         assertEquals(Page.Apps, Rules.gesture(80f, 700f, 5f, -180f, 400f, 800f, 24f))
         assertEquals(Page.Recents, Rules.gesture(320f, 700f, 5f, -180f, 400f, 800f, 24f))
-        assertEquals(Page.Space, Rules.gesture(300f, 300f, -180f, 3f, 400f, 800f, 24f))
+        assertEquals(Page.Space, Rules.gesture(80f, 300f, 180f, 3f, 400f, 800f, 24f))
+    }
+    @Test fun drawerDirectionIsKnownBeforeTheFingerIsReleased() {
+        assertEquals(Page.Apps, Rules.gesture(80f, 700f, 0f, -16f, 400f, 800f, 24f))
+        assertEquals(Page.Recents, Rules.gesture(320f, 700f, 0f, -16f, 400f, 800f, 24f))
+    }
+    @Test fun spaceLivesOnTheLeftAndBeginsTrackingEarly() {
+        assertEquals(Page.Space, Rules.gesture(80f, 300f, 16f, 0f, 400f, 800f, 24f))
+        assertNull(Rules.gesture(300f, 300f, -180f, 0f, 400f, 800f, 24f))
+    }
+    @Test fun notificationsNeedADeliberateDownwardHomeSwipe() {
+        assertTrue(Rules.opensNotifications(300f, 2f, 100f, 800f, 24f))
+        assertFalse(Rules.opensNotifications(300f, 2f, -100f, 800f, 24f))
+        assertFalse(Rules.opensNotifications(300f, 100f, 70f, 800f, 24f))
+        assertFalse(Rules.opensNotifications(790f, 0f, 100f, 800f, 24f))
+        assertFalse(Rules.opensNotifications(300f, 0f, 15f, 800f, 24f))
     }
     @Test fun shortDiagonalsAndSystemNavigationAreIgnored() {
         assertNull(Rules.gesture(80f, 790f, 0f, -180f, 400f, 800f, 24f))
-        assertNull(Rules.gesture(80f, 700f, 5f, -15f, 400f, 800f, 24f))
+        assertNull(Rules.gesture(80f, 700f, 5f, -4f, 400f, 800f, 24f))
         assertNull(Rules.gesture(80f, 700f, 120f, -130f, 400f, 800f, 24f))
     }
 }

@@ -8,7 +8,8 @@ Install `app/build/outputs/apk/debug/app-debug.apk` on Android 12 or newer. Open
 
 - Swipe up on the lower **left**: grouped Apps. Search appears with the keyboard closed until tapped.
 - Swipe up on the lower **right**: Recents, with optional larger app rows.
-- Swipe **left**: Your space. Swipe right to return.
+- Swipe **right**: Your space, which follows your finger in from the left. Swipe left to return.
+- Swipe **down on Home**: system notifications. Inside Apps/Recents, drag down from the heading or the top of the list to close.
 - Back returns to Home. Drag downward on the Apps/Recents heading to dismiss. Upward launch gestures begin above the system navigation region.
 - Long press an app to change its group, edit the four favourites, or open app info. Tap a group heading to collapse it.
 

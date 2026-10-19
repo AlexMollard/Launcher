@@ -69,6 +69,13 @@ class MainActivity : ComponentActivity() {
     }
     override fun onDestroy() { unregisterReceiver(packagesChanged); super.onDestroy() }
 
+    fun showNotifications(): Boolean = runCatching {
+        // Android exposes expansion to apps with EXPAND_STATUS_BAR, but omits the method from SDK stubs.
+        val statusBar = getSystemService("statusbar") ?: return@runCatching false
+        statusBar.javaClass.getMethod("expandNotificationsPanel").invoke(statusBar)
+        true
+    }.getOrDefault(false)
+
     fun pickWallpaper() = wallpaperPicker.launch(arrayOf("image/*"))
     fun requestCalendar() = calendarPermission.launch(Manifest.permission.READ_CALENDAR)
     fun requestUsageAccess() = open(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$packageName")))

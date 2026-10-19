@@ -21,7 +21,7 @@ home()
 adb('shell','input','swipe','850','1980','850','1000','320')
 shot('recents')
 home()
-adb('shell','input','swipe','850','1000','200','1000','320')
+adb('shell','input','swipe','200','1000','850','1000','320')
 dump()
 try:
     tap('Refresh stories')

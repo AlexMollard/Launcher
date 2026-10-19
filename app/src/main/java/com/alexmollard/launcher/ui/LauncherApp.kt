@@ -5,8 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.*
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -23,6 +21,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -40,9 +44,10 @@ import kotlinx.coroutines.withContext
     val tick = activity.refreshTick.intValue
     val homeRequest = activity.homeRequest.intValue
     val scope = rememberCoroutineScope()
+    val drawer = remember(scope) { PageMotion(scope) }
+    drawer.density = LocalDensity.current.density
     var installed by remember { mutableStateOf(emptyList<AppEntry>()) }
     var loading by remember { mutableStateOf(true) }
-    var pageName by rememberSaveable { mutableStateOf(Page.Home.name) }
     var settings by rememberSaveable { mutableStateOf(false) }
     var homeMenu by remember { mutableStateOf(false) }
     var editApp by remember { mutableStateOf<AppEntry?>(null) }
@@ -62,8 +67,11 @@ import kotlinx.coroutines.withContext
     val wallpaperUri = remember(revision) { store.wallpaperUri }
     val ranked = remember(installed, history) { Rules.rank(installed, history, System.currentTimeMillis()) }
     val p = launcherPalette(selectedTheme)
-    val page = Page.valueOf(pageName)
-    fun navigate(next: Page) { pageName = next.name }
+    val page = drawer.page ?: Page.Home
+    val wallpaper = rememberWallpaper(activity, wallpaperUri)
+    fun navigate(next: Page) {
+        if (next == Page.Home) drawer.close() else drawer.open(next)
+    }
     fun message(text: String) { scope.launch { snackbar.showSnackbar(text) } }
     fun refreshContent(force: Boolean = false) {
         if (refreshing) return
@@ -85,7 +93,7 @@ import kotlinx.coroutines.withContext
         } catch (_: Exception) { message("Couldn’t refresh all phone data. Your saved settings are safe.") }
         finally { loading = false }
     }
-    LaunchedEffect(homeRequest) { if (homeRequest > 0) { navigate(Page.Home); settings = false } }
+    LaunchedEffect(homeRequest) { if (homeRequest > 0) { drawer.reset(); navigate(Page.Home); settings = false } }
     LaunchedEffect(selectedCity, tick, weatherRequest, page) {
         val city = selectedCity
         if (city != null) {
@@ -106,31 +114,36 @@ import kotlinx.coroutines.withContext
             isAppearanceLightNavigationBars = p.light
         }
     }
-    BackHandler(enabled = settings || page != Page.Home) {
+    BackHandler(enabled = settings || page != Page.Home || drawer.page != null) {
         if (settings) settings = false else navigate(Page.Home)
     }
     val widgetMessage by activity.widgets.message.collectAsState()
     LaunchedEffect(widgetMessage) { widgetMessage?.let { message(it) } }
     LauncherTheme(p) {
-        Box(Modifier.fillMaxSize()) {
-            WallpaperBackdrop(activity, wallpaperUri, page != Page.Home || settings, p)
-            AnimatedContent(targetState = page, label = "page", transitionSpec = {
-                when {
-                    targetState == Page.Space -> (slideInHorizontally(tween(200)) { it } + fadeIn(tween(170))) togetherWith (slideOutHorizontally(tween(200)) { -it / 4 } + fadeOut(tween(130)))
-                    targetState == Page.Home && initialState == Page.Space -> (slideInHorizontally(tween(200)) { -it / 4 } + fadeIn(tween(170))) togetherWith (slideOutHorizontally(tween(200)) { it } + fadeOut(tween(120)))
-                    targetState != Page.Home -> (slideInVertically(tween(210)) { it } + fadeIn(tween(180))) togetherWith fadeOut(tween(100))
-                    else -> fadeIn(tween(160)) togetherWith (slideOutVertically(tween(200)) { it } + fadeOut(tween(150)))
-                }.using(SizeTransform(clip = false))
-            }) { current ->
-                val launch: (AppEntry) -> Unit = { app ->
-                    if (activity.apps.launch(app)) { store.recordLaunch(app.id); navigate(Page.Home) }
-                    else { message("${app.label} is no longer available."); activity.refreshTick.intValue++ }
+        Box(Modifier.fillMaxSize().onSizeChanged { drawer.height = it.height.toFloat().coerceAtLeast(1f); drawer.width = it.width.toFloat().coerceAtLeast(1f) }) {
+            WallpaperBackdrop(wallpaper, settings, p)
+            val launch: (AppEntry) -> Unit = { app ->
+                if (activity.apps.launch(app)) { store.recordLaunch(app.id); drawer.reset(); navigate(Page.Home) }
+                else { message("${app.label} is no longer available."); activity.refreshTick.intValue++ }
+            }
+            Box(if (drawer.page != null) Modifier.clearAndSetSemantics { } else Modifier) {
+                HomeScreen(activity, installed, weather, p, drawer, ::navigate, { homeMenu = true }, { settings = true }, launch) {
+                    if (!activity.showNotifications()) message("Swipe down from the status bar to open notifications on this device.")
                 }
-                when (current) {
-                    Page.Home -> HomeScreen(activity, installed, weather, p, ::navigate, { homeMenu = true }, { settings = true }, launch)
-                    Page.Apps -> AppsScreen(activity, installed, loading, p, launch, { editApp = it }, { navigate(Page.Home) }, { settings = true })
-                    Page.Recents -> RecentsScreen(activity, ranked, p, launch, { editApp = it }, { navigate(Page.Home) }, { settings = true })
-                    Page.Space -> SpaceScreen(activity, appointment, stories, refreshing, newsStatus.ifBlank { readingStatus }, p, { refreshContent(true) }, { navigate(Page.Home) }, { settings = true }, ::message)
+            }
+            drawer.page?.let { current ->
+                val list = rememberLazyListState()
+                Box(Modifier.fillMaxSize().panelDismissGestures(drawer, list)) {
+                    Box(Modifier.fillMaxSize().offset { if (current == Page.Space) IntOffset((-(1f - drawer.progress) * drawer.width).roundToInt(), 0)
+                        else IntOffset(0, ((1f - drawer.progress) * drawer.height).roundToInt()) }) {
+                        WallpaperBackdrop(wallpaper, true, p)
+                        when (current) {
+                            Page.Apps -> AppsScreen(activity, installed, loading, p, launch, { editApp = it }, { drawer.close() }, { settings = true }, list)
+                            Page.Recents -> RecentsScreen(activity, ranked, p, launch, { editApp = it }, { drawer.close() }, { settings = true }, list)
+                            Page.Space -> SpaceScreen(activity, appointment, stories, refreshing, newsStatus.ifBlank { readingStatus }, p, { refreshContent(true) }, { drawer.close() }, { settings = true }, ::message)
+                            else -> Unit
+                        }
+                    }
                 }
             }
             if (settings) SettingsScreen(activity, p, weather, { weatherRequest++ }, { settings = false }, { refreshContent(true) }, ::message)
@@ -148,7 +161,7 @@ import kotlinx.coroutines.withContext
     }
 }
 
-@Composable private fun WallpaperBackdrop(activity: MainActivity, uri: String, overlay: Boolean, p: Palette) {
+@Composable private fun rememberWallpaper(activity: MainActivity, uri: String): Bitmap? {
     var bitmap by remember(uri) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(uri) {
         bitmap = if (uri.isBlank()) null else withContext(Dispatchers.IO) {
@@ -161,6 +174,10 @@ import kotlinx.coroutines.withContext
             }.getOrNull()
         }
     }
+    return bitmap
+}
+
+@Composable private fun WallpaperBackdrop(bitmap: Bitmap?, overlay: Boolean, p: Palette) {
     Box(Modifier.fillMaxSize()) {
         bitmap?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().then(if (overlay) Modifier.blur(18.dp) else Modifier), contentScale = ContentScale.Crop) }
         if (overlay) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(p.surface.copy(alpha = if (bitmap == null) .94f else .75f), p.surface.copy(alpha = if (bitmap == null) .94f else .55f), p.surface.copy(alpha = if (bitmap == null) .94f else .68f)))))
@@ -168,14 +185,44 @@ import kotlinx.coroutines.withContext
     }
 }
 
-// Input measured in dp; system navigation inset is excluded from the launch gesture region.
-fun Modifier.homeGestures(density: Float, bottomInset: Float, navigate: (Page) -> Unit): Modifier = pointerInput(density, bottomInset) {
-    var start = Offset.Zero
-    var delta = Offset.Zero
-    detectDragGestures(onDragStart = { start = it; delta = Offset.Zero }, onDrag = { change, amount ->
-        delta += amount
-        if (delta.getDistance() > 24 * density) change.consume()
-    }, onDragEnd = {
-        Rules.gesture(start.x / density, start.y / density, delta.x / density, delta.y / density, size.width / density, size.height / density, bottomInset)?.let(navigate)
-    })
+// Keep the Home pointer handler mounted while the drawer is revealed over it.
+@Composable
+fun Modifier.homeGestures(density: Float, bottomInset: Float, drawer: PageMotion, notifications: () -> Unit): Modifier {
+    val latestNotifications by rememberUpdatedState(notifications)
+    return pointerInput(density, bottomInset, drawer) {
+        var start = Offset.Zero
+        var delta = Offset.Zero
+        var target: Page? = null
+        var notified = false
+        val velocity = VelocityTracker()
+        var lastMoveMillis = 0L
+        detectDragGestures(onDragStart = {
+            start = it; delta = Offset.Zero; target = null; notified = false; velocity.resetTracking()
+        }, onDrag = { change, amount ->
+            lastMoveMillis = android.os.SystemClock.uptimeMillis()
+            velocity.addPosition(change.uptimeMillis, change.position)
+            delta += amount
+            if (target == null && !notified && Rules.opensNotifications(start.y / density, delta.x / density, delta.y / density, size.height / density, bottomInset)) {
+                notified = true
+                latestNotifications()
+            }
+            if (target == null && !notified) {
+                target = Rules.gesture(start.x / density, start.y / density, delta.x / density, delta.y / density,
+                    size.width / density, size.height / density, bottomInset)
+                if (target != null) {
+                    drawer.begin(target!!)
+                    drawer.drag(if (target == Page.Space) -delta.x else delta.y)
+                }
+            } else if (target != null) drawer.drag(if (target == Page.Space) -amount.x else amount.y)
+            if (target != null || notified) change.consume()
+        }, onDragEnd = {
+            if (target != null) {
+                val v = velocity.calculateVelocity()
+                val speed = if (android.os.SystemClock.uptimeMillis() - lastMoveMillis > 120L) 0f else if (target == Page.Space) -v.x else v.y
+                drawer.release(speed)
+            }
+        }, onDragCancel = {
+            if (target != null) drawer.release(0f)
+        })
+    }
 }

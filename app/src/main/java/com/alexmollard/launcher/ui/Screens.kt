@@ -7,10 +7,10 @@ import android.net.Uri
 import android.provider.CalendarContract
 import android.provider.Settings
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,17 +48,16 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-@Composable fun HomeScreen(activity: MainActivity, apps: List<AppEntry>, weather: Weather?, p: Palette,
-    navigate: (Page) -> Unit, menu: () -> Unit, settings: () -> Unit, launch: (AppEntry) -> Unit) {
+@Composable fun HomeScreen(activity: MainActivity, apps: List<AppEntry>, weather: Weather?, p: Palette, drawer: PageMotion,
+    navigate: (Page) -> Unit, menu: () -> Unit, settings: () -> Unit, launch: (AppEntry) -> Unit, notifications: () -> Unit) {
     val density = LocalDensity.current
     val bottomInset = WindowInsets.navigationBars.getBottom(density) / density.density
     val revision by activity.store.revision.collectAsState()
     val ids = remember(revision) { activity.store.favourites }
     val favourites = Rules.favourites(apps, if (activity.store.favouritesConfigured) ids else null)
     var guide by rememberSaveable { mutableStateOf(!activity.getPreferences(0).getBoolean("gesturesSeen", false)) }
-    Box(Modifier.fillMaxSize().homeGestures(density.density, bottomInset) { next ->
-        guide = false; activity.getPreferences(0).edit().putBoolean("gesturesSeen", true).apply(); navigate(next)
-    }.pointerInput(Unit) { detectTapGestures(onLongPress = { menu() }) }) {
+    LaunchedEffect(drawer.page) { if (drawer.page != null) { guide = false; activity.getPreferences(0).edit().putBoolean("gesturesSeen", true).apply() } }
+    Box(Modifier.fillMaxSize().homeGestures(density.density, bottomInset, drawer, notifications).pointerInput(Unit) { detectTapGestures(onLongPress = { menu() }) }) {
         Row(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 26.dp, top = 24.dp)
             .clip(RoundedCornerShape(8.dp)).clickable(onClick = settings).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Cloud, null, Modifier.size(22.dp), tint = p.accent)
@@ -68,7 +67,7 @@ import java.time.format.DateTimeFormatter
                 weather?.let { Text("${it.city.name.substringBefore(',')} · ${Instant.ofEpochMilli(it.fetchedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))}", color = p.muted, fontSize = 11.sp) }
             }
         }
-        if (guide) Text("Swipe up left for Apps · right for Recents\nSwipe left for Your space · long press to customise",
+        if (guide) Text("Swipe up left for Apps · right for Recents\nSwipe right for Your space · down for notifications",
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 104.dp, start = 24.dp, end = 24.dp)
                 .clickable { guide = false; activity.getPreferences(0).edit().putBoolean("gesturesSeen", true).apply() },
             color = p.ink.copy(alpha = .75f), fontSize = 11.sp, lineHeight = 18.sp)
@@ -114,11 +113,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
 }
 
 @Composable fun PageHeader(title: String, p: Palette, back: () -> Unit, settings: () -> Unit, trailing: @Composable RowScope.() -> Unit = {}) {
-    val density = LocalDensity.current.density
-    var drag by remember { mutableFloatStateOf(0f) }
-    Row(Modifier.fillMaxWidth().pointerInput(Unit) {
-        detectVerticalDragGestures(onDragStart = { drag = 0f }, onVerticalDrag = { _, amount -> drag += amount }, onDragEnd = { if (drag > 70 * density) back() })
-    }, verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), fontSize = 30.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Normal, color = p.ink)
         trailing()
         IconButton(onClick = settings) { Icon(Icons.Outlined.MoreHoriz, "Settings", tint = p.muted, modifier = Modifier.size(21.dp)) }
@@ -126,7 +121,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     }
 }
 
-@Composable fun AppsScreen(activity: MainActivity, apps: List<AppEntry>, loading: Boolean, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit) {
+@Composable fun AppsScreen(activity: MainActivity, apps: List<AppEntry>, loading: Boolean, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit, listState: LazyListState = rememberLazyListState()) {
     val revision by activity.store.revision.collectAsState()
     val overrides = remember(revision) { activity.store.groupOverrides }
     val compactGroups = remember(revision) { activity.store.compactGroups }
@@ -140,7 +135,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         TextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Find an app", fontSize = 14.sp) }, leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) }, shape = RoundedCornerShape(6.dp), colors = TextFieldDefaults.colors(focusedContainerColor = p.ink.copy(alpha = .07f), unfocusedContainerColor = p.ink.copy(alpha = .04f), focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { TextButton(onClick = { all = !all }) { Text(if (all) "Grouped apps" else "All apps") } }
         val filtered = apps.filter { it.label.contains(query, true) || it.packageName.contains(query, true) }
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
             if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (!loading && filtered.isEmpty()) item { QuietMessage(if (query.isBlank()) "No launchable apps found." else "No apps match “$query”.", p) }
             if (all || query.isNotBlank()) {
@@ -180,7 +175,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     }
 }
 
-@Composable fun RecentsScreen(activity: MainActivity, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit) {
+@Composable fun RecentsScreen(activity: MainActivity, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit, listState: LazyListState = rememberLazyListState()) {
     val revision by activity.store.revision.collectAsState()
     val cards = remember(revision) { activity.store.recentCards }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp)) {
@@ -189,7 +184,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             IconButton(onClick = { activity.store.recentCards = !cards }) { Icon(if (cards) Icons.Outlined.GridView else Icons.Outlined.ViewAgenda, if (cards) "Icon view" else "Larger app view", tint = p.ink) }
         }
         Text("Recently opened", Modifier.padding(top = 6.dp), color = p.muted, fontSize = 11.sp)
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp)) {
+        LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp)) {
             if (apps.isEmpty()) item { QuietMessage("Your history starts when you open an app. There’s no eight-app limit.", p) }
             if (cards) items(apps, key = { it.id }) { app ->
                 Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(12.dp)).background(p.ink.copy(alpha = .05f)).clickable { launch(app) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -210,11 +205,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     var editingTask by remember { mutableStateOf<TaskItem?>(null) }
     var newTask by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
-    val density = LocalDensity.current.density
-    var horizontal by remember { mutableFloatStateOf(0f) }
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().pointerInput(Unit) {
-        detectHorizontalDragGestures(onDragStart = { horizontal = 0f }, onHorizontalDrag = { _, amount -> horizontal += amount }, onDragEnd = { if (horizontal > 100 * density) back() })
-    }, contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Text(java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM")).uppercase(), color = p.muted, fontSize = 10.sp, letterSpacing = 2.sp)
             PageHeader("Your space", p, back, settings)

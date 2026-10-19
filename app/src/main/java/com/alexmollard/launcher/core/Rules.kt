@@ -37,12 +37,15 @@ object Rules {
 
     fun gesture(startX: Float, startY: Float, dx: Float, dy: Float, width: Float, height: Float, bottomInset: Float): Page? {
         if (width <= 0 || height <= 0 || startX !in 0f..width || startY !in 0f..height || startY >= height - bottomInset.coerceAtLeast(0f)) return null
-        if (dx < -72f && abs(dx) > abs(dy) * 1.5f) return Page.Space
-        if (dy < -72f && abs(dy) > abs(dx) * 1.5f && startY >= height * .55f) {
+        if (dx > 8f && abs(dx) > abs(dy) * 1.5f) return Page.Space
+        if (dy < -8f && abs(dy) > abs(dx) * 1.5f && startY >= height * .55f) {
             return if (startX < width / 2) Page.Apps else Page.Recents
         }
         return null
     }
+
+    fun opensNotifications(startY: Float, dx: Float, dy: Float, height: Float, bottomInset: Float): Boolean =
+        height > 0f && startY >= 0f && startY < height - bottomInset.coerceAtLeast(0f) && dy > 64f && abs(dy) > abs(dx) * 1.5f
 
     fun group(packageName: String, label: String, category: Int): String {
         val name = "$packageName $label".lowercase()
