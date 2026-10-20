@@ -90,22 +90,27 @@ private fun openRelease(activity: MainActivity, entry: Story, message: (String) 
     }
     if (opened) ModalBottomSheet(onDismissRequest = { opened = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = RectangleShape, dragHandle = null, containerColor = p.surface, tonalElevation = 0.dp) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight(.88f).padding(horizontal = 24.dp)) {
-            Row(Modifier.padding(top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("AI model releases", fontSize = 25.sp, lineHeight = 32.sp, fontFamily = FontFamily.Serif, color = p.ink,
-                        style = LocalTextStyle.current.copy(platformStyle = PlatformTextStyle(includeFontPadding = true)))
-                    Text("$unread unread", color = p.muted, fontSize = 12.sp, lineHeight = 18.sp)
+        val visible = remember(entries, read, includeRead) { groupReleases(entries, read, includeRead) }
+        LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(.88f)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(horizontal = 24.dp),
+            contentPadding = PaddingValues(bottom = 24.dp)) {
+            item(key = "release-header") {
+                Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("AI model releases", fontSize = 25.sp, lineHeight = 32.sp, fontFamily = FontFamily.Serif, color = p.ink,
+                            style = LocalTextStyle.current.copy(platformStyle = PlatformTextStyle(includeFontPadding = true)))
+                        Text("$unread unread", color = p.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                    }
+                    IconButton(onClick = { opened = false }) { Icon(Icons.Outlined.Close, "Close model releases", tint = p.muted) }
                 }
-                IconButton(onClick = { opened = false }) { Icon(Icons.Outlined.Close, "Close model releases", tint = p.muted) }
             }
-            val visible = remember(entries, read, includeRead) { groupReleases(entries, read, includeRead) }
-            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
-                item(key = "release-controls") {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            item(key = "release-controls") {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { includeRead = false }, colors = ButtonDefaults.textButtonColors(contentColor = if (!includeRead) p.accent else p.muted)) { Text("Unread") }
                         TextButton(onClick = { includeRead = true }, colors = ButtonDefaults.textButtonColors(contentColor = if (includeRead) p.accent else p.muted)) { Text("All") }
-                        Spacer(Modifier.weight(1f))
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { refreshNow() }, enabled = !checking) {
                             if (checking) CircularProgressIndicator(Modifier.size(17.dp), color = p.accent, strokeWidth = 2.dp)
                             else Icon(Icons.Outlined.Refresh, "Refresh announcements", Modifier.size(19.dp), tint = p.muted)
@@ -113,16 +118,16 @@ private fun openRelease(activity: MainActivity, entry: Story, message: (String) 
                         IconButton(onClick = { options = true }) { Icon(Icons.Outlined.MoreHoriz, "AI release options", tint = p.muted) }
                     }
                 }
-                if (visible.isEmpty()) item(key = "release-empty") {
-                    Text(if (checking) "Looking for announcements…" else if (includeRead) "No saved announcements yet." else "You’re caught up. Saved announcements are in All.",
-                        color = p.muted, fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.padding(vertical = 24.dp))
-                }
-                items(visible, key = { it.key }) { group ->
-                    ReleaseAnnouncement(group, p, Modifier.animateItem(), open = { openRelease(activity, it, message) }, markRead = { group.entries.forEach { markRead(it.id) } })
-                }
-                item(key = "release-footer") {
-                    Text(status, color = p.muted, fontSize = 11.sp, lineHeight = 17.sp, modifier = Modifier.padding(vertical = 16.dp))
-                }
+            }
+            if (visible.isEmpty()) item(key = "release-empty") {
+                Text(if (checking) "Looking for announcements…" else if (includeRead) "No saved announcements yet." else "You’re caught up. Saved announcements are in All.",
+                    color = p.muted, fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.padding(vertical = 24.dp))
+            }
+            items(visible, key = { it.key }) { group ->
+                ReleaseAnnouncement(group, p, Modifier.animateItem(), open = { openRelease(activity, it, message) }, markRead = { group.entries.forEach { markRead(it.id) } })
+            }
+            item(key = "release-footer") {
+                Text(status, color = p.muted, fontSize = 11.sp, lineHeight = 17.sp, modifier = Modifier.padding(vertical = 16.dp))
             }
         }
     }

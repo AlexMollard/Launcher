@@ -125,22 +125,33 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     var query by rememberSaveable { mutableStateOf("") }
     var all by rememberSaveable { mutableStateOf(false) }
     val groups = listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tools", "Other")
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp)) {
-        Spacer(Modifier.height(16.dp))
-        PageHeader("Apps", p, back, settings)
-        Spacer(Modifier.height(14.dp))
-        TextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Find an app", fontSize = 14.sp) }, leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) }, shape = RoundedCornerShape(6.dp), colors = TextFieldDefaults.colors(focusedContainerColor = p.ink.copy(alpha = .07f), unfocusedContainerColor = p.ink.copy(alpha = .04f), focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { TextButton(onClick = { all = !all }) { Text(if (all) "Grouped apps" else "All apps") } }
+    BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(horizontal = 22.dp)) {
+        val gridColumns = LayoutRules.appColumns(maxWidth.value, LocalDensity.current.fontScale)
         val filtered = remember(apps, query) { apps.filter { it.label.contains(query, true) || it.packageName.contains(query, true) } }
-        LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
+            item(key = "apps-header") { PageHeader("Apps", p, back, settings) }
+            item(key = "apps-search") {
+                TextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 14.dp), singleLine = true,
+                    placeholder = { Text("Find an app", fontSize = 14.sp) }, leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) },
+                    shape = RoundedCornerShape(6.dp), colors = TextFieldDefaults.colors(focusedContainerColor = p.ink.copy(alpha = .07f),
+                        unfocusedContainerColor = p.ink.copy(alpha = .04f), focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                        unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent))
+            }
+            item(key = "apps-view-mode") {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { all = !all }) { Text(if (all) "Grouped apps" else "All apps") }
+                }
+            }
             if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (!loading && filtered.isEmpty()) item { QuietMessage(if (query.isBlank()) "No launchable apps found." else "No apps match “$query”.", p) }
             if (all || query.isNotBlank()) {
-                items(filtered.sortedBy { it.label.lowercase() }.chunked(4)) { row -> AppRow(activity, row, p, launch, edit) }
+                items(filtered.sortedBy { it.label.lowercase() }.chunked(gridColumns)) { row -> AppRow(activity, row, p, launch, edit, gridColumns) }
             } else {
                 val populated = groups.map { group -> group to filtered.filter { (overrides[it.id] ?: it.group) == group } }.filter { it.second.isNotEmpty() }
                 val fullWidth = populated.filter { it.second.size > 2 }.map { listOf(it) }
-                val sections = fullWidth.take(1) + populated.filter { it.second.size <= 2 }.chunked(2) + fullWidth.drop(1)
+                val sections = if (gridColumns == 4) fullWidth.take(1) + populated.filter { it.second.size <= 2 }.chunked(2) + fullWidth.drop(1)
+                    else populated.map { listOf(it) }
                 sections.forEach { section ->
                     item(key = "heading:" + section.joinToString { it.first }) {
                         Row(Modifier.animateItem().fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -158,7 +169,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                             }
                         }
                     }
-                    val columns = if (section.size == 2) 2 else 4
+                    val columns = if (section.size == 2) 2 else gridColumns
                     val rows = section.map { (group, members) -> if (group in compactGroups) emptyList() else members.chunked(columns) }
                     items(rows.maxOf { it.size }, key = { index -> "row:" + section.joinToString { it.first } + ":$index" }) { index ->
                         Row(Modifier.animateItem().fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -188,11 +199,14 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     var options by remember { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     val visible = if (expanded) apps else apps.take(12)
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp)) {
-        Spacer(Modifier.height(16.dp))
-        PageHeader("Recents", p, back, { options = true }, menuLabel = "Recents options")
-        Text("Recently opened", Modifier.padding(top = 6.dp), color = p.muted, fontSize = 11.sp)
-        LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp)) {
+    BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(horizontal = 22.dp)) {
+        val gridColumns = LayoutRules.appColumns(maxWidth.value, LocalDensity.current.fontScale)
+        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
+            item(key = "recents-header") { PageHeader("Recents", p, back, { options = true }, menuLabel = "Recents options") }
+            item(key = "recents-subtitle") {
+                Text("Recently opened", Modifier.padding(top = 6.dp, bottom = 22.dp), color = p.muted, fontSize = 11.sp)
+            }
             if (apps.isEmpty()) item { QuietMessage("Nothing recently opened.", p) }
             if (cards) items(visible, key = { it.id }) { app ->
                 Row(Modifier.animateItem().fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(12.dp)).background(p.ink.copy(alpha = .05f)).clickable { launch(app) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -200,8 +214,8 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                     Text(app.label, Modifier.weight(1f).padding(start = 12.dp), color = p.ink)
                     IconButton(onClick = { edit(app) }) { Icon(Icons.Outlined.MoreHoriz, "Options for ${app.label}", tint = p.muted) }
                 }
-            } else items(visible.chunked(4), key = { row -> row.first().id }) { row ->
-                Box(Modifier.animateItem().padding(bottom = 18.dp)) { AppRow(activity, row, p, launch, edit) }
+            } else items(visible.chunked(gridColumns), key = { row -> row.first().id }) { row ->
+                Box(Modifier.animateItem().padding(bottom = 18.dp)) { AppRow(activity, row, p, launch, edit, gridColumns) }
             }
             if (apps.size > 12) item {
                 TextButton(onClick = { expanded = !expanded }) {
