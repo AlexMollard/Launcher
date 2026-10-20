@@ -150,7 +150,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "activity",
-      "community": 0,
+      "community": 10,
       "norm_label": "activity"
     },
     {
@@ -1082,6 +1082,56 @@
       "id": "core_drawerrules_drawerrules_staysopen",
       "community": 31,
       "norm_label": ".staysopen()"
+    },
+    {
+      "label": "LayoutRules.kt",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/LayoutRules.kt",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "core_layoutrules",
+      "community": 54,
+      "norm_label": "layoutrules.kt"
+    },
+    {
+      "label": "LayoutRules",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/LayoutRules.kt",
+      "source_location": "L3",
+      "_origin": "ast",
+      "id": "core_layoutrules_layoutrules",
+      "community": 54,
+      "norm_label": "layoutrules"
+    },
+    {
+      "label": ".appColumns()",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/LayoutRules.kt",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "core_layoutrules_layoutrules_appcolumns",
+      "community": 54,
+      "norm_label": ".appcolumns()"
+    },
+    {
+      "label": "Float",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/LayoutRules.kt",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "app_src_main_java_com_alexmollard_launcher_core_layoutrules_kt_float",
+      "community": 54,
+      "norm_label": "float"
+    },
+    {
+      "label": "Int",
+      "file_type": "code",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/LayoutRules.kt",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "app_src_main_java_com_alexmollard_launcher_core_layoutrules_kt_int",
+      "community": 54,
+      "norm_label": "int"
     },
     {
       "label": "LocalStore.kt",
@@ -2130,7 +2180,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "releases_releaserepository",
-      "community": 1,
+      "community": 40,
       "norm_label": "releaserepository.kt"
     },
     {
@@ -2140,7 +2190,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "releases_releaserepository_releasesource",
-      "community": 1,
+      "community": 40,
       "norm_label": "releasesource"
     },
     {
@@ -2150,7 +2200,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "releases_releaserepository_parsereleasepage",
-      "community": 1,
+      "community": 40,
       "norm_label": "parsereleasepage()"
     },
     {
@@ -2160,7 +2210,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releaserepository_kt_string",
-      "community": 1,
+      "community": 40,
       "norm_label": "string"
     },
     {
@@ -2170,7 +2220,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releaserepository_kt_list",
-      "community": 1,
+      "community": 40,
       "norm_label": "list"
     },
     {
@@ -2180,7 +2230,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releaserepository_kt_story",
-      "community": 1,
+      "community": 40,
       "norm_label": "story"
     },
     {
@@ -2190,7 +2240,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "releases_releaserepository_readids",
-      "community": 1,
+      "community": 40,
       "norm_label": "readids()"
     },
     {
@@ -2200,7 +2250,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releaserepository_kt_set",
-      "community": 1,
+      "community": 40,
       "norm_label": "set"
     },
     {
@@ -2210,7 +2260,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "releases_releaserepository_markread",
-      "community": 1,
+      "community": 40,
       "norm_label": "markread()"
     },
     {
@@ -2220,7 +2270,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "releases_releaserepository_status",
-      "community": 1,
+      "community": 40,
       "norm_label": "status()"
     },
     {
@@ -2230,7 +2280,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "releases_releaserepository_checkedat",
-      "community": 1,
+      "community": 40,
       "norm_label": "checkedat()"
     },
     {
@@ -2240,7 +2290,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_releases_releaserepository_kt_long",
-      "community": 1,
+      "community": 40,
       "norm_label": "long"
     },
     {
@@ -2250,7 +2300,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "releases_releaserepository_saved",
-      "community": 1,
+      "community": 40,
       "norm_label": "saved()"
     },
     {
@@ -3257,7 +3307,7 @@
       "label": "LauncherSheet()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt",
-      "source_location": "L28",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "ui_launchersheet_launchersheet",
       "community": 33,
@@ -3267,7 +3317,7 @@
       "label": "Composable",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt",
-      "source_location": "L28",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "composable",
       "community": 33,
@@ -3277,7 +3327,7 @@
       "label": "Unit",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt",
-      "source_location": "L28",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_launchersheet_kt_unit",
       "community": 33,
@@ -3287,7 +3337,7 @@
       "label": "MenuAction()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt",
-      "source_location": "L67",
+      "source_location": "L83",
       "_origin": "ast",
       "id": "ui_launchersheet_menuaction",
       "community": 33,
@@ -3297,7 +3347,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt",
-      "source_location": "L67",
+      "source_location": "L83",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_launchersheet_kt_string",
       "community": 33,
@@ -3307,7 +3357,7 @@
       "label": "ImageVector",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt",
-      "source_location": "L67",
+      "source_location": "L83",
       "_origin": "ast",
       "id": "imagevector",
       "community": 33,
@@ -3317,7 +3367,7 @@
       "label": "Boolean",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt",
-      "source_location": "L67",
+      "source_location": "L83",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_launchersheet_kt_boolean",
       "community": 33,
@@ -3327,7 +3377,7 @@
       "label": "MenuLabel()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt",
-      "source_location": "L92",
+      "source_location": "L108",
       "_origin": "ast",
       "id": "ui_launchersheet_menulabel",
       "community": 33,
@@ -3767,7 +3817,7 @@
       "label": "AppRow()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L178",
+      "source_location": "L189",
       "_origin": "ast",
       "id": "ui_screens_approw",
       "community": 7,
@@ -3777,7 +3827,7 @@
       "label": "Int",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L178",
+      "source_location": "L189",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_screens_kt_int",
       "community": 7,
@@ -3787,7 +3837,7 @@
       "label": "RecentsScreen()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L185",
+      "source_location": "L196",
       "_origin": "ast",
       "id": "ui_screens_recentsscreen",
       "community": 7,
@@ -3797,7 +3847,7 @@
       "label": "SpaceScreen()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L222",
+      "source_location": "L236",
       "_origin": "ast",
       "id": "ui_screens_spacescreen",
       "community": 7,
@@ -3807,7 +3857,7 @@
       "label": "CalendarEntry",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L222",
+      "source_location": "L236",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_screens_kt_calendarentry",
       "community": 7,
@@ -3817,7 +3867,7 @@
       "label": "Story",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L222",
+      "source_location": "L236",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_screens_kt_story",
       "community": 7,
@@ -3827,7 +3877,7 @@
       "label": "open()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt",
-      "source_location": "L358",
+      "source_location": "L372",
       "_origin": "ast",
       "id": "ui_screens_open",
       "community": 4,
@@ -3847,7 +3897,7 @@
       "label": "goBack()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Settings.kt",
-      "source_location": "L58",
+      "source_location": "L60",
       "_origin": "ast",
       "id": "ui_settings_goback",
       "community": 34,
@@ -3867,7 +3917,7 @@
       "label": "SpaceSectionSettings()",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/SpaceSectionSettings.kt",
-      "source_location": "L17",
+      "source_location": "L18",
       "_origin": "ast",
       "id": "ui_spacesectionsettings_spacesectionsettings",
       "community": 33,
@@ -3877,7 +3927,7 @@
       "label": "LocalStore",
       "file_type": "code",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/SpaceSectionSettings.kt",
-      "source_location": "L17",
+      "source_location": "L18",
       "_origin": "ast",
       "id": "app_src_main_java_com_alexmollard_launcher_ui_spacesectionsettings_kt_localstore",
       "community": 33,
@@ -4904,6 +4954,46 @@
       "norm_label": ".narrowpaneltracksitsownwidthinbothdirections()"
     },
     {
+      "label": "LayoutRulesTest.kt",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/LayoutRulesTest.kt",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "core_layoutrulestest",
+      "community": 56,
+      "norm_label": "layoutrulestest.kt"
+    },
+    {
+      "label": "LayoutRulesTest",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/LayoutRulesTest.kt",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "core_layoutrulestest_layoutrulestest",
+      "community": 56,
+      "norm_label": "layoutrulestest"
+    },
+    {
+      "label": ".standardPhoneKeepsFourColumnsWhileNarrowWindowsUseThree()",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/LayoutRulesTest.kt",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "core_layoutrulestest_layoutrulestest_standardphonekeepsfourcolumnswhilenarrowwindowsusethree",
+      "community": 56,
+      "norm_label": ".standardphonekeepsfourcolumnswhilenarrowwindowsusethree()"
+    },
+    {
+      "label": ".enlargedLabelsGetWiderCellsWithoutAddingColumnsOnTablets()",
+      "file_type": "code",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/LayoutRulesTest.kt",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "core_layoutrulestest_layoutrulestest_enlargedlabelsgetwidercellswithoutaddingcolumnsontablets",
+      "community": 56,
+      "norm_label": ".enlargedlabelsgetwidercellswithoutaddingcolumnsontablets()"
+    },
+    {
       "label": "PixelBoundsTest.kt",
       "file_type": "code",
       "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
@@ -5310,7 +5400,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "releases_releaserulestest_releaserulestest_officialindexextractstitleswithoutdateandrejectsoffsitelinks",
-      "community": 1,
+      "community": 40,
       "norm_label": ".officialindexextractstitleswithoutdateandrejectsoffsitelinks()"
     },
     {
@@ -5934,6 +6024,186 @@
       "norm_label": "verify space is on the left, follows touch, and home down opens the native shade"
     },
     {
+      "label": "check_layout_audit.py",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit",
+      "community": 1,
+      "norm_label": "check_layout_audit.py"
+    },
+    {
+      "label": "dump()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_dump",
+      "community": 1,
+      "norm_label": "dump()"
+    },
+    {
+      "label": "bounds()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L21",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_bounds",
+      "community": 1,
+      "norm_label": "bounds()"
+    },
+    {
+      "label": "matches()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_matches",
+      "community": 1,
+      "norm_label": "matches()"
+    },
+    {
+      "label": "size()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L23",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_size",
+      "community": 1,
+      "norm_label": "size()"
+    },
+    {
+      "label": "swipe()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L29",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_swipe",
+      "community": 1,
+      "norm_label": "swipe()"
+    },
+    {
+      "label": "scroll()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L30",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_scroll",
+      "community": 1,
+      "norm_label": "scroll()"
+    },
+    {
+      "label": "find()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L39",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_find",
+      "community": 1,
+      "norm_label": "find()"
+    },
+    {
+      "label": "tap()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L45",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_tap",
+      "community": 1,
+      "norm_label": "tap()"
+    },
+    {
+      "label": "shot()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L48",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_shot",
+      "community": 1,
+      "norm_label": "shot()"
+    },
+    {
+      "label": "home()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L50",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_home",
+      "community": 1,
+      "norm_label": "home()"
+    },
+    {
+      "label": "space()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L53",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_space",
+      "community": 1,
+      "norm_label": "space()"
+    },
+    {
+      "label": "settings()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L55",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_settings",
+      "community": 1,
+      "norm_label": "settings()"
+    },
+    {
+      "label": "apps()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L57",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_apps",
+      "community": 1,
+      "norm_label": "apps()"
+    },
+    {
+      "label": "configure()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L59",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_configure",
+      "community": 1,
+      "norm_label": "configure()"
+    },
+    {
+      "label": "passed()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L63",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_passed",
+      "community": 1,
+      "norm_label": "passed()"
+    },
+    {
+      "label": "portrait()",
+      "file_type": "code",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L64",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_portrait",
+      "community": 1,
+      "norm_label": "portrait()"
+    },
+    {
+      "label": "Layout matrix on LauncherVerify. No app data changes; restore display settings.",
+      "file_type": "rationale",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_check_layout_audit_rationale_1",
+      "community": 1,
+      "norm_label": "layout matrix on launcherverify. no app data changes; restore display settings."
+    },
+    {
       "label": "check_menu_motion.py",
       "file_type": "code",
       "source_file": "verification/check_menu_motion.py",
@@ -6414,6 +6684,46 @@
       "norm_label": "verify live tram refresh and provider countdown with the one-minute early buffer"
     },
     {
+      "label": "layout-audit-extras.json",
+      "file_type": "code",
+      "source_file": "verification/layout-audit-extras.json",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_layout_audit_extras",
+      "community": 60,
+      "norm_label": "layout-audit-extras.json"
+    },
+    {
+      "label": "layout-audit-large.json",
+      "file_type": "code",
+      "source_file": "verification/layout-audit-large.json",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_layout_audit_large",
+      "community": 58,
+      "norm_label": "layout-audit-large.json"
+    },
+    {
+      "label": "layout-audit-rotation.json",
+      "file_type": "code",
+      "source_file": "verification/layout-audit-rotation.json",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_layout_audit_rotation",
+      "community": 59,
+      "norm_label": "layout-audit-rotation.json"
+    },
+    {
+      "label": "layout-audit-stock.json",
+      "file_type": "code",
+      "source_file": "verification/layout-audit-stock.json",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "verification_layout_audit_stock",
+      "community": 55,
+      "norm_label": "layout-audit-stock.json"
+    },
+    {
       "label": "ui-results.json",
       "file_type": "code",
       "source_file": "verification/ui-results.json",
@@ -6604,44 +6914,74 @@
       "norm_label": "launcher"
     },
     {
-      "label": "Use it",
+      "label": "Navigation",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L5",
+      "source_location": "L13",
       "_origin": "ast",
-      "id": "readme_use_it",
+      "id": "readme_navigation",
       "community": 17,
-      "norm_label": "use it"
+      "norm_label": "navigation"
+    },
+    {
+      "label": "Appearance",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L32",
+      "_origin": "ast",
+      "id": "readme_appearance",
+      "community": 17,
+      "norm_label": "appearance"
     },
     {
       "label": "Your space",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L17",
+      "source_location": "L40",
       "_origin": "ast",
       "id": "readme_your_space",
       "community": 17,
       "norm_label": "your space"
     },
     {
-      "label": "Build",
+      "label": "Install and permissions",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L27",
+      "source_location": "L53",
       "_origin": "ast",
-      "id": "readme_build",
+      "id": "readme_install_and_permissions",
       "community": 17,
-      "norm_label": "build"
+      "norm_label": "install and permissions"
     },
     {
-      "label": "Verification",
+      "label": "Privacy and data",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L55",
+      "source_location": "L69",
       "_origin": "ast",
-      "id": "readme_verification",
+      "id": "readme_privacy_and_data",
       "community": 17,
-      "norm_label": "verification"
+      "norm_label": "privacy and data"
+    },
+    {
+      "label": "Build from source",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L75",
+      "_origin": "ast",
+      "id": "readme_build_from_source",
+      "community": 17,
+      "norm_label": "build from source"
+    },
+    {
+      "label": "Development and verification",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L111",
+      "_origin": "ast",
+      "id": "readme_development_and_verification",
+      "community": 17,
+      "norm_label": "development and verification"
     },
     {
       "label": "2026-10-19-launcher.md",
@@ -6742,6 +7082,46 @@
       "id": "plans_2026_10_19_launcher_execution_ledger",
       "community": 14,
       "norm_label": "execution ledger"
+    },
+    {
+      "label": "2026-10-20-layout-audit-and-publication.md",
+      "file_type": "document",
+      "source_file": "docs/superpowers/plans/2026-10-20-layout-audit-and-publication.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "plans_2026_10_20_layout_audit_and_publication",
+      "community": 57,
+      "norm_label": "2026-10-20-layout-audit-and-publication.md"
+    },
+    {
+      "label": "Layout audit and GitHub publication",
+      "file_type": "document",
+      "source_file": "docs/superpowers/plans/2026-10-20-layout-audit-and-publication.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "plans_2026_10_20_layout_audit_and_publication_layout_audit_and_github_publication",
+      "community": 57,
+      "norm_label": "layout audit and github publication"
+    },
+    {
+      "label": "Focused changes",
+      "file_type": "document",
+      "source_file": "docs/superpowers/plans/2026-10-20-layout-audit-and-publication.md",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "plans_2026_10_20_layout_audit_and_publication_focused_changes",
+      "community": 57,
+      "norm_label": "focused changes"
+    },
+    {
+      "label": "Verification",
+      "file_type": "document",
+      "source_file": "docs/superpowers/plans/2026-10-20-layout-audit-and-publication.md",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "plans_2026_10_20_layout_audit_and_publication_verification",
+      "community": 57,
+      "norm_label": "verification"
     },
     {
       "label": "2026-10-20-pinned-side-panel.md",
@@ -7242,6 +7622,16 @@
       "id": "verification_results_right_side_pinned_apps_panel",
       "community": 19,
       "norm_label": "right-side pinned apps panel"
+    },
+    {
+      "label": "Portrait layout audit and GitHub publication",
+      "file_type": "document",
+      "source_file": "verification/results.md",
+      "source_location": "L212",
+      "_origin": "ast",
+      "id": "verification_results_portrait_layout_audit_and_github_publication",
+      "community": 19,
+      "norm_label": "portrait layout audit and github publication"
     }
   ],
   "links": [
@@ -9470,6 +9860,48 @@
       "confidence_score": 1.0,
       "source": "core_drawerrules_drawerrules_releasevelocity",
       "target": "app_src_main_java_com_alexmollard_launcher_core_drawerrules_kt_long"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/LayoutRules.kt",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "core_layoutrules",
+      "target": "core_layoutrules_layoutrules"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/LayoutRules.kt",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "core_layoutrules_layoutrules",
+      "target": "core_layoutrules_layoutrules_appcolumns"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/LayoutRules.kt",
+      "source_location": "L5",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "core_layoutrules_layoutrules_appcolumns",
+      "target": "app_src_main_java_com_alexmollard_launcher_core_layoutrules_kt_float"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/main/java/com/alexmollard/launcher/core/LayoutRules.kt",
+      "source_location": "L5",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "core_layoutrules_layoutrules_appcolumns",
+      "target": "app_src_main_java_com_alexmollard_launcher_core_layoutrules_kt_int"
     },
     {
       "relation": "contains",
@@ -15238,6 +15670,17 @@
       "target": "app_src_main_java_com_alexmollard_launcher_ui_spacesectionsettings_kt_localstore"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "app/src/main/java/com/alexmollard/launcher/ui/SpaceSectionSettings.kt",
+      "source_location": "L48",
+      "weight": 1.0,
+      "source": "ui_spacesectionsettings_spacesectionsettings",
+      "target": "widgets_widgetcontroller_widgetcontroller_label"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "app/src/main/java/com/alexmollard/launcher/ui/Theme.kt",
@@ -16927,6 +17370,36 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/LayoutRulesTest.kt",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "core_layoutrulestest",
+      "target": "core_layoutrulestest_layoutrulestest"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/LayoutRulesTest.kt",
+      "source_location": "L12",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "core_layoutrulestest_layoutrulestest",
+      "target": "core_layoutrulestest_layoutrulestest_enlargedlabelsgetwidercellswithoutaddingcolumnsontablets"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "app/src/test/java/com/alexmollard/launcher/core/LayoutRulesTest.kt",
+      "source_location": "L7",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "core_layoutrulestest_layoutrulestest",
+      "target": "core_layoutrulestest_layoutrulestest_standardphonekeepsfourcolumnswhilenarrowwindowsusethree"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "app/src/test/java/com/alexmollard/launcher/core/PixelBoundsTest.kt",
       "source_location": "L6",
       "weight": 1.0,
@@ -18031,6 +18504,561 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L43",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_apps"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_bounds"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L45",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_configure"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L11",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_dump"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L25",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_find"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L36",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_home"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_matches"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L49",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_passed"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L50",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_portrait"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L23",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_scroll"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L41",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_settings"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L34",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_shot"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L19",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_size"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L39",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_space"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L22",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_swipe"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L31",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit",
+      "target": "verification_check_layout_audit_tap"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_rationale_1",
+      "target": "verification_check_layout_audit"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L38",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_home",
+      "target": "verification_check_layout_audit_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_matches",
+      "target": "verification_check_layout_audit_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L53",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_portrait",
+      "target": "verification_check_layout_audit_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L37",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_scroll",
+      "target": "verification_check_layout_audit_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L42",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_settings",
+      "target": "verification_check_layout_audit_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L22",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_swipe",
+      "target": "verification_check_layout_audit_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L33",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_tap",
+      "target": "verification_check_layout_audit_dump"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L32",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_tap",
+      "target": "verification_check_layout_audit_bounds"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L27",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_find",
+      "target": "verification_check_layout_audit_matches"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L44",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_apps",
+      "target": "verification_check_layout_audit_size"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L61",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_portrait",
+      "target": "verification_check_layout_audit_size"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L24",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_scroll",
+      "target": "verification_check_layout_audit_size"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L42",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_settings",
+      "target": "verification_check_layout_audit_size"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_space",
+      "target": "verification_check_layout_audit_size"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L44",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_apps",
+      "target": "verification_check_layout_audit_swipe"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L61",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_portrait",
+      "target": "verification_check_layout_audit_swipe"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L24",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_scroll",
+      "target": "verification_check_layout_audit_swipe"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_space",
+      "target": "verification_check_layout_audit_swipe"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L29",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_find",
+      "target": "verification_check_layout_audit_scroll"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L44",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_apps",
+      "target": "verification_check_layout_audit_find"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L55",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_portrait",
+      "target": "verification_check_layout_audit_find"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_space",
+      "target": "verification_check_layout_audit_find"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L32",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_tap",
+      "target": "verification_check_layout_audit_find"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L52",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_portrait",
+      "target": "verification_check_layout_audit_tap"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L42",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_settings",
+      "target": "verification_check_layout_audit_tap"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L51",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_portrait",
+      "target": "verification_check_layout_audit_shot"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L44",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_apps",
+      "target": "verification_check_layout_audit_home"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L51",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_portrait",
+      "target": "verification_check_layout_audit_home"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L42",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_settings",
+      "target": "verification_check_layout_audit_home"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_space",
+      "target": "verification_check_layout_audit_home"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L57",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_portrait",
+      "target": "verification_check_layout_audit_space"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L63",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_portrait",
+      "target": "verification_check_layout_audit_settings"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L52",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_portrait",
+      "target": "verification_check_layout_audit_apps"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L51",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_portrait",
+      "target": "verification_check_layout_audit_configure"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/check_layout_audit.py",
+      "source_location": "L56",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "verification_check_layout_audit_portrait",
+      "target": "verification_check_layout_audit_passed"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "verification/check_menu_motion.py",
       "source_location": "L8",
       "weight": 1.0,
@@ -18978,31 +20006,61 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L27",
+      "source_location": "L24",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "readme_launcher",
-      "target": "readme_build"
+      "target": "readme_appearance"
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L5",
+      "source_location": "L65",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "readme_launcher",
-      "target": "readme_use_it"
+      "target": "readme_build_from_source"
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L53",
+      "source_location": "L101",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "readme_launcher",
-      "target": "readme_verification"
+      "target": "readme_development_and_verification"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L43",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "readme_launcher",
+      "target": "readme_install_and_permissions"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L7",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "readme_launcher",
+      "target": "readme_navigation"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L59",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "readme_launcher",
+      "target": "readme_privacy_and_data"
     },
     {
       "relation": "contains",
@@ -19103,6 +20161,36 @@
       "confidence_score": 1.0,
       "source": "plans_2026_10_19_launcher_review_focus",
       "target": "plans_2026_10_19_launcher_task_5_delivery_and_verification"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/superpowers/plans/2026-10-20-layout-audit-and-publication.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "plans_2026_10_20_layout_audit_and_publication",
+      "target": "plans_2026_10_20_layout_audit_and_publication_layout_audit_and_github_publication"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/superpowers/plans/2026-10-20-layout-audit-and-publication.md",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "plans_2026_10_20_layout_audit_and_publication_layout_audit_and_github_publication",
+      "target": "plans_2026_10_20_layout_audit_and_publication_focused_changes"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/superpowers/plans/2026-10-20-layout-audit-and-publication.md",
+      "source_location": "L12",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "plans_2026_10_20_layout_audit_and_publication_layout_audit_and_github_publication",
+      "target": "plans_2026_10_20_layout_audit_and_publication_verification"
     },
     {
       "relation": "contains",
@@ -19458,6 +20546,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "verification/results.md",
+      "source_location": "L212",
+      "weight": 1.0,
+      "source": "verification_results_verification_record",
+      "target": "verification_results_portrait_layout_audit_and_github_publication",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "verification/results.md",
       "source_location": "L23",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -19490,9 +20588,9 @@
       "source_file": "verification/results.md",
       "source_location": "L199",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "verification_results_verification_record",
-      "target": "verification_results_right_side_pinned_apps_panel",
-      "confidence_score": 1.0
+      "target": "verification_results_right_side_pinned_apps_panel"
     },
     {
       "relation": "contains",
@@ -19556,5 +20654,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "6e007458b55fe78ed8e83223c9639231f16e7de9"
+  "built_at_commit": "f584a2f7f8b68585a66900bf0be00d2675068670"
 }

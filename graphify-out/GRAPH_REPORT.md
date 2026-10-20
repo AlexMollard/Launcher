@@ -1,16 +1,16 @@
 # Graph Report - Launcher  (2026-10-20)
 
 ## Corpus Check
-- 77 files · ~476,182 words
+- 85 files · ~746,601 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 724 nodes · 1162 edges · 54 communities (46 shown, 8 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 114 edges (avg confidence: 0.8)
+- 763 nodes · 1229 edges · 61 communities (52 shown, 9 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 115 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6e007458`
+- Built from commit: `f584a2f7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -63,11 +63,14 @@
 - [[_COMMUNITY_Community 51|Community 51]]
 - [[_COMMUNITY_Community 52|Community 52]]
 - [[_COMMUNITY_Community 53|Community 53]]
+- [[_COMMUNITY_Community 54|Community 54]]
+- [[_COMMUNITY_Community 56|Community 56]]
+- [[_COMMUNITY_Community 57|Community 57]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `LocalStore` - 28 edges
 2. `WidgetController` - 27 edges
-3. `Verification record` - 20 edges
+3. `Verification record` - 21 edges
 4. `MainActivity` - 18 edges
 5. `ContentRepository` - 17 edges
 6. `MenuAction()` - 17 edges
@@ -91,15 +94,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (54 total, 8 thin omitted)
+## Communities (61 total, 9 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.12
-Nodes (13): Activity, Boolean, Bundle, Int, Intent, List, StateFlow, String (+5 more)
+Nodes (12): Boolean, Bundle, Int, Intent, List, StateFlow, String, AppWidgetHostView (+4 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.23
-Nodes (12): List, Long, Set, Story, String, checkedAt(), markRead(), parseReleasePage() (+4 more)
+Cohesion: 0.34
+Nodes (17): apps(), bounds(), configure(), dump(), find(), home(), matches(), passed() (+9 more)
 
 ### Community 2 - "Community 2"
 Cohesion: 0.14
@@ -134,8 +137,8 @@ Cohesion: 0.13
 Nodes (3): Int, AdditionalRulesTest, RulesTest
 
 ### Community 10 - "Community 10"
-Cohesion: 0.22
-Nodes (10): Bundle, Int, IntArray, Intent, AppWidgetManager, AppWidgetProvider, Context, FixtureWidgetConfigurationActivity (+2 more)
+Cohesion: 0.20
+Nodes (11): Activity, Bundle, Int, IntArray, Intent, AppWidgetManager, AppWidgetProvider, Context (+3 more)
 
 ### Community 11 - "Community 11"
 Cohesion: 0.17
@@ -158,16 +161,16 @@ Cohesion: 0.36
 Nodes (10): adb(), find(), home(), Run the launcher UI checks on the dedicated disposable AVD, never the owner's ph, raw(), shot(), swipe(), tap() (+2 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.33
-Nodes (5): Build, Launcher, Use it, Verification, Your space
+Cohesion: 0.22
+Nodes (8): Appearance, Build from source, Development and verification, Install and permissions, Launcher, Navigation, Privacy and data, Your space
 
 ### Community 18 - "Community 18"
 Cohesion: 0.39
 Nodes (8): android, Int, String, Color, launcherPalette(), LauncherTheme(), Palette, wallpaperAccent()
 
 ### Community 19 - "Community 19"
-Cohesion: 0.10
-Nodes (20): Apps performance, Proton, and UV, Automated checks, Compact journeys, dashboard rhythm and AI release inbox, Consistent interaction motion and Home-aligned pager, Content-first screens and explicit management controls, Direct gesture navigation, Five-app dock, weather target, hidden history and pinned apps, One-minute early tram countdown (+12 more)
+Cohesion: 0.09
+Nodes (21): Apps performance, Proton, and UV, Automated checks, Compact journeys, dashboard rhythm and AI release inbox, Consistent interaction motion and Home-aligned pager, Content-first screens and explicit management controls, Direct gesture navigation, Five-app dock, weather target, hidden history and pinned apps, One-minute early tram countdown (+13 more)
 
 ### Community 20 - "Community 20"
 Cohesion: 0.09
@@ -214,8 +217,8 @@ Cohesion: 0.18
 Nodes (10): Boolean, List, Long, String, TramStop, TramDeparture, TramDirection, TramRules (+2 more)
 
 ### Community 40 - "Community 40"
-Cohesion: 0.18
-Nodes (10): Boolean, List, Set, Story, String, groupReleases(), isModelAnnouncement(), mergeReleases() (+2 more)
+Cohesion: 0.10
+Nodes (22): List, Long, Set, Story, String, Boolean, List, Set (+14 more)
 
 ### Community 41 - "Community 41"
 Cohesion: 0.33
@@ -253,25 +256,33 @@ Nodes (5): Constraints, Evidence and rulings, Review focus, Right-side pinned ap
 Cohesion: 0.38
 Nodes (11): Long, MainActivity, Palette, String, TramStop, clock(), openTracker(), TramCard() (+3 more)
 
+### Community 54 - "Community 54"
+Cohesion: 0.40
+Nodes (3): Float, Int, LayoutRules
+
+### Community 57 - "Community 57"
+Cohesion: 0.50
+Nodes (3): Focused changes, Layout audit and GitHub publication, Verification
+
 ## Knowledge Gaps
-- **140 isolated node(s):** `AppWidgetManager`, `Int`, `Bundle`, `Bundle`, `StateFlow` (+135 more)
+- **148 isolated node(s):** `AppWidgetManager`, `Int`, `Bundle`, `Bundle`, `StateFlow` (+143 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `JSONArray` connect `Community 3` to `Community 0`, `Community 1`, `Community 2`?**
-  _High betweenness centrality (0.152) - this node is a cross-community bridge._
-- **Why does `ReleaseRulesTest` connect `Community 40` to `Community 1`?**
-  _High betweenness centrality (0.151) - this node is a cross-community bridge._
-- **Why does `ReleaseSection()` connect `Community 4` to `Community 40`, `Community 33`?**
-  _High betweenness centrality (0.150) - this node is a cross-community bridge._
+- **Why does `JSONArray` connect `Community 3` to `Community 40`, `Community 0`, `Community 2`?**
+  _High betweenness centrality (0.126) - this node is a cross-community bridge._
+- **Why does `SpaceSectionSettings()` connect `Community 33` to `Community 0`, `Community 7`?**
+  _High betweenness centrality (0.112) - this node is a cross-community bridge._
 - **What connects `AppWidgetManager`, `Int`, `Bundle` to the rest of the system?**
-  _157 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _166 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.11806543385490754 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12312312312312312 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
   _Cohesion score 0.14015151515151514 - nodes in this community are weakly interconnected._
 - **Should `Community 3` be split into smaller, more focused modules?**
   _Cohesion score 0.06994535519125683 - nodes in this community are weakly interconnected._
+- **Should `Community 4` be split into smaller, more focused modules?**
+  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._

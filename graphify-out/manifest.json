@@ -55,13 +55,13 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt": {
-    "mtime": 1792453961.1645782,
-    "ast_hash": "cc39553382a56d039e3dfe2aff001380",
+    "mtime": 1792455862.5452516,
+    "ast_hash": "c83091398d673721da9d39e59cc6ed9b",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Settings.kt": {
-    "mtime": 1792453789.520916,
-    "ast_hash": "81761fcf83f4f6370c7a1338e575c543",
+    "mtime": 1792456079.5185072,
+    "ast_hash": "6c077bc7650bb4f5b0dd161206570e5b",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Theme.kt": {
@@ -145,8 +145,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1792386414.0153828,
-    "ast_hash": "e9d009883ed18f6ef37a2550b8e1c85b",
+    "mtime": 1792458441.3679042,
+    "ast_hash": "0d89a79ca5a78180cdd60d6e6d3a8684",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-10-19-launcher.md": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "verification/results.md": {
-    "mtime": 1792454911.3087611,
-    "ast_hash": "6c3770b1644c787184ae10d3dfd6bcee",
+    "mtime": 1792458441.3679042,
+    "ast_hash": "7f8ce11ce74474ad6877f1d3509c22b1",
     "semantic_hash": ""
   },
   "verification/widget-results.txt": {
@@ -250,8 +250,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/LauncherSheet.kt": {
-    "mtime": 1792447541.3019955,
-    "ast_hash": "207e00067e4b3f0c746ffd191e44fd99",
+    "mtime": 1792457533.4717977,
+    "ast_hash": "f8d18be0660d684de24ec7abc18fd1b0",
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/proton/ProtonAlertTest.kt": {
@@ -275,8 +275,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/releases/ReleaseSection.kt": {
-    "mtime": 1792452063.7280104,
-    "ast_hash": "aed627c3358af9f0e047283a2eecde39",
+    "mtime": 1792455874.7662587,
+    "ast_hash": "f542564305bb1113b7153f9931398a72",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/AppearanceSettings.kt": {
@@ -365,8 +365,8 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/SpaceSectionSettings.kt": {
-    "mtime": 1792450297.6687295,
-    "ast_hash": "f16124e5747a0c92f0078ffda773c06b",
+    "mtime": 1792456099.8440168,
+    "ast_hash": "5ae64887d0f56620b3a7bfce92baf60a",
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/core/SpaceSectionsTest.kt": {
@@ -427,6 +427,66 @@
   "docs/superpowers/plans/2026-10-20-pinned-side-panel.md": {
     "mtime": 1792454911.3087611,
     "ast_hash": "9ddab95670557f32eed4c740cd28e7d0",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/core/LayoutRules.kt": {
+    "mtime": 1792455862.5452516,
+    "ast_hash": "5631442e98cb0da0e4bfed055a8833c5",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/alexmollard/launcher/core/LayoutRulesTest.kt": {
+    "mtime": 1792455763.816539,
+    "ast_hash": "318def7dc1528dee63fae16c2021fe6b",
+    "semantic_hash": ""
+  },
+  "verification/check_layout_audit.py": {
+    "mtime": 1792458103.116636,
+    "ast_hash": "64cf9982d11a09f5a0ba72ff98edc38e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-10-20-layout-audit-and-publication.md": {
+    "mtime": 1792457461.1867201,
+    "ast_hash": "a2d3d2519035e28d2610bf6df5af6b99",
+    "semantic_hash": ""
+  },
+  "verification/layout-audit-stock.json": {
+    "mtime": 1792456662.0904014,
+    "ast_hash": "8c7a60aeea8539bcf956724a57ea0d0d",
+    "semantic_hash": ""
+  },
+  "docs/images/apps.png": {
+    "mtime": 1792456498.9433985,
+    "ast_hash": "6f2960eb067e331ee2281e986b9598e2",
+    "semantic_hash": ""
+  },
+  "docs/images/home.png": {
+    "mtime": 1792456498.9423974,
+    "ast_hash": "53ca9c86b48f5a945c30e8a43a88e966",
+    "semantic_hash": ""
+  },
+  "docs/images/pins.png": {
+    "mtime": 1792454318.1483107,
+    "ast_hash": "a10bf257a7252dea8de9845ee3043d86",
+    "semantic_hash": ""
+  },
+  "docs/images/wallpapers.png": {
+    "mtime": 1792456498.9453988,
+    "ast_hash": "a2a8520f5fb7a6fe858c1a61813d6e44",
+    "semantic_hash": ""
+  },
+  "verification/layout-audit-large.json": {
+    "mtime": 1792457043.240731,
+    "ast_hash": "e6e6263601b96bdc52c9639fb29ba153",
+    "semantic_hash": ""
+  },
+  "verification/layout-audit-rotation.json": {
+    "mtime": 1792458197.7982218,
+    "ast_hash": "5ea9d7cd55e8c5a7357fba41dba712f9",
+    "semantic_hash": ""
+  },
+  "verification/layout-audit-extras.json": {
+    "mtime": 1792458329.4854598,
+    "ast_hash": "1b69988e0351281ca126a67f60be41d1",
     "semantic_hash": ""
   }
 }

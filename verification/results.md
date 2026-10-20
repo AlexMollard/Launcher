@@ -207,3 +207,27 @@ Final assembleDebug, 75 unit tests and lintDebug passed with zero failures/error
 Existing Apps/Recents pager regression passed both directions, short cancellation, vertical dismissal and direct Recents entry. Your space opening/dismissal also passed. Fresh source review and follow-up review found no remaining actionable issues.
 
 Final APK replacement install succeeded on S25 DEVICE_SERIAL. Launcher Home was inspected with original weather/dock retained; intermittent USB disconnection prevented a physical panel gesture capture. Gesture and visual verification above used LauncherVerify. No phone preferences were directly written and no app data was cleared.
+
+
+## Portrait layout audit and GitHub publication
+
+2026-10-20. Locked MainActivity to portrait on phone-sized displays, covering Home, Apps, Recents, Pins, Your space, settings and Launcher menus. Launched apps and external widget configuration retain their own activity policies. Android may override orientation restrictions on larger displays; this version is designed for phones. Landscape launcher layouts are outside the supported scope.
+
+Fixed section labels being squeezed beside three controls by stacking labels above the controls when width or font size requires it. Gesture guidance stacks in constrained layouts. Shared sheets use the actual window height and IME insets, with long headings and form actions joining the scrollable content when needed. Apps/Recents headers scroll with their lists, app grids adapt from two to four columns using usable width and font scale, and the AI inbox uses one scrolling list with a wrapping toolbar. Input focus stays in one stable form subtree.
+
+Final assembleDebug, all 77 unit tests and lintDebug passed. Lint reports 0 errors and 53 warnings, including existing resource/deprecation warnings and platform guidance about the requested portrait lock. New column-policy tests cover normal, narrow, enlarged-text and wide-window behavior.
+
+LauncherVerify on emulator-5556 passed the following portrait matrix:
+
+| Display density | Font scale | Checks |
+| --- | --- | --- |
+| 420 (stock, about 411dp wide) | 100% | Home, Apps/search with keyboard, Your space, section controls, tasks, gesture help, AI inbox; all six settings categories, wallpaper gallery, weather/hidden-app pickers, source form and grouped widget picker |
+| 420 | 200% | App grids/search with keyboard, Recents paging, Pins, section names/controls/footer, task form, gesture help and AI inbox/options |
+| 540 (320dp wide) | 200% | The same main-screen and keyboard checks; controls and lower content remain reachable by scrolling |
+| 540, device rotation requested | 200% | Launcher and settings remain portrait; typing in the source form retains focus across keyboard resizing |
+
+Additional final checks passed long-press app actions, group and five-slot dock selectors, Recents/Pins options, tram settings and Proton options. The existing app-pager regression passed both directions, short-drag cancellation, downward dismissal and direct Recents entry. Original emulator density (420, no override), font scale (1.0), rotation and auto-rotation preferences were restored and read back after the matrix. No phone app data was cleared or directly edited.
+
+Inspected actual screenshots as well as UI labels/bounds, including normal and enlarged app grids, keyboard search, section controls, task/source forms, AI inbox, wallpaper/widget pickers, app actions and the dock selector. Public example screenshots are in docs/images; other captures remain ignored under verification/screenshots. Reproduce the matrix with check_layout_audit.py (--stock, default large-text matrix, --rotation, --extras) and check_app_pager.py on the guarded LauncherVerify emulator. These scripts need the example Google-app emulator setup and five existing dock choices for the dock-selector check.
+
+Publication retains the existing commit history and separates shared layout fixes, drawer/inbox changes, portrait verification and repository documentation into focused commits. Historical credential-pattern and private-file checks found no credential hits or tracked signing/local configuration files. No automatic GitHub Actions workflow was added. Generated graph outputs are marked for GitHub Linguist, and README local links/images were checked.
