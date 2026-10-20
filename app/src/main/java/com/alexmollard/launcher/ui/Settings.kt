@@ -17,6 +17,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.alexmollard.launcher.core.AppEntry
@@ -194,8 +196,15 @@ import java.util.UUID
 }
 
 @Composable private fun GestureHint(gesture: String, destination: String, p: Palette) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(gesture, Modifier.weight(1f), color = p.muted, fontSize = 14.sp)
-        Text(destination, color = p.ink, fontSize = 14.sp)
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+        if (maxWidth < 320.dp || LocalDensity.current.fontScale > 1.3f) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(gesture, color = p.muted, fontSize = 14.sp, lineHeight = 20.sp)
+                Text(destination, color = p.ink, fontSize = 14.sp, lineHeight = 20.sp)
+            }
+        } else Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(gesture, Modifier.weight(1f), color = p.muted, fontSize = 14.sp, lineHeight = 20.sp)
+            Text(destination, Modifier.weight(1f), color = p.ink, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.End)
+        }
     }
 }

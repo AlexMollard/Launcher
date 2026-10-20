@@ -16,7 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -35,29 +36,44 @@ import androidx.compose.ui.unit.sp
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val heading: @Composable () -> Unit = {
+        ProvideTextStyle(MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif,
+            fontSize = 25.sp, lineHeight = 33.sp, platformStyle = PlatformTextStyle(includeFontPadding = true)), content = title)
+    }
+    val actions: @Composable () -> Unit = {
+        if (confirmButton != null || dismissButton != null) {
+            FlowRow(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                dismissButton?.invoke()
+                confirmButton?.invoke()
+            }
+        }
+    }
     ModalBottomSheet(onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         shape = RectangleShape, dragHandle = null,
         containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp) {
-        Column(Modifier.fillMaxWidth().heightIn(max = (LocalConfiguration.current.screenHeightDp * .9f).dp)
+        BoxWithConstraints(Modifier.fillMaxWidth().heightIn(max = windowHeight * .9f)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
             .imePadding().padding(horizontal = 20.dp)) {
-            Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (back != null) IconButton(onClick = back) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") }
-                Box(Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 4.dp)) {
-                    ProvideTextStyle(MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif,
-                        fontSize = 25.sp, lineHeight = 33.sp, platformStyle = PlatformTextStyle(includeFontPadding = true)), content = title)
+            // Keep navigation reachable when keyboard insets reduce the available height.
+            val compact = maxHeight < 400.dp || (maxWidth < 320.dp && LocalDensity.current.fontScale > 1.3f)
+            Column {
+                Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (back != null) IconButton(onClick = back) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") }
+                    Box(Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 4.dp)) {
+                        if (!compact) heading()
+                    }
+                    IconButton(onClick = { scope.launch { sheetState.hide(); onDismissRequest() } }) { Icon(Icons.Outlined.Close, "Close menu") }
                 }
-                IconButton(onClick = { scope.launch { sheetState.hide(); onDismissRequest() } }) { Icon(Icons.Outlined.Close, "Close menu") }
-            }
-            Column(Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(horizontal = 4.dp).padding(bottom = 20.dp)) { text() }
-            if (confirmButton != null || dismissButton != null) {
-                FlowRow(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                    dismissButton?.invoke()
-                    confirmButton?.invoke()
+                Column(Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 4.dp).padding(bottom = 20.dp)) {
+                    if (compact) Box(Modifier.padding(bottom = 16.dp)) { heading() }
+                    text()
+                    if (compact) actions()
                 }
+                if (!compact) actions()
             }
         }
     }
