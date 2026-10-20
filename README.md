@@ -1,60 +1,127 @@
 # Launcher
 
-A native Android launcher with a wallpaper-first home, small favourites, a longer app history, automatically grouped apps, and a personal dashboard with real app widgets and a finite reading selection.
+A wallpaper-first Android launcher built with Kotlin and Jetpack Compose. Five small favourites stay on Home; apps, recent history, extra pins and a personal dashboard are a gesture away.
 
-## Use it
+Launcher is an early development project for phones running Android 12 and newer. It uses local preferences and optional public data sources, with no Launcher account or paid backend.
 
-Install `app/build/outputs/apk/debug/app-debug.apk` on Android 12 or newer. Open **Launcher** from your existing app drawer to inspect it. Long press the wallpaper for navigation and **Appearance & settings**. Choose **Choose default home app** when you want Android's Home gesture to use it.
+| Home | Apps | Pins |
+| --- | --- | --- |
+| <img src="docs/images/home.png" width="230" alt="Home with Alpine horizon wallpaper, weather and five small dock icons"> | <img src="docs/images/apps.png" width="230" alt="All apps with themed icons and search"> | <img src="docs/images/pins.png" width="230" alt="Pinned apps anchored to the right edge over the wallpaper"> |
 
-- Swipe up on the lower **left**: grouped Apps. Search appears with the keyboard closed until tapped.
-- Swipe up on the lower **right**: Recents, with optional larger app rows.
-- Swipe **right**: Your space, which follows your finger in from the left. Swipe left to return.
-- Swipe **down on Home**: system notifications. Inside Apps/Recents, drag down from the heading or the top of the list to close.
-- Back returns to Home. Drag downward on the Apps/Recents heading to dismiss. Upward launch gestures begin above the system navigation region.
-- Long press an app to change its group, edit the four favourites, or open app info. Tap a group heading to collapse it.
+Emulator screenshots with an included wallpaper and example setup.
 
-Home uses the current system wallpaper without replacing it. To use that same artwork behind the blurred pages, select its original image in settings. Android can restrict reading the system wallpaper pixels, so the other pages otherwise use a matching translucent theme surface. Warm, cool, light and wallpaper-derived palettes are included. Icons use each app's monochrome adaptive icon when available, with its real icon as a fallback.
+## Navigation
+
+| From Home | Opens |
+| --- | --- |
+| Swipe up from the left | Apps: automatic groups, optional All apps view and search |
+| Swipe up from the right | Recents: app-launch history |
+| Swipe right | Your space: personal dashboard |
+| Swipe left | Pins: a slim panel along the right edge |
+| Swipe down | Android notifications, where supported by the device |
+| Long press the wallpaper | Home options and settings |
+
+On phone-sized screens, Launcher stays in portrait, including settings and menus. [Android may override this preference on larger displays](https://developer.android.com/develop/adaptive-apps/guides/app-orientation-aspect-ratio-resizability). Apps opened from it keep their own rotation behaviour.
+
+Drawers and side panels follow your finger. Swipe down to dismiss Apps or Recents; swipe sideways between them. Close Pins by swiping right, tapping outside or pressing Back. Search keeps the keyboard closed until you tap the field.
+
+Long press an app for its actions: choose a group, add it to the five-app dock, pin it, hide it from Recents, or open Android app info. Hidden recent apps remain in All apps. Drag dock apps directly on Home to rearrange them; accessible move actions are also available. Pins supports up to 12 extra apps, separately from the dock and recent history.
+
+Recents combines local launch history with a bounded frequency boost. Optional Usage Access includes launches made outside Launcher. It is separate from Android's running-task switcher; its alternative larger view does not show live app previews. Work and private profiles are outside this version's scope.
+
+## Appearance
+
+Choose an included wallpaper, select your own photo, or keep the system wallpaper under **Settings → Appearance**. **Match wallpaper** derives the accent from the image; Warm, Cool and Light palettes are available too. These choices affect Launcher without replacing the system or lock-screen wallpaper.
+
+App icons use monochrome adaptive artwork where the app provides it, with normal icons as a fallback. The included gallery contains anime-style city, mountain and night scenes. If Android restricts access to the system wallpaper image, choosing its original photo lets Launcher use it behind the other pages too.
+
+<img src="docs/images/wallpapers.png" width="300" alt="Included wallpaper gallery with matching colour choices">
 
 ## Your space
 
-Tasks are editable and local. Calendar access is optional and read-only. Weather uses a city you choose rather than device location; readings show their update time and can be refreshed in settings. Weather is provided by [Open-Meteo](https://open-meteo.com/) under its applicable non-commercial API terms; review these before distributing commercially.
+Open **Your space → ⋯ → Arrange sections** to reorder or hide sections. Hiding a section keeps its saved data. Setup and editing controls live in menus so the dashboard stays focused on content.
 
-**Add widget** hosts actual Android widgets, including Ironvellum's workout widget. Android may request consent and the provider may open its setup screen. Each widget keeps its own styling and actions. **Edit** exposes ordering, resizing where the provider supports it, and removal. The launcher creates a separate widget instance; existing Samsung home-screen widgets remain untouched.
+- **Trams:** save stops and directions, switch between journeys and refresh from the card. City / Home labels are used for the supported a route destinations; other journeys show their destination. Departures come from the public [tramTRACKER web service](https://tramtracker.com.au/), without an account or API key. Live countdowns include a one-minute early buffer and clamp to “Due”. Cached offline results show clock times and their age instead. Public web endpoints can change or become unavailable.
+- **Calendar and tasks:** optional read-only Android calendar access for your next appointment, alongside editable local tasks. Calendar apps must expose events through Android's calendar provider; this is not a direct Proton Calendar account integration.
+- **App widgets:** host real Android widgets, grouped by their provider app in the picker. Add them from the Your space menu, then enter edit mode to arrange, resize where supported, or remove them. Widgets keep their provider's appearance, actions and setup flow.
+- **Proton Mail alerts:** optionally show recent active notifications from the installed Proton Mail app after granting Android notification access. This is a notification summary, not a full inbox or Proton account API. Calendar and VPN widgets depend on what the installed Proton apps provide.
+- **Worth a look:** a finite edition of up to six deduplicated stories, balanced across categories, with thumbnails where available and local bookmarks. Default RSS sources are GamingOnLinux, GPUOpen and Hugging Face. Add or remove RSS/Atom sources in settings. Articles open at their publisher.
+- **AI model releases:** a latest-announcement preview and an unread inbox, with duplicate grouping and explicit Mark read controls. Opening an article does not mark it read. Eight sources cover OpenAI, Google DeepMind, Google AI, Mistral, Hugging Face, NVIDIA, Anthropic and Meta AI. Checks run when Your space opens or resumes, at most hourly, with manual refresh available. Feed availability and headline filtering make coverage best effort; releases can be missed. There are no background release notifications. An [Artificial Analysis leaderboard](https://artificialanalysis.ai/leaderboards/models) link is provided; live scores are not embedded.
 
-Reading uses public RSS/Atom feeds: GamingOnLinux, GPUOpen and Hugging Face by default. Sources can be added/removed. Each edition contains at most six deduplicated stories balanced across categories, with a featured article and supporting entries. Bookmarks are saved separately from the current edition. Headlines open at the original publisher; article bodies are not republished. Refresh failures retain cached content and show a stale/offline message. No AI service or account is required.
+Home weather uses a city chosen in settings, without requesting device location. It includes temperature, conditions and today's maximum UV index. Tapping it opens your selected weather app, preferring Samsung Weather automatically when available. Pollen is not included. Weather and city search use [Open-Meteo](https://open-meteo.com/); review its applicable service terms before commercial distribution.
 
-Recents is this launcher's local app-launch history, with a small bounded frequency boost. Optional Android Usage Access incorporates launches made elsewhere. It does not replace Samsung's system task switcher, and the larger view is not a live screenshot of another app. Personal-profile apps are supported; work/private profiles are outside this version's scope.
+## Install and permissions
 
-## Build
+Build the debug APK using the instructions below, then install `app/build/outputs/apk/debug/app-debug.apk`. Open **Launcher** from your current app drawer to try it. To make the system Home gesture return to Launcher, use **Settings → Apps & gestures → Default home app** and select it in Android's chooser. You can change the default back through Android settings.
 
-JDK 21 or newer, Android SDK platform 37 and an SDK path in ignored `local.properties` are required. The project pins AGP 9.4.0, Kotlin Compose 2.4.20, Compose BOM 2026.09.00 and Gradle 9.7.1. Minimum SDK 31; target SDK 36. The wrapper uses Gradle's verified distribution mechanism.
+The development APK uses your local debug signing key. Updating an existing installation requires the same signing key; otherwise Android rejects the update. Uninstalling removes local Launcher data.
+
+| Optional access | Purpose |
+| --- | --- |
+| Calendar | Read the next appointment from Android's calendar provider |
+| Usage Access | Include app launches made outside Launcher in Recents |
+| Widget binding | Let Android approve each hosted widget; providers may request configuration |
+| Notification access | Show active Proton Mail alerts |
+| Photo picker | Read the wallpaper image you choose |
+
+Native widgets are separate instances from widgets on another launcher. Their provider apps retain their own accounts, permissions, data and network behaviour.
+
+## Privacy and data
+
+Settings, dock order, pins, tasks, reading state and caches are stored locally. There is no Launcher login, analytics service or application backend. Android backup is disabled for Launcher. Proton alert previews are held in memory and cleared when the notification listener disconnects.
+
+Online features contact their respective providers directly: Open-Meteo, tramTRACKER, selected feeds and publisher sites, and image hosts for story thumbnails. Those services receive normal network request information. External article and leaderboard links open in a browser. Cached content is retained after refresh failures, with stale or unavailable status where applicable.
+
+## Build from source
+
+Requirements:
+
+- JDK 21 and Android SDK platform 37, with Android platform-tools for installation.
+- An SDK path configured through `ANDROID_HOME` or an ignored `local.properties` file.
+- Network access for the Gradle wrapper and dependencies on the first build.
+
+The project pins Gradle **9.7.1**, Android Gradle Plugin **9.4.0**, Kotlin Compose plugin **2.4.20** and Compose BOM **2026.09.00**. Minimum SDK is **31**; target SDK is **36**. The wrapper distribution has a pinned SHA-256 checksum.
 
 ```powershell
-# Example local.properties line (forward slashes, escaped drive colon):
+git clone https://github.com/AlexMollard/Launcher.git
+cd Launcher
+# Example local.properties entry:
 # sdk.dir=C\:/Users/yourname/AppData/Local/Android/Sdk
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
 
-From the Windows Codex desktop process, Java's Unix-domain selector can fail before Gradle compiles. `tools/build.ps1` applies a process-local TCP fallback and restores its environment afterwards; it changes no installed JDK or global setting.
+This checkout uses Windows CRLF line endings. On macOS or Linux, convert `gradlew` to LF line endings, make it executable with `chmod +x gradlew`, then use `./gradlew` for the same tasks. The Unix build has not been verified here.
+
+For Windows environments where Java's Unix-domain selector prevents Gradle from starting, the helper applies a process-local TCP fallback and restores its environment afterward:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/build.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1
 ```
 
-Install explicitly onto one device; do not run unscoped connected tests when the owner's phone is attached:
+Install onto an explicitly selected device:
 
 ```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices -l
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s emulator-5554 shell am start -W -n com.alexmollard.launcher/.MainActivity
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb devices -l
+$serial = "YOUR_DEVICE_SERIAL" # Copy the intended device's serial from the list.
+& $adb -s $serial install -r app/build/outputs/apk/debug/app-debug.apk
+& $adb -s $serial shell am start -W -n com.alexmollard.launcher/.MainActivity
 ```
 
-The debug build includes a **Launcher test widget** with a real native counter and required configuration screen, allowing widget hosting to be verified without installing or changing Ironvellum. It is absent from release builds. This is a development APK signed with the local debug key, not a store release.
+## Development and verification
 
-The showcase wallpaper is included at `assets/wallpapers/amber-bridge.png`. Select it through Settings → Choose wallpaper image and choose the Warm palette to reproduce the amber demo.
+```text
+app/src/main/java/com/alexmollard/launcher/
+├── core/       Local preferences, ranking and gesture rules
+├── platform/   Installed apps, icons and usage history
+├── ui/         Home, drawers, Pins, dashboard, themes and settings
+├── content/    Weather, calendar and RSS/Atom reading
+├── tram/       Stop selection, predictions, cache and countdowns
+├── releases/   AI announcement sources and unread state
+├── proton/     Proton Mail notification listener and UI
+└── widgets/    Android widget hosting and management
+```
 
-## Verification
+Unit tests live in `app/src/test/`. [Verification results](verification/results.md#portrait-layout-audit-and-github-publication) record manual and automated checks; Python interaction scripts are under `verification/`. Inspect their device-selection requirements before running them. Personal captures and fixture data are ignored. The debug build also includes a native test widget with a configuration screen; release builds omit it. No automatic CI workflow is configured.
 
-See [verification/results.md](verification/results.md) for the current build, unit-test, lint and emulator evidence. Device screenshots are local, ignored files under `verification/screenshots/`. The physical S25 Ultra was disconnected during implementation; physical-device verification is not claimed.
-
-Source layout: `core` contains ranking, gestures and local state; `platform` handles installed apps and usage; `content` handles weather/calendar/feeds; `widgets` hosts providers; `ui` renders the four pages and settings. No login, analytics, paid backend or automatic CI is included.
+If a widget is missing, confirm its app is installed and offers Android widgets, then complete Android's binding/configuration prompts. If a data section is empty, check its setup and visibility in Your space. If the Home gesture returns elsewhere, select Launcher as Android's default home app. Network failures retain available caches; they cannot provide fresh departures, weather or announcements while offline.

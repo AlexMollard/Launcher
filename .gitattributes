@@ -1,0 +1,2 @@
+# Keep the generated code graph out of GitHub language totals and default diffs.
+graphify-out/** linguist-generated=true
