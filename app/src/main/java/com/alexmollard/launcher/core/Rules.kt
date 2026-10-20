@@ -7,11 +7,11 @@ import kotlin.math.ln
 data class AppEntry(val id: String, val packageName: String, val className: String, val label: String, val group: String)
 data class LaunchRecord(val appId: String, val lastUsed: Long, val count: Int)
 data class TaskItem(val id: String, val text: String, val done: Boolean = false)
-enum class Page { Home, Apps, Recents, Space }
+enum class Page { Home, Apps, Recents, Space, Pins }
 
 object Rules {
     const val DOCK_CAPACITY = 5
-    const val RECENTS_PIN_CAPACITY = 12
+    const val PINNED_APP_CAPACITY = 12
     fun favourites(apps: List<AppEntry>, saved: List<String>?): List<AppEntry> {
         if (saved != null) return saved.distinct().take(DOCK_CAPACITY).mapNotNull { id -> apps.find { it.id == id } }
         val preferred = listOf("instagram", "messag", "firefox", "ironvellum").mapNotNull { term ->
@@ -19,6 +19,8 @@ object Rules {
         }
         return (preferred + apps.filter { it.group in listOf("Social", "Everyday", "Fitness") } + apps).distinctBy { it.id }.take(DOCK_CAPACITY)
     }
+    fun pinned(apps: List<AppEntry>, saved: List<String>): List<AppEntry> =
+        saved.distinct().take(PINNED_APP_CAPACITY).mapNotNull { id -> apps.firstOrNull { it.id == id } }
     fun moveFavourite(ids: List<String>, from: Int, to: Int): List<String> {
         if (from !in ids.indices || to !in ids.indices || from == to) return ids
         return ids.toMutableList().apply { add(to, removeAt(from)) }
@@ -44,6 +46,7 @@ object Rules {
     fun gesture(startX: Float, startY: Float, dx: Float, dy: Float, width: Float, height: Float, bottomInset: Float): Page? {
         if (width <= 0 || height <= 0 || startX !in 0f..width || startY !in 0f..height || startY >= height - bottomInset.coerceAtLeast(0f)) return null
         if (dx > 8f && abs(dx) > abs(dy) * 1.5f) return Page.Space
+        if (dx < -8f && abs(dx) > abs(dy) * 1.5f) return Page.Pins
         if (dy < -8f && abs(dy) > abs(dx) * 1.5f && startY >= height * .55f) {
             return if (startX < width / 2) Page.Apps else Page.Recents
         }

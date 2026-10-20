@@ -195,3 +195,15 @@ Final assembleDebug, all 73 unit tests and lintDebug passed with zero failures/e
 Final APK replacement install succeeded on S25 DEVICE_SERIAL. Phone was locked during final visual checks; emulator screenshots are screenshots/space-compact-city.png, screenshots/space-compact-home.png, screenshots/ai-inbox-polished.png, screenshots/space-polish-font-200.png and screenshots/ai-inbox-font-200.png. No phone preferences were directly edited or app data cleared.
 
 Final check_tram_refresh.py passed for the selected journey against fresh on-device provider timestamps, retaining the one-minute early buffer. Final normal-size dashboard screenshot: screenshots/space-compact-final.png.
+
+## Right-side pinned apps panel
+
+Moved the 12-pin list from Recents to a slim 176dp flat panel attached to the right edge. Swipe left on Home reveals it in direct proportion to finger movement; swipe right, outside tap or Back dismisses it. Home wallpaper remains visible. Rows use small themed icons, readable names, press feedback and existing app long-press actions. Normal view has no add/setup buttons; More exposes Pin apps and unavailable-pin cleanup.
+
+Preserved the original recentsPins preference key and saved ordering under the pinnedApps property. Recents now shows history only. Pinning and hidden history are independent, and old unavailable IDs are retained until explicitly removed. Opening a pinned app closes the overlay. Updated app action wording and Home/settings gesture guidance. Fixed pager memory so Pin apps opens All apps rather than reusing Recents from the previous overlay mode.
+
+Final assembleDebug, 75 unit tests and lintDebug passed with zero failures/errors. Red tests preceded new gesture/selection helpers. Dedicated LauncherVerify checks passed held-finger partial reveal/displacement, short-drag cancellation, swipe/outside/Back dismissal, persisted ordering, independent Hide/Show in Recents, long-press Unpin, More > Pin apps, history-only Recents, pinned launch returning to Home, explicit unavailable removal preserving valid pins, and all 12 entries at 200 percent font. Emulator fixture pin/hidden keys and font scale were restored and read back. Screenshots inspected: screenshots/pinned-right-panel.png, screenshots/pins-follow-finger.png, screenshots/pins-font-200.png and screenshots/pins-font-200-scrolled.png.
+
+Existing Apps/Recents pager regression passed both directions, short cancellation, vertical dismissal and direct Recents entry. Your space opening/dismissal also passed. Fresh source review and follow-up review found no remaining actionable issues.
+
+Final APK replacement install succeeded on S25 DEVICE_SERIAL. Launcher Home was inspected with original weather/dock retained; intermittent USB disconnection prevented a physical panel gesture capture. Gesture and visual verification above used LauncherVerify. No phone preferences were directly written and no app data was cleared.

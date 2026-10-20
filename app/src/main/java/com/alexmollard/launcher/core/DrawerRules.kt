@@ -1,6 +1,18 @@
 package com.alexmollard.launcher.core
 
 object DrawerRules {
+    fun horizontal(page: Page?): Boolean = page == Page.Space || page == Page.Pins
+    fun axisDelta(page: Page?, dx: Float, dy: Float): Float = when (page) {
+        Page.Space -> -dx
+        Page.Pins -> dx
+        else -> dy
+    }
+    fun extent(page: Page?, width: Float, height: Float, panelWidth: Float): Float = when (page) {
+        Page.Space -> width
+        Page.Pins -> panelWidth
+        else -> height
+    }.coerceAtLeast(1f)
+
     fun releaseVelocity(tracked: Float, distance: Float, lastDelta: Float, durationMillis: Long, idleMillis: Long): Float = when {
         idleMillis > 120L -> 0f
         tracked == 0f && durationMillis in 1L..180L && distance * lastDelta > 0f -> distance * 1000f / durationMillis

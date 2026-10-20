@@ -30,4 +30,23 @@ class LauncherPolicyTest {
         assertFalse(Rules.weatherRefreshDue("Sydney", "Sydney", 1000, 2000, false))
         assertTrue(Rules.weatherRefreshDue("Sydney", "Sydney", 1000, 2000, true))
     }
+    @Test fun panelPinsKeepSavedOrderAndDoNotDependOnHistory() {
+        assertEquals(listOf("3", "1"), Rules.pinned(apps, listOf("3", "missing", "1", "3")).map { it.id })
+        assertTrue(Rules.pinned(apps, emptyList()).isEmpty())
+        val many = (1..20).map { AppEntry("$it", "pkg$it", "Activity", "App $it", "Other") }
+        assertEquals(12, Rules.pinned(many, many.map { it.id }).size)
+    }
+    @Test fun narrowPanelTracksItsOwnWidthInBothDirections() {
+        assertTrue(DrawerRules.horizontal(Page.Pins))
+        assertTrue(DrawerRules.horizontal(Page.Space))
+        assertFalse(DrawerRules.horizontal(Page.Apps))
+        assertEquals(-88f, DrawerRules.axisDelta(Page.Pins, -88f, 0f))
+        assertEquals(-88f, DrawerRules.axisDelta(Page.Space, 88f, 0f))
+        assertEquals(-88f, DrawerRules.axisDelta(Page.Apps, 0f, -88f))
+        assertEquals(176f, DrawerRules.extent(Page.Pins, 400f, 800f, 176f))
+        assertEquals(400f, DrawerRules.extent(Page.Space, 400f, 800f, 176f))
+        assertEquals(800f, DrawerRules.extent(Page.Recents, 400f, 800f, 176f))
+        assertEquals(.5f, DrawerRules.progress(0f, -88f, DrawerRules.extent(Page.Pins, 400f, 800f, 176f)))
+        assertEquals(.5f, DrawerRules.progress(1f, 88f, DrawerRules.extent(Page.Pins, 400f, 800f, 176f)))
+    }
 }

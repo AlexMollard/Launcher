@@ -32,7 +32,8 @@ class RulesTest {
     }
     @Test fun spaceLivesOnTheLeftAndBeginsTrackingEarly() {
         assertEquals(Page.Space, Rules.gesture(80f, 300f, 16f, 0f, 400f, 800f, 24f))
-        assertNull(Rules.gesture(300f, 300f, -180f, 0f, 400f, 800f, 24f))
+        assertEquals(Page.Pins, Rules.gesture(300f, 300f, -180f, 0f, 400f, 800f, 24f))
+        assertEquals(Page.Pins, Rules.gesture(300f, 300f, -16f, 0f, 400f, 800f, 24f))
     }
     @Test fun notificationsNeedADeliberateDownwardHomeSwipe() {
         assertTrue(Rules.opensNotifications(300f, 2f, 100f, 800f, 24f))

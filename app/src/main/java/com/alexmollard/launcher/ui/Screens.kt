@@ -74,7 +74,7 @@ import java.time.format.DateTimeFormatter
                 weather?.uvMax?.let { Text("UV peak today · ${String.format(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], "%.1f", it)}", color = p.muted, fontSize = 11.sp) }
             }
         }
-        if (guide) Text("Swipe up left for Apps · right for Recents\nSwipe right for Your space · down for notifications",
+        if (guide) Text("Swipe up left for Apps · right for Recents\nSwipe right for Your space · left for Pins\nSwipe down for notifications",
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 104.dp, start = 24.dp, end = 24.dp)
                 .clickable { guide = false; activity.getPreferences(0).edit().putBoolean("gesturesSeen", true).apply() },
             color = p.ink.copy(alpha = .75f), fontSize = 11.sp, lineHeight = 18.sp)
@@ -182,12 +182,9 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     }
 }
 
-@Composable fun RecentsScreen(activity: MainActivity, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit, listState: LazyListState = rememberLazyListState(), installed: List<AppEntry> = apps, browseApps: () -> Unit = {}) {
+@Composable fun RecentsScreen(activity: MainActivity, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit, listState: LazyListState = rememberLazyListState()) {
     val revision by activity.store.revision.collectAsState()
     val cards = remember(revision) { activity.store.recentCards }
-    val pinnedIds = remember(revision) { activity.store.recentsPins }
-    val hidden = remember(revision) { activity.store.hiddenRecents }
-    val pinned = remember(pinnedIds, installed, hidden) { pinnedIds.filterNot { it in hidden }.mapNotNull { id -> installed.firstOrNull { it.id == id } } }
     var options by remember { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     val visible = if (expanded) apps else apps.take(12)
@@ -211,17 +208,10 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                     Text(if (expanded) "Show less" else "Show more history", color = p.muted, fontSize = 12.sp)
                 }
             }
-            if (pinned.isNotEmpty()) item(key = "pinned-heading") {
-                Text("Pinned apps", Modifier.padding(top = 12.dp, bottom = 6.dp), color = p.ink, fontSize = 20.sp, fontFamily = FontFamily.Serif)
-            }
-            items(pinned.chunked(4), key = { row -> "pinned:" + row.first().id }) { row ->
-                Box(Modifier.animateItem().padding(bottom = 12.dp)) { AppRow(activity, row, p, launch, edit) }
-            }
 
         }
     }
     if (options) LauncherSheet(onDismissRequest = { options = false }, title = { Text("Recents") }, text = {
-        MenuAction("Pin apps", onClick = { options = false; browseApps() }, subtitle = "Long-press an app to pin it · up to 12", icon = Icons.Outlined.PushPin)
         MenuAction(if (cards) "Use app icons" else "Use larger app view", onClick = { activity.store.recentCards = !cards; options = false }, icon = Icons.Outlined.GridView, showChevron = false)
         if (!activity.apps.hasUsageAccess()) MenuAction("Include apps opened elsewhere", onClick = { options = false; activity.requestUsageAccess() }, icon = Icons.Outlined.History)
         MenuAction("Launcher settings", onClick = { options = false; settings() }, icon = Icons.Outlined.Settings)
@@ -415,12 +405,12 @@ private val articleBitmaps = object : android.util.LruCache<String, Bitmap>(12 *
 
 @Composable fun QuietMessage(text: String, p: Palette) { Text(text, Modifier.padding(vertical = 12.dp), color = p.muted, fontSize = 13.sp, lineHeight = 20.sp) }
 
-@Composable fun AppActions(activity: MainActivity, app: AppEntry, apps: List<AppEntry>, p: Palette, dismiss: () -> Unit) {
+@Composable fun AppActions(activity: MainActivity, app: AppEntry, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, dismiss: () -> Unit) {
     val revision by activity.store.revision.collectAsState()
     val current = remember(revision) { Rules.favourites(apps, if (activity.store.favouritesConfigured) activity.store.favourites else null).map { it.id } }
     val group = remember(revision) { activity.store.groupOverrides[app.id] ?: app.group }
     val hidden = remember(revision) { app.id in activity.store.hiddenRecents }
-    val pins = remember(revision) { activity.store.recentsPins }
+    val pins = remember(revision) { activity.store.pinnedApps }
     val pinned = app.id in pins
     var page by remember(app.id) { mutableStateOf("") }
     LauncherSheet(onDismissRequest = dismiss, back = if (page.isNotBlank()) ({ page = "" }) else null,
@@ -443,23 +433,21 @@ private val articleBitmaps = object : android.util.LruCache<String, Bitmap>(12 *
                 }
             }
             else -> {
-                MenuAction("Open app", onClick = { if (activity.apps.launch(app)) { activity.store.recordLaunch(app.id); dismiss() } }, icon = Icons.Outlined.OpenInNew, showChevron = false)
+                MenuAction("Open app", onClick = { launch(app); dismiss() }, icon = Icons.Outlined.OpenInNew, showChevron = false)
                 when {
                     app.id in current -> MenuAction("Remove from dock", onClick = { activity.store.favourites = current - app.id; dismiss() }, icon = Icons.Outlined.RemoveCircleOutline, showChevron = false)
                     current.size < Rules.DOCK_CAPACITY -> MenuAction("Add to dock", onClick = { activity.store.favourites = current + app.id; dismiss() }, icon = Icons.Outlined.AddCircleOutline, showChevron = false)
                     else -> MenuAction("Choose dock slot", onClick = { page = "dock" }, subtitle = "Replace one of your five favourites", icon = Icons.Outlined.SwapHoriz)
                 }
                 MenuAction("Move to group", onClick = { page = "group" }, subtitle = group, icon = Icons.Outlined.Folder)
-                MenuAction(if (pinned) "Unpin from Recents" else "Pin to Recents", onClick = {
-                    activity.store.recentsPins = if (pinned) pins - app.id else pins + app.id
-                    if (!pinned) activity.store.hiddenRecents -= app.id
+                MenuAction(if (pinned) "Unpin from panel" else "Pin to panel", onClick = {
+                    activity.store.pinnedApps = if (pinned) pins - app.id else pins + app.id
                     dismiss()
-                }, enabled = pinned || pins.size < Rules.RECENTS_PIN_CAPACITY,
-                    subtitle = if (!pinned && pins.size >= Rules.RECENTS_PIN_CAPACITY) "All 12 pins are used · unpin an app first" else "Keep in the Pinned apps section",
+                }, enabled = pinned || pins.size < Rules.PINNED_APP_CAPACITY,
+                    subtitle = if (!pinned && pins.size >= Rules.PINNED_APP_CAPACITY) "All 12 pins are used · unpin an app first" else "Keep in the right-side panel",
                     icon = Icons.Outlined.PushPin, showChevron = false)
                 MenuAction(if (hidden) "Show in Recents" else "Hide from Recents", onClick = {
                     activity.store.hiddenRecents = if (hidden) activity.store.hiddenRecents - app.id else activity.store.hiddenRecents + app.id
-                    if (!hidden) activity.store.recentsPins -= app.id
                     dismiss()
                 }, subtitle = "Always available in All apps", icon = Icons.Outlined.History, showChevron = false)
                 MenuAction("App info", onClick = { activity.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}"))); dismiss() }, icon = Icons.Outlined.Info)

@@ -21,7 +21,8 @@ class PageMotion(private val scope: CoroutineScope) {
         private set
     var height = 1f
     var width = 1f
-    private val extent: Float get() = if (page == Page.Space) width else height
+    var panelWidth = 1f
+    private val extent: Float get() = DrawerRules.extent(page, width, height, panelWidth)
     var density = 1f
     private var settling: Job? = null
     private var startedOpen = false
@@ -61,8 +62,8 @@ class PageMotion(private val scope: CoroutineScope) {
 // Pointer input stays in stationary screen coordinates while the surface moves underneath.
 @Composable
 fun androidx.compose.ui.Modifier.panelDismissGestures(drawer: PageMotion, list: androidx.compose.foundation.lazy.LazyListState): androidx.compose.ui.Modifier =
-    pointerInput(drawer, list) {
-        val horizontal = drawer.page == Page.Space
+    pointerInput(drawer, list, drawer.page) {
+        val horizontal = DrawerRules.horizontal(drawer.page)
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
             val velocity = androidx.compose.ui.input.pointer.util.VelocityTracker()
@@ -82,7 +83,7 @@ fun androidx.compose.ui.Modifier.panelDismissGestures(drawer: PageMotion, list: 
                     if (!change.pressed) {
                         if (dragging) {
                             val v = velocity.calculateVelocity()
-                            drawer.release(if (horizontal) -v.x else v.y)
+                            drawer.release(DrawerRules.axisDelta(drawer.page, v.x, v.y))
                         }
                         released = true
                         break
@@ -91,7 +92,7 @@ fun androidx.compose.ui.Modifier.panelDismissGestures(drawer: PageMotion, list: 
                     if (!horizontal && !dragging && kotlin.math.abs(total.x) > viewConfiguration.touchSlop &&
                         kotlin.math.abs(total.x) > kotlin.math.abs(total.y) * 1.2f) break
                     val wantsClose = if (horizontal) {
-                        delta.x < 0f && -total.x > viewConfiguration.touchSlop && kotlin.math.abs(total.x) > kotlin.math.abs(total.y) * 1.2f
+                        DrawerRules.axisDelta(drawer.page, delta.x, 0f) > 0f && DrawerRules.axisDelta(drawer.page, total.x, 0f) > viewConfiguration.touchSlop && kotlin.math.abs(total.x) > kotlin.math.abs(total.y) * 1.2f
                     } else {
                         delta.y > 0f && total.y > viewConfiguration.touchSlop && kotlin.math.abs(total.y) > kotlin.math.abs(total.x) * 1.2f &&
                             (down.position.y < 160f * drawer.density || !list.canScrollBackward)
@@ -101,7 +102,7 @@ fun androidx.compose.ui.Modifier.panelDismissGestures(drawer: PageMotion, list: 
                         drawer.startDrag()
                     }
                     if (dragging) {
-                        drawer.drag(if (horizontal) -delta.x else delta.y)
+                        drawer.drag(DrawerRules.axisDelta(drawer.page, delta.x, delta.y))
                         change.consume()
                     }
                 } while (event.changes.any { it.pressed })

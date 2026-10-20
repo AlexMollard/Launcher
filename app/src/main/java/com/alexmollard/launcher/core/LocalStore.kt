@@ -49,9 +49,10 @@ class LocalStore(context: Context) {
         get() = strings("favourites")
         set(value) = putStrings("favourites", value.distinct().take(Rules.DOCK_CAPACITY))
     val favouritesConfigured: Boolean get() = preferences.contains("favourites")
-    var recentsPins: List<String>
+    // Keep the original storage key so existing pins survive moving out of Recents.
+    var pinnedApps: List<String>
         get() = strings("recentsPins")
-        set(value) = putStrings("recentsPins", value.distinct().take(Rules.RECENTS_PIN_CAPACITY))
+        set(value) = putStrings("recentsPins", value.distinct().take(Rules.PINNED_APP_CAPACITY))
     var weatherApp: String
         get() = string("weatherApp")
         set(value) = put("weatherApp", value)

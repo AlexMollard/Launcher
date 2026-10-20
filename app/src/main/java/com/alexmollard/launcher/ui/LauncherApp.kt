@@ -13,6 +13,8 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -77,6 +79,8 @@ import kotlinx.coroutines.withContext
     val selectedCity = remember(revision) { store.city }
     val wallpaperUri = remember(revision) { store.wallpaperUri }
     val hiddenRecents = remember(revision) { store.hiddenRecents }
+    val pinIds = remember(revision) { store.pinnedApps }
+    val pinned = remember(installed, pinIds) { Rules.pinned(installed, pinIds) }
     val ranked = remember(installed, history, hiddenRecents) { Rules.rank(installed, history, System.currentTimeMillis()).filterNot { it.id in hiddenRecents } }
     val page = drawer.page ?: Page.Home
     val wallpaper = rememberWallpaper(activity, wallpaperUri)
@@ -137,14 +141,14 @@ import kotlinx.coroutines.withContext
     }
     val widgetMessage by activity.widgets.message.collectAsState()
     LaunchedEffect(widgetMessage) { widgetMessage?.let { message(it) } }
+    val launch: (AppEntry) -> Unit = { app ->
+        if (activity.apps.launch(app)) { store.recordLaunch(app.id); drawer.reset(); navigate(Page.Home) }
+        else { message("${app.label} is no longer available."); activity.refreshTick.intValue++ }
+    }
     LauncherTheme(p) {
-        Box(Modifier.fillMaxSize().onSizeChanged { drawer.height = it.height.toFloat().coerceAtLeast(1f); drawer.width = it.width.toFloat().coerceAtLeast(1f) }) {
+        Box(Modifier.fillMaxSize().onSizeChanged { drawer.height = it.height.toFloat().coerceAtLeast(1f); drawer.width = it.width.toFloat().coerceAtLeast(1f); drawer.panelWidth = (176f * drawer.density).coerceAtMost(drawer.width) }) {
             WallpaperBackdrop(wallpaper, settings, p)
-            val launch: (AppEntry) -> Unit = { app ->
-                if (activity.apps.launch(app)) { store.recordLaunch(app.id); drawer.reset(); navigate(Page.Home) }
-                else { message("${app.label} is no longer available."); activity.refreshTick.intValue++ }
-            }
-            Box(Modifier.graphicsLayer { alpha = 1f - drawer.progress }
+            Box(Modifier.graphicsLayer { alpha = if (drawer.page == Page.Pins) 1f else 1f - drawer.progress }
                 .then(if (drawer.page != null || settings) Modifier.clearAndSetSemantics { } else Modifier)) {
                 HomeScreen(activity, installed, loading, weather, p, drawer, ::navigate, { homeMenu = true }, {
                     if (weather == null) { settingsStart = "weather"; settings = true }
@@ -168,9 +172,26 @@ import kotlinx.coroutines.withContext
                 val recentsList = rememberLazyListState()
                 val appsList = rememberLazyListState()
                 val spaceList = rememberLazyListState()
-                val pager = rememberPagerState(initialPage = if (current == Page.Apps) 0 else 1, pageCount = { 2 })
+                val pinsList = rememberLazyListState()
+                val pager = key(current == Page.Apps || current == Page.Recents) {
+                    rememberPagerState(initialPage = if (current == Page.Apps) 0 else 1, pageCount = { 2 })
+                }
                 val activeList = if (current == Page.Space) spaceList else if (pager.currentPage == 0) appsList else recentsList
-                Box(Modifier.fillMaxSize().panelDismissGestures(drawer, activeList)) {
+                if (current == Page.Pins) {
+                    val outsideWidth = with(LocalDensity.current) { (drawer.width - drawer.panelWidth * drawer.progress).coerceAtLeast(0f).toDp() }
+                    Box(Modifier.fillMaxSize().panelDismissGestures(drawer, pinsList)) {
+                        Box(Modifier.fillMaxHeight().width(outsideWidth)
+                            .background(Color.Black.copy(alpha = .12f * drawer.progress))
+                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null,
+                                onClickLabel = "Close pinned apps", onClick = { drawer.close() }))
+                        Box(Modifier.align(androidx.compose.ui.Alignment.TopEnd).width(176.dp).fillMaxHeight()
+                            .graphicsLayer { translationX = (1f - drawer.progress) * drawer.panelWidth }
+                            .background(p.surface.copy(alpha = .94f))) {
+                            PinnedPanel(activity, pinned, p, launch, { editApp = it }, { drawer.close() },
+                                { drawer.reset(); drawer.open(Page.Apps) }, pinsList, loading = loading)
+                        }
+                    }
+                } else Box(Modifier.fillMaxSize().panelDismissGestures(drawer, activeList)) {
                     Box(Modifier.fillMaxSize().graphicsLayer {
                         translationX = if (current == Page.Space) -(1f - drawer.progress) * drawer.width else 0f
                         translationY = if (current == Page.Space) 0f else (1f - drawer.progress) * drawer.height
@@ -181,7 +202,7 @@ import kotlinx.coroutines.withContext
                         } else {
                             // Match Home: Apps on the left, Recents on the right; follow the finger.
                             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), key = { it }) { index ->
-                                if (index == 1) RecentsScreen(activity, ranked, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, recentsList, installed) { scope.launch { pager.animateScrollToPage(0) } }
+                                if (index == 1) RecentsScreen(activity, ranked, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, recentsList)
                                 else AppsScreen(activity, installed, loading, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, appsList)
                             }
                         }
@@ -205,8 +226,9 @@ import kotlinx.coroutines.withContext
             MenuAction("Apps", onClick = { navigate(Page.Apps); homeMenu = false }, icon = Icons.Outlined.Apps)
             MenuAction("Recents", onClick = { navigate(Page.Recents); homeMenu = false }, icon = Icons.Outlined.History)
             MenuAction("Your space", onClick = { navigate(Page.Space); homeMenu = false }, icon = Icons.Outlined.Dashboard)
+            MenuAction("Pinned apps", onClick = { navigate(Page.Pins); homeMenu = false }, icon = Icons.Outlined.PushPin)
         })
-        editApp?.let { app -> AppActions(activity, app, installed, p) { editApp = null } }
+        editApp?.let { app -> AppActions(activity, app, installed, p, launch) { editApp = null } }
     }
 }
 
@@ -273,11 +295,10 @@ fun Modifier.homeGestures(density: Float, bottomInset: Float, drawer: PageMotion
                     last = change.position
                     if (!change.pressed) {
                         target?.let {
-                            val horizontal = it == Page.Space
                             drawer.release(DrawerRules.releaseVelocity(
-                                if (horizontal) -lastMotionVelocity.x else lastMotionVelocity.y,
-                                if (horizontal) -total.x else total.y,
-                                if (horizontal) -lastMotionDelta.x else lastMotionDelta.y,
+                                DrawerRules.axisDelta(it, lastMotionVelocity.x, lastMotionVelocity.y),
+                                DrawerRules.axisDelta(it, total.x, total.y),
+                                DrawerRules.axisDelta(it, lastMotionDelta.x, lastMotionDelta.y),
                                 lastMotionTime - down.uptimeMillis, idleFrameMillis))
                         }
                         released = true
@@ -301,10 +322,10 @@ fun Modifier.homeGestures(density: Float, bottomInset: Float, drawer: PageMotion
                                 size.width / density, size.height / density, bottomInset)
                             target?.let {
                                 drawer.begin(it)
-                                drawer.drag(if (it == Page.Space) -total.x else total.y)
+                                drawer.drag(DrawerRules.axisDelta(it, total.x, total.y))
                             }
                         }
-                    } else if (target != null) drawer.drag(if (target == Page.Space) -amount.x else amount.y)
+                    } else if (target != null) drawer.drag(DrawerRules.axisDelta(target, amount.x, amount.y))
                     if (target != null || notified) change.consume()
                 } while (event.changes.any { it.pressed })
             } finally {

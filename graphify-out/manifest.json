@@ -35,13 +35,13 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/core/LocalStore.kt": {
-    "mtime": 1792451936.530937,
-    "ast_hash": "c90e843a3c652ddaf135cd6d469efc70",
+    "mtime": 1792453789.519911,
+    "ast_hash": "db4f33915eb1e961f851c97c49cef394",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/core/Rules.kt": {
-    "mtime": 1792448350.7862535,
-    "ast_hash": "1c2e97323153adb5efb1b6fe01903268",
+    "mtime": 1792453789.5194066,
+    "ast_hash": "76db9bae504ffe42aa9a927dab031f32",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/platform/Apps.kt": {
@@ -50,18 +50,18 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/LauncherApp.kt": {
-    "mtime": 1792448656.9847217,
-    "ast_hash": "9c893873459eddbc51b3d9afba867e61",
+    "mtime": 1792454215.3760767,
+    "ast_hash": "c88b17b4a5a6b8b76336952a8c2cbc1e",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Screens.kt": {
-    "mtime": 1792451969.0988479,
-    "ast_hash": "2cca6e6de9ff97027e1eea2840453287",
+    "mtime": 1792453961.1645782,
+    "ast_hash": "cc39553382a56d039e3dfe2aff001380",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Settings.kt": {
-    "mtime": 1792448210.145221,
-    "ast_hash": "d1c61ac9f9ebb5795c8d390f2beffaf8",
+    "mtime": 1792453789.520916,
+    "ast_hash": "81761fcf83f4f6370c7a1338e575c543",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/Theme.kt": {
@@ -100,13 +100,13 @@
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/core/LauncherPolicyTest.kt": {
-    "mtime": 1792448210.145221,
-    "ast_hash": "9020aa5596c2332789511fbd745b8528",
+    "mtime": 1792453704.197114,
+    "ast_hash": "b1c63f5fe1886230388c58bb31232e12",
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/core/RulesTest.kt": {
-    "mtime": 1792384217.4992514,
-    "ast_hash": "82d6ef6dc4bda153dea6997b69e6739e",
+    "mtime": 1792453704.197114,
+    "ast_hash": "1bc4b029d85fdf486907b0b06b9967c1",
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/widgets/WidgetRulesTest.kt": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "verification/results.md": {
-    "mtime": 1792452491.4480624,
-    "ast_hash": "06c17399ce61018397f9d1cabdda44e0",
+    "mtime": 1792454911.3087611,
+    "ast_hash": "6c3770b1644c787184ae10d3dfd6bcee",
     "semantic_hash": ""
   },
   "verification/widget-results.txt": {
@@ -215,13 +215,13 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/core/DrawerRules.kt": {
-    "mtime": 1792387298.4706376,
-    "ast_hash": "7fbf20d81511b0f91cc55cf868f5706e",
+    "mtime": 1792453789.5194066,
+    "ast_hash": "2b75508f247655cdad6e4226195ac26e",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/ui/PageMotion.kt": {
-    "mtime": 1792447018.5449445,
-    "ast_hash": "6661ce97d17a882049f247c920b481fe",
+    "mtime": 1792453789.519911,
+    "ast_hash": "d71d9503cef57674210b10defa9b1b87",
     "semantic_hash": ""
   },
   "app/src/test/java/com/alexmollard/launcher/core/DrawerRulesTest.kt": {
@@ -335,8 +335,8 @@
     "semantic_hash": ""
   },
   "verification/check_content_controls.py": {
-    "mtime": 1792449443.5922348,
-    "ast_hash": "05c75e00f9e8fe0ec216dbcda2f24d81",
+    "mtime": 1792454155.4517014,
+    "ast_hash": "7d04d4d64c8de985a7691985ca74b05c",
     "semantic_hash": ""
   },
   "app/src/main/java/com/alexmollard/launcher/core/SpaceSections.kt": {
@@ -412,6 +412,21 @@
   "verification/check_space_polish_font.py": {
     "mtime": 1792452244.768065,
     "ast_hash": "8d2afea3dfd380833a2338932610a749",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/alexmollard/launcher/ui/PinnedPanel.kt": {
+    "mtime": 1792454089.3492534,
+    "ast_hash": "a9d9f1f3b790855c875b3924ad1a8cbc",
+    "semantic_hash": ""
+  },
+  "verification/check_pinned_panel.py": {
+    "mtime": 1792454637.8594658,
+    "ast_hash": "e7d0e3685f982f160fd9cf9261ed5576",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-10-20-pinned-side-panel.md": {
+    "mtime": 1792454911.3087611,
+    "ast_hash": "9ddab95670557f32eed4c740cd28e7d0",
     "semantic_hash": ""
   }
 }

@@ -114,7 +114,7 @@ import java.util.UUID
                         }
                         "apps" -> {
                             item { MenuLabel("GESTURES") }
-                            item { GestureHint("Swipe up from the left", "Apps", p); GestureHint("Swipe up from the right", "Recents", p); GestureHint("Swipe right", "Your space", p); GestureHint("Swipe sideways in drawers", "Recents / Apps", p); GestureHint("Swipe down on Home", "Notifications", p) }
+                            item { GestureHint("Swipe up from the left", "Apps", p); GestureHint("Swipe up from the right", "Recents", p); GestureHint("Swipe right", "Your space", p); GestureHint("Swipe left", "Pinned apps", p); GestureHint("Swipe sideways in drawers", "Recents / Apps", p); GestureHint("Swipe down on Home", "Notifications", p) }
                             item { MenuLabel("APP HISTORY") }
                             item { MenuAction("Usage access", onClick = activity::requestUsageAccess, subtitle = if (activity.apps.hasUsageAccess()) "On · includes apps opened outside Launcher" else "Include apps opened outside Launcher", icon = Icons.Outlined.History) }
                             item { MenuAction("Clear app history", onClick = { confirmClear = true }, subtitle = "Remove Launcher’s local recent-app history", icon = Icons.Outlined.DeleteOutline, destructive = true, showChevron = false) }

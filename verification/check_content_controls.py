@@ -14,8 +14,10 @@ def home():
 home();adb('shell','input','swipe','850','1980','850','1000','300');dump()
 assert 'Pin an app' not in labels()
 assert not any('separate from your Home dock' in (s or '') for s in labels())
-tap('Recents options');dump();tap('Pin apps');dump();assert 'Apps' in labels()
-print('PASS clean Recents with pin management available',flush=True)
+tap('Recents options');dump();assert 'Pin apps' not in labels();tap('Close menu')
+home();adb('shell','input','swipe','950','1000','200','1000','350');dump()
+tap('Pinned apps options');dump();tap('Pin apps');dump();assert 'Apps' in labels()
+print('PASS clean Recents with pin management in the right panel',flush=True)
 home();adb('shell','input','swipe','100','1000','950','1000','350');dump()
 normal=labels()
 for forbidden in ['Add task','Add a task','Add widget','Edit widgets','Connect your mail alerts','Connect your calendar','Sources & saved stories']:
