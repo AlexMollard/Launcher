@@ -55,11 +55,15 @@ object Rules {
         if (width <= 0 || height <= 0 || startX !in 0f..width || startY !in 0f..height || startY >= height - bottomInset.coerceAtLeast(0f)) return null
         if (dx > 8f && abs(dx) > abs(dy) * 1.5f) return Page.Space
         if (dx < -8f && abs(dx) > abs(dy) * 1.5f) return Page.Pins
-        if (dy < -8f && abs(dy) > abs(dx) * 1.5f && startY >= height * .55f) {
-            return if (startX < width / 2) Page.Apps else Page.Recents
-        }
+        // Anywhere below the weather; Recents is a tab inside Apps, not a second invisible half.
+        if (dy < -8f && abs(dy) > abs(dx) * 1.5f && startY >= HOME_TOP_ZONE_DP) return Page.Apps
         return null
     }
+    const val HOME_TOP_ZONE_DP = 160f
+    fun <T> nextAfter(items: List<T>, current: T): T? =
+        if (items.isEmpty()) null else items[(items.indexOf(current) + 1).mod(items.size)]
+    /** Shows the alarm only when it rings within a day, so Home never advertises next week's alarm. */
+    fun alarmDue(triggerAt: Long?, now: Long): Boolean = triggerAt != null && triggerAt > now && triggerAt - now <= 24 * 60 * 60_000L
 
     fun opensNotifications(startY: Float, dx: Float, dy: Float, height: Float, bottomInset: Float): Boolean =
         height > 0f && startY >= 0f && startY < height - bottomInset.coerceAtLeast(0f) && dy > 64f && abs(dy) > abs(dx) * 1.5f

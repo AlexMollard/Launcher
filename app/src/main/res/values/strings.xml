@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_service_label">Launcher · double tap to lock</string>
+    <string name="lock_service_description">Lets Launcher lock your screen when you double tap an empty part of Home. It reads nothing on your screen and does nothing else.</string>
+</resources>

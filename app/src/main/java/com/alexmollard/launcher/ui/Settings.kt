@@ -116,7 +116,16 @@ import java.util.UUID
                         }
                         "apps" -> {
                             item { MenuLabel("GESTURES") }
-                            item { GestureHint("Swipe up from the left", "Apps", p); GestureHint("Swipe up from the right", "Recents", p); GestureHint("Swipe right", "Your space", p); GestureHint("Swipe left", "Pinned apps", p); GestureHint("Swipe sideways in drawers", "Recents / Apps", p); GestureHint("Swipe down on Home", "Notifications", p) }
+                            item { GestureHint("Swipe up", "Apps", p); GestureHint("Swipe right", "Your space", p); GestureHint("Swipe left", "Pinned apps", p); GestureHint("Swipe sideways in drawers", "Recents / Apps", p); GestureHint("Swipe down on Home", "Notifications", p); GestureHint("Hold a dock app", "App actions", p) }
+                            item {
+                                var lock by remember { mutableStateOf(activity.store.doubleTapLock) }
+                                val running = com.alexmollard.launcher.platform.LockService.running
+                                MenuAction("Double tap to lock", onClick = { lock = !lock; activity.store.doubleTapLock = lock },
+                                    subtitle = when { !lock -> "Off"; running -> "On"; else -> "On · needs Launcher turned on in Accessibility" },
+                                    icon = Icons.Outlined.Lock, showChevron = false, trailing = { Switch(lock, { lock = it; activity.store.doubleTapLock = it }) })
+                                if (lock && !running) MenuAction("Open Accessibility settings", onClick = { activity.open(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+                                    subtitle = "Turn on “Launcher · double tap to lock”. It reads nothing on screen.", icon = Icons.Outlined.Accessibility)
+                            }
                             item { MenuLabel("APP HISTORY") }
                             item { MenuAction("Usage access", onClick = activity::requestUsageAccess, subtitle = if (activity.apps.hasUsageAccess()) "On · includes apps opened outside Launcher" else "Include apps opened outside Launcher", icon = Icons.Outlined.History) }
                             item { MenuAction("Clear app history", onClick = { confirmClear = true }, subtitle = "Remove Launcher’s local recent-app history", icon = Icons.Outlined.DeleteOutline, destructive = true, showChevron = false) }

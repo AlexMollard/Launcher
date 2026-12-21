@@ -55,32 +55,53 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @Composable fun HomeScreen(activity: MainActivity, apps: List<AppEntry>, loading: Boolean, weather: Weather?, weatherFailed: Boolean, p: Palette, drawer: PageMotion,
-    navigate: (Page) -> Unit, menu: () -> Unit, weatherClick: () -> Unit, launch: (AppEntry) -> Unit, notifications: () -> Unit) {
+    navigate: (Page) -> Unit, menu: () -> Unit, weatherClick: () -> Unit, launch: (AppEntry) -> Unit, actions: (AppEntry) -> Unit,
+    slotMenu: (Int) -> Unit, fillSlot: (Int) -> Unit, lock: (() -> Unit)?, notifications: () -> Unit) {
     val density = LocalDensity.current
     val bottomInset = WindowInsets.navigationBars.getBottom(density) / density.density
     val revision by activity.store.revision.collectAsState()
-    val ids = remember(revision) { activity.store.favourites }
-    val favourites = Rules.favourites(apps, if (activity.store.favouritesConfigured) ids else null)
-    var guide by rememberSaveable { mutableStateOf(!activity.getPreferences(0).getBoolean("gesturesSeen", false)) }
-    LaunchedEffect(drawer.page) { if (drawer.page != null) { guide = false; activity.getPreferences(0).edit().putBoolean("gesturesSeen", true).apply() } }
-    Box(Modifier.fillMaxSize().homeGestures(density.density, bottomInset, drawer, notifications).pointerInput(Unit) { detectTapGestures(onLongPress = { menu() }) }) {
-        Row(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 26.dp, top = 24.dp)
-            .clip(RoundedCornerShape(8.dp)).clickable(onClick = weatherClick).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Cloud, null, Modifier.size(22.dp), tint = p.accent)
-            Spacer(Modifier.width(9.dp))
-            Column {
-                Text(weather?.let { "${it.temperature.toInt()}°  ${it.description}" } ?: "Weather", color = p.ink, fontSize = 14.sp)
-                weather?.let { Text("${it.city.name.substringBefore(',')} · ${Instant.ofEpochMilli(it.fetchedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))}${if (weatherFailed) " · not updating" else ""}",
-                    color = if (weatherFailed) p.accent else p.muted, fontSize = 11.sp) }
-                if (weather == null && weatherFailed) Text("Not updating", color = p.accent, fontSize = 11.sp)
-                weather?.uvMax?.let { Text("UV peak today · ${String.format(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], "%.1f", it)}", color = p.muted, fontSize = 11.sp) }
+    val ids = remember(revision, apps) { if (activity.store.favouritesConfigured) activity.store.favourites else Rules.favourites(apps, null).map { it.id } }
+    val tried = remember(revision) { activity.store.gesturesTried }
+    LaunchedEffect(Unit) {
+        // People who saw the old guide already know the side swipes; only swipe up changed.
+        if (tried.isEmpty() && activity.getPreferences(0).getBoolean("gesturesSeen", false)) activity.store.gesturesTried = setOf("space", "pins")
+    }
+    LaunchedEffect(drawer.page) {
+        val used = when (drawer.page) { Page.Apps, Page.Recents -> "apps"; Page.Space -> "space"; Page.Pins -> "pins"; else -> null }
+        if (used != null && used !in activity.store.gesturesTried) activity.store.gesturesTried += used
+    }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(activity.refreshTick.intValue) { now = System.currentTimeMillis() }
+    val alarm = remember(now) { activity.getSystemService(android.app.AlarmManager::class.java).nextAlarmClock?.triggerTime?.takeIf { Rules.alarmDue(it, now) } }
+    Box(Modifier.fillMaxSize().homeGestures(density.density, bottomInset, drawer, notifications)
+        .pointerInput(lock != null) { detectTapGestures(onLongPress = { menu() }, onDoubleTap = lock?.let { l -> { _ -> l() } }) }) {
+        Column(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 26.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = weatherClick).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Cloud, null, Modifier.size(22.dp), tint = p.accent)
+                Spacer(Modifier.width(9.dp))
+                Column {
+                    val uv = weather?.uvMax?.let { " · UV ${String.format(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], "%.0f", it)}" }.orEmpty()
+                    Text(weather?.let { "${it.temperature.toInt()}°  ${it.description}$uv" } ?: "Weather", color = p.ink, fontSize = 14.sp)
+                    weather?.let { Text("${it.city.name.substringBefore(',')} · ${Instant.ofEpochMilli(it.fetchedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))}${if (weatherFailed) " · not updating" else ""}",
+                        color = if (weatherFailed) p.accent else p.muted, fontSize = 11.sp) }
+                    if (weather == null) Text(if (weatherFailed) "Not updating" else "Tap to choose a city", color = if (weatherFailed) p.accent else p.muted, fontSize = 11.sp)
+                }
             }
+            val today = java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM"))
+            val alarmText = alarm?.let { " · Alarm ${Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))}" }.orEmpty()
+            Text(today + alarmText, Modifier.padding(start = 33.dp).clip(RoundedCornerShape(6.dp))
+                .clickable(onClickLabel = "Open alarms") { activity.open(Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS)) }.padding(horizontal = 2.dp, vertical = 2.dp),
+                color = p.muted, fontSize = 11.sp)
         }
-        if (guide) Text("Swipe up left for Apps · right for Recents\nSwipe right for Your space · left for Pins\nSwipe down for notifications",
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 104.dp, start = 24.dp, end = 24.dp)
-                .clickable { guide = false; activity.getPreferences(0).edit().putBoolean("gesturesSeen", true).apply() },
-            color = p.ink.copy(alpha = .75f), fontSize = 11.sp, lineHeight = 18.sp)
-        Dock(activity, favourites, loading, p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding(), launch) { navigate(Page.Apps) }
+        val coach = listOfNotNull("↑  Swipe up for apps".takeIf { "apps" !in tried }, "→  Swipe right for Your space".takeIf { "space" !in tried }, "←  Swipe left for Pins".takeIf { "pins" !in tried })
+        if (coach.isNotEmpty()) Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 104.dp, start = 24.dp, end = 24.dp)
+            .clip(RoundedCornerShape(14.dp)).background(p.surface.copy(alpha = .82f))
+            .clickable(onClickLabel = "Hide gesture hints") { activity.store.gesturesTried = setOf("apps", "space", "pins") }.padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            coach.forEach { Text(it, color = p.ink, fontSize = 12.sp, lineHeight = 17.sp) }
+            Text("Each hint fades once you've used it · ${3 - coach.size} of 3 tried", color = p.accent, fontSize = 10.sp, lineHeight = 14.sp)
+        }
+        Dock(activity, apps, ids, loading, p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding(), launch, actions, slotMenu, fillSlot) { navigate(Page.Apps) }
     }
 }
 

@@ -31,8 +31,8 @@ swipe(500,280,500,1500)
 assert 'Recents' not in labels(), 'Swipe down must still close Recents'
 print('PASS cancelled short page drag and vertical dismissal',flush=True)
 home()
-swipe(850,1980,850,1100)
-assert 'Recents' in labels(), 'Home right-side swipe must open Recents directly'
+swipe(850,1980,850,1100);swipe(850,1000,200,1000)
+assert 'Recents' in labels(), 'Swipe up then sideways must reach Recents'
 swipe(200,1000,850,1000)
 assert 'Apps' in labels()
 home()

@@ -23,8 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.alexmollard.launcher.MainActivity
 
-private data class WallpaperChoice(val name: String, val uri: String, val description: String)
-private val wallpaperChoices = listOf(
+internal data class WallpaperChoice(val name: String, val uri: String, val description: String)
+internal val wallpaperChoices = listOf(
     WallpaperChoice("Amber rooftops", "asset:wallpapers/amber_rooftops.png", "Warm dusk · anime city"),
     WallpaperChoice("Moonlit garden", "asset:wallpapers/moonlit_garden.png", "Cool night · quiet garden"),
     WallpaperChoice("Alpine horizon", "asset:wallpapers/alpine_horizon.png", "Mountain air · anime landscape"),

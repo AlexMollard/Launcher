@@ -21,14 +21,29 @@ class RulesTest {
         val result = Rules.rank((1..3).map(::app), listOf(LaunchRecord("app1", 100_000, 1), LaunchRecord("app2", 90_000, 1), LaunchRecord("app3", 1, 999)), 100_000_000)
         assertTrue(result.indexOf(app(2)) < result.indexOf(app(3)))
     }
-    @Test fun upwardOriginSplitsAppsAndRecents() {
+    @Test fun swipeUpOpensAppsFromEitherHalfBelowTheWeather() {
         assertEquals(Page.Apps, Rules.gesture(80f, 700f, 5f, -180f, 400f, 800f, 24f))
-        assertEquals(Page.Recents, Rules.gesture(320f, 700f, 5f, -180f, 400f, 800f, 24f))
+        assertEquals(Page.Apps, Rules.gesture(320f, 700f, 5f, -180f, 400f, 800f, 24f))
+        assertEquals(Page.Apps, Rules.gesture(200f, 300f, 0f, -180f, 400f, 800f, 24f))
         assertEquals(Page.Space, Rules.gesture(80f, 300f, 180f, 3f, 400f, 800f, 24f))
+    }
+    @Test fun swipeUpOnTheWeatherDoesNothing() {
+        assertNull(Rules.gesture(200f, 100f, 0f, -180f, 400f, 800f, 24f))
     }
     @Test fun drawerDirectionIsKnownBeforeTheFingerIsReleased() {
         assertEquals(Page.Apps, Rules.gesture(80f, 700f, 0f, -16f, 400f, 800f, 24f))
-        assertEquals(Page.Recents, Rules.gesture(320f, 700f, 0f, -16f, 400f, 800f, 24f))
+        assertEquals(Page.Apps, Rules.gesture(320f, 700f, 0f, -16f, 400f, 800f, 24f))
+    }
+    @Test fun nextAfterWrapsAndStartsAtTheFirstForUnknown() {
+        assertEquals("b", Rules.nextAfter(listOf("a", "b"), "a"))
+        assertEquals("a", Rules.nextAfter(listOf("a", "b"), "b"))
+        assertEquals("a", Rules.nextAfter(listOf("a", "b"), "custom"))
+    }
+    @Test fun alarmShowsOnlyWithinADay() {
+        assertTrue(Rules.alarmDue(10_000L + 3_600_000L, 10_000L))
+        assertFalse(Rules.alarmDue(10_000L + 25 * 3_600_000L, 10_000L))
+        assertFalse(Rules.alarmDue(null, 10_000L))
+        assertFalse(Rules.alarmDue(5_000L, 10_000L))
     }
     @Test fun spaceLivesOnTheLeftAndBeginsTrackingEarly() {
         assertEquals(Page.Space, Rules.gesture(80f, 300f, 16f, 0f, 400f, 800f, 24f))

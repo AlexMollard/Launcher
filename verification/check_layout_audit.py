@@ -68,7 +68,7 @@ def portrait(name,font,override=None):
     # Search keeps actual results in the keyboard-constrained viewport.
     tap('Find an app');adb('shell','input','text','Chrome');dump();find('Chrome');shot(name+'-app-search-ime')
     passed(name+' Apps/grid/search with keyboard')
-    home();w,h=size();swipe(int(w*.77),int(h*.82),int(w*.77),int(h*.36));find('Recents');shot(name+'-recents')
+    home();w,h=size();swipe(int(w*.77),int(h*.82),int(w*.77),int(h*.36));swipe(int(w*.8),int(h*.45),int(w*.2),int(h*.45));find('Recents');shot(name+'-recents')
     swipe(int(w*.24),int(h*.45),int(w*.87),int(h*.45));find('Apps')
     home();swipe(int(w*.85),int(h*.45),int(w*.22),int(h*.45));find('Pins');shot(name+'-pins')
     passed(name+' Recents, sideways paging and pinned panel')
@@ -88,7 +88,7 @@ try:
         configure(1);apps();tap('All apps');x1,y1,x2,y2=bounds(find('Camera'))
         x=(x1+x2)//2;y=(y1+y2)//2;adb('shell','input','swipe',str(x),str(y),str(x),str(y),'700');dump();shot('audit-app-actions');find('App info',True)
         tap('Move to group',True);shot('audit-app-group');find('Other',True);tap('Back');tap('Choose dock slot',True);shot('audit-dock-slot-picker');find('Dock slot 5',True);tap('Close menu')
-        home();w,h=size();swipe(int(w*.77),int(h*.82),int(w*.77),int(h*.36));find('Recents');shot('audit-stock-recents');tap('Recents options');shot('audit-recents-options');tap('Close menu')
+        home();w,h=size();swipe(int(w*.77),int(h*.82),int(w*.77),int(h*.36));swipe(int(w*.8),int(h*.45),int(w*.2),int(h*.45));find('Recents');shot('audit-stock-recents');tap('Recents options');shot('audit-recents-options');tap('Close menu')
         home();swipe(int(w*.85),int(h*.45),int(w*.22),int(h*.45));find('Pins');shot('audit-stock-pins');tap('Pinned apps options');shot('audit-pin-options');tap('Close menu')
         space();tap('Your space options');tap('Trams',True);shot('audit-tram-settings');tap('Close menu')
         space();tap('Your space options');tap('Proton',True);shot('audit-proton-options');tap('Close menu')

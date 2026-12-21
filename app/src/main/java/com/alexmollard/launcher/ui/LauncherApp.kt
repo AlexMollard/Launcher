@@ -27,6 +27,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
@@ -64,6 +66,9 @@ import kotlinx.coroutines.withContext
     var settingsStart by remember { mutableStateOf("") }
     var homeMenu by remember { mutableStateOf(false) }
     var editApp by remember { mutableStateOf<AppEntry?>(null) }
+    var dockSlotMenu by remember { mutableStateOf<Int?>(null) }
+    var dockPicker by remember { mutableStateOf<Int?>(null) }
+    var editDock by remember { mutableStateOf(false) }
     var weather by remember { mutableStateOf(activity.content.cachedWeather()) }
     var weatherRequest by remember { mutableIntStateOf(0) }
     var lastWeatherRequest by remember { mutableIntStateOf(0) }
@@ -193,7 +198,10 @@ import kotlinx.coroutines.withContext
                         else if (otherWeather != null) launch(otherWeather)
                         else message("No weather app is installed.")
                     }
-                }, launch) {
+                }, launch, { editApp = it }, { dockSlotMenu = it }, { dockPicker = it }, if (store.doubleTapLock) ({
+                    if (!com.alexmollard.launcher.platform.LockService.lock())
+                        notify("Turn on “Launcher · double tap to lock” in Accessibility to use this.", "Open") { activity.open(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                }) else null) {
                     // Say it once; Settings › Apps & gestures keeps the gesture list after that.
                     val prefs = activity.getPreferences(0)
                     if (!activity.showNotifications() && !prefs.getBoolean("shadeHintSeen", false)) {
@@ -254,16 +262,64 @@ import kotlinx.coroutines.withContext
                 .padding(start = 16.dp, end = 16.dp, bottom = if (drawer.page == null && !settings) 92.dp else 16.dp))
         }
         if (homeMenu) LauncherSheet(onDismissRequest = { homeMenu = false }, title = { Text("Home options") }, text = {
-            MenuAction("Wallpapers & colours", onClick = { settingsStart = "appearance"; settings = true; homeMenu = false },
-                subtitle = "Choose a scene and matching accents", icon = Icons.Outlined.Palette)
-            MenuAction("Add widgets", onClick = { homeMenu = false; navigate(Page.Space); activity.widgets.add() },
-                subtitle = "Put app widgets in Your space", icon = Icons.Outlined.Widgets)
-            MenuAction("Launcher settings", onClick = { settingsStart = ""; settings = true; homeMenu = false }, icon = Icons.Outlined.Settings)
-            MenuLabel("Browse")
-            MenuAction("Apps", onClick = { navigate(Page.Apps); homeMenu = false }, icon = Icons.Outlined.Apps)
-            MenuAction("Recents", onClick = { navigate(Page.Recents); homeMenu = false }, icon = Icons.Outlined.History)
-            MenuAction("Your space", onClick = { navigate(Page.Space); homeMenu = false }, icon = Icons.Outlined.Dashboard)
-            MenuAction("Pinned apps", onClick = { navigate(Page.Pins); homeMenu = false }, icon = Icons.Outlined.PushPin)
+            val tiles: List<Triple<String, String?, Pair<androidx.compose.ui.graphics.vector.ImageVector, () -> Unit>>> = listOf(
+                Triple("Wallpaper & colours", null, Icons.Outlined.Palette to { settingsStart = "appearance"; settings = true; homeMenu = false }),
+                Triple("Add widgets", null, Icons.Outlined.Widgets to { homeMenu = false; navigate(Page.Space); activity.widgets.add() }),
+                Triple("Settings", null, Icons.Outlined.Settings to { settingsStart = ""; settings = true; homeMenu = false }),
+                Triple("Edit dock", null, Icons.Outlined.Dock to { homeMenu = false; editDock = true }),
+                Triple("Icons", if (colourIcons) "Full colour" else "Monochrome", Icons.Outlined.InvertColors to { store.colourIcons = !colourIcons }),
+                Triple("Next wallpaper", wallpaperChoices.firstOrNull { it.uri == wallpaperUri }?.name ?: if (wallpaperUri.isBlank()) "None set" else "Your photo", Icons.Outlined.Wallpaper to {
+                    Rules.nextAfter(wallpaperChoices, wallpaperChoices.firstOrNull { it.uri == wallpaperUri } ?: wallpaperChoices.last())?.let {
+                        store.wallpaperUri = it.uri; store.theme = "wallpaper"
+                    }
+                }),
+            )
+            tiles.chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (title, subtitle, action) -> OptionTile(title, action.first, p, Modifier.weight(1f), subtitle) { action.second() } }
+                }
+            }
+            MenuLabel("Go to")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                listOf(Triple("Apps", Icons.Outlined.Apps, Page.Apps), Triple("Recents", Icons.Outlined.History, Page.Recents),
+                    Triple("Your space", Icons.Outlined.Dashboard, Page.Space), Triple("Pins", Icons.Outlined.PushPin, Page.Pins)).forEach { (label, icon, target) ->
+                    Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable { navigate(target); homeMenu = false }.padding(8.dp),
+                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.ink.copy(alpha = .06f)), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                            Icon(icon, null, Modifier.size(20.dp), tint = p.ink)
+                        }
+                        Text(label, color = p.ink, fontSize = 11.sp)
+                    }
+                }
+            }
+        })
+        val dockIds = remember(revision, installed) { if (store.favouritesConfigured) store.favourites else Rules.favourites(installed, null).map { it.id } }
+        fun setSlot(index: Int, id: String) {
+            store.favourites = if (index < dockIds.size) dockIds.toMutableList().apply { set(index, id) } else dockIds + id
+        }
+        dockSlotMenu?.let { index ->
+            LauncherSheet(onDismissRequest = { dockSlotMenu = null }, title = { Text("Open dock slot") }, text = {
+                MenuAction("Choose an app", onClick = { dockSlotMenu = null; dockPicker = index }, icon = Icons.Outlined.Add)
+                MenuAction("Close the gap", onClick = { store.favourites = dockIds.filterIndexed { i, _ -> i != index }; dockSlotMenu = null },
+                    subtitle = "The dock spreads its other apps out", icon = Icons.Outlined.UnfoldLess, showChevron = false)
+            })
+        }
+        dockPicker?.let { index ->
+            AppPicker(activity, installed.filter { it.id !in dockIds }, p, "Dock slot ${index + 1}", done = { picked ->
+                picked.firstOrNull()?.let { setSlot(index, it) }; dockPicker = null
+            }, dismiss = { dockPicker = null })
+        }
+        if (editDock) LauncherSheet(onDismissRequest = { editDock = false }, title = { Text("Edit dock") }, text = {
+            Text("Hold and drag on Home to reorder.", color = p.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 8.dp, bottom = 8.dp))
+            (0 until Rules.DOCK_CAPACITY).forEach { index ->
+                val app = dockIds.getOrNull(index)?.let { id -> installed.firstOrNull { it.id == id } }
+                MenuAction(app?.label ?: if (index < dockIds.size) "Not installed" else "Empty", onClick = { editDock = false; dockPicker = index },
+                    subtitle = "Slot ${index + 1} · tap to replace", icon = Icons.Outlined.SwapHoriz, showChevron = false, trailing = {
+                        if (index < dockIds.size) IconButton(onClick = { store.favourites = dockIds.filterIndexed { i, _ -> i != index } }) {
+                            Icon(Icons.Outlined.RemoveCircleOutline, "Remove from slot ${index + 1}", tint = p.muted)
+                        }
+                    })
+            }
         })
         editApp?.let { app -> AppActions(activity, installed.firstOrNull { it.id == app.id } ?: app, installed, p, launch, ::notify) { editApp = null } }
     }
