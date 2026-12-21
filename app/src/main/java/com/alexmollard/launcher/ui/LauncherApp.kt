@@ -244,9 +244,14 @@ import kotlinx.coroutines.withContext
                             SpaceScreen(activity, appointment, stories, refreshing, newsStatus.ifBlank { readingStatus }, p, { refreshContent(true) }, { drawer.close() }, { settingsStart = ""; settings = true }, ::message)
                         } else {
                             // Match Home: Apps on the left, Recents on the right; follow the finger.
+                            val tabScope = rememberCoroutineScope()
+                            val selectTab: (Int) -> Unit = { tabScope.launch { pager.animateScrollToPage(it) } }
+                            val settled by remember { derivedStateOf { drawer.progress >= 1f } }
                             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), key = { it }) { index ->
-                                if (index == 1) RecentsScreen(activity, ranked, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, recentsList)
-                                else AppsScreen(activity, installed, loading, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, appsList)
+                                if (index == 1) RecentsScreen(activity, ranked, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, recentsList,
+                                    history, selectTab, ::notify)
+                                else AppsScreen(activity, installed, loading, p, launch, { editApp = it }, { drawer.close() }, { settingsStart = ""; settings = true }, appsList,
+                                    history, settled && current == Page.Apps && pager.currentPage == 0, selectTab, { settingsStart = it; settings = true }, ::message)
                             }
                         }
                     }
@@ -257,8 +262,8 @@ import kotlinx.coroutines.withContext
                 exit = fadeOut(tween(120)) + slideOutVertically(tween(140)) { it / 24 }) {
                 SettingsScreen(activity, p, weather, { weatherRequest++ }, { settings = false }, { refreshContent(true) }, ::message, initialSection = settingsStart, apps = installed)
             }
-            // On Home the dock fills the bottom 84 dp above the nav bar; keep messages clear of it.
-            SnackbarHost(snackbar, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).navigationBarsPadding()
+            // On Home the dock fills the bottom 84 dp above the nav bar; keep messages clear of it, and of the keyboard while typing.
+            SnackbarHost(snackbar, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).navigationBarsPadding().imePadding()
                 .padding(start = 16.dp, end = 16.dp, bottom = if (drawer.page == null && !settings) 92.dp else 16.dp))
         }
         if (homeMenu) LauncherSheet(onDismissRequest = { homeMenu = false }, title = { Text("Home options") }, text = {

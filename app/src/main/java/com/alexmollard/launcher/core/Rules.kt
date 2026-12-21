@@ -60,6 +60,24 @@ object Rules {
         return null
     }
     const val HOME_TOP_ZONE_DP = 160f
+    private const val DAY = 24 * 60 * 60_000L
+    fun recentlyInstalled(apps: List<AppEntry>, now: Long): List<AppEntry> =
+        apps.filter { it.installedAt in (now - 7 * DAY + 1)..now }.sortedByDescending { it.installedAt }
+    /** Recents filter windows: today is since local midnight, a week is the last seven days. */
+    fun usedWithin(records: List<LaunchRecord>, window: String, now: Long, midnight: Long): Set<String> = when (window) {
+        "today" -> records.filter { it.lastUsed >= midnight }
+        "week" -> records.filter { it.lastUsed >= now - 7 * DAY }
+        else -> records
+    }.map { it.appId }.toSet()
+    fun ago(then: Long, now: Long): String {
+        val minutes = ((now - then) / 60_000L).coerceAtLeast(0)
+        return when {
+            minutes < 1 -> "just now"
+            minutes < 60 -> "${minutes}m ago"
+            minutes < 24 * 60 -> "${minutes / 60}h ago"
+            else -> "${minutes / (24 * 60)}d ago"
+        }
+    }
     fun <T> nextAfter(items: List<T>, current: T): T? =
         if (items.isEmpty()) null else items[(items.indexOf(current) + 1).mod(items.size)]
     /** Shows the alarm only when it rings within a day, so Home never advertises next week's alarm. */

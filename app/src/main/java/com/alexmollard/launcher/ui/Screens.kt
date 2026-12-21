@@ -6,6 +6,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.customActions
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -132,36 +135,84 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     }
 }
 
-@Composable fun AppsScreen(activity: MainActivity, apps: List<AppEntry>, loading: Boolean, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit, listState: LazyListState = rememberLazyListState()) {
+/** Apps · Recents switch shared by both drawer pages; swiping sideways still works too. */
+@Composable fun DrawerTabs(selected: Int, p: Palette, select: (Int) -> Unit) {
+    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf("Apps", "Recents").forEachIndexed { index, label ->
+            val on = index == selected
+            Text(label, Modifier.clip(RoundedCornerShape(50)).background(if (on) p.accent.copy(alpha = .18f) else p.ink.copy(alpha = .05f))
+                .clickable(enabled = !on, role = androidx.compose.ui.semantics.Role.Tab) { select(index) }.padding(horizontal = 14.dp, vertical = 7.dp)
+                .semantics { this.selected = on }, color = if (on) p.accent else p.muted, fontSize = 13.sp)
+        }
+    }
+}
+
+@Composable fun AppsScreen(activity: MainActivity, apps: List<AppEntry>, loading: Boolean, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit,
+    listState: LazyListState = rememberLazyListState(), history: List<com.alexmollard.launcher.core.LaunchRecord> = emptyList(), autoFocus: Boolean = false,
+    selectTab: (Int) -> Unit = {}, openSettings: (String) -> Unit = {}, message: (String) -> Unit = {}) {
     val revision by activity.store.revision.collectAsState()
     val overrides = remember(revision) { activity.store.groupOverrides }
     val compactGroups = remember(revision) { activity.store.compactGroups }
+    val hidden = remember(revision) { activity.store.hiddenApps }
+    val sort = remember(revision) { activity.store.appsSort }
     var query by rememberSaveable { mutableStateOf("") }
-    var all by rememberSaveable { mutableStateOf(false) }
+    var showHidden by rememberSaveable { mutableStateOf(false) }
     val groups = listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tools", "Other")
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    // Leaving the Apps page (to Recents, or closing) must take the keyboard with it.
+    LaunchedEffect(autoFocus) { if (autoFocus && activity.store.searchKeyboard) runCatching { focus.requestFocus() } else if (!autoFocus) focusManager.clearFocus() }
+    val extras = rememberSearchExtras(activity, query)
     BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(horizontal = 22.dp)) {
         val gridColumns = LayoutRules.appColumns(maxWidth.value, LocalDensity.current.fontScale)
-        val filtered = remember(apps, query) { apps.filter { it.label.contains(query, true) || it.packageName.contains(query, true) } }
+        val browsing = remember(apps, hidden) { apps.filterNot { it.id in hidden } }
+        // Search looks through hidden apps too; browsing does not.
+        val filtered = remember(apps, browsing, query) {
+            if (query.isBlank()) browsing else apps.filter { it.label.contains(query.trim(), true) || it.originalLabel.contains(query.trim(), true) || it.packageName.contains(query.trim(), true) }
+                .sortedWith(compareBy<AppEntry> { !it.label.startsWith(query.trim(), true) }.thenBy { it.label.lowercase() })
+        }
+        val calc = remember(query) { com.alexmollard.launcher.core.Calc.evaluate(query) }
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
-            item(key = "apps-header") { PageHeader("Apps", p, back, settings) }
-            item(key = "apps-search") {
-                TextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 14.dp), singleLine = true,
-                    placeholder = { Text("Find an app", fontSize = 14.sp) }, leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) },
+            item(key = "apps-header") { PageHeader("Apps", p, back, settings); DrawerTabs(0, p, selectTab) }
+            stickyHeader(key = "apps-search") {
+                TextField(query, { query = it.take(100) }, Modifier.fillMaxWidth().background(p.surface.copy(alpha = .96f)).padding(top = 14.dp, bottom = 6.dp).focusRequester(focus), singleLine = true,
+                    placeholder = { Text("Search apps, settings, contacts, sums", fontSize = 14.sp) }, leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) },
+                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, "Clear search", Modifier.size(18.dp)) } },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Go),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onGo = {
+                        if (calc != null) { val text = com.alexmollard.launcher.core.Calc.format(calc); copyResult(activity, text); message("Copied $text") }
+                        else filtered.firstOrNull()?.let(launch)
+                    }),
                     shape = RoundedCornerShape(6.dp), colors = TextFieldDefaults.colors(focusedContainerColor = p.ink.copy(alpha = .07f),
                         unfocusedContainerColor = p.ink.copy(alpha = .04f), focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
                         unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent))
             }
-            item(key = "apps-view-mode") {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { all = !all }) { Text(if (all) "Grouped apps" else "All apps") }
+            if (query.isBlank()) item(key = "apps-view-mode") {
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
+                    listOf("groups" to "Groups", "az" to "A–Z", "used" to "Most used").forEach { (key, label) ->
+                        Text(label, Modifier.clip(RoundedCornerShape(50)).clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { activity.store.appsSort = key }
+                            .padding(horizontal = 10.dp, vertical = 6.dp).semantics { selected = sort == key }, color = if (sort == key) p.accent else p.muted, fontSize = 12.sp)
+                    }
                 }
             }
             if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-            if (!loading && filtered.isEmpty()) item { QuietMessage(if (query.isBlank()) "No launchable apps found." else "No apps match “$query”.", p) }
-            if (all || query.isNotBlank()) {
-                items(filtered.sortedBy { it.label.lowercase() }.chunked(gridColumns)) { row -> AppRow(activity, row, p, launch, edit, gridColumns) }
+            if (!loading && filtered.isEmpty() && query.isBlank()) item { QuietMessage("No launchable apps found.", p) }
+            if (query.isNotBlank()) {
+                if (filtered.isNotEmpty()) items(filtered.take(gridColumns * 2).chunked(gridColumns)) { row -> AppRow(activity, row, p, launch, edit, gridColumns) }
+                else if (calc == null) item { QuietMessage("No apps match “${query.trim()}”.", p) }
+                searchResults(activity, query, extras, apps, p, openSettings, message)
+            } else if (sort != "groups") {
+                val counts = history.associate { it.appId to it.count }
+                val ordered = if (sort == "used") filtered.sortedWith(compareByDescending<AppEntry> { counts[it.id] ?: 0 }.thenBy { it.label.lowercase() })
+                    else filtered.sortedBy { it.label.lowercase() }
+                items(ordered.chunked(gridColumns)) { row -> AppRow(activity, row, p, launch, edit, gridColumns) }
             } else {
+                val fresh = Rules.recentlyInstalled(filtered, System.currentTimeMillis()).take(gridColumns)
+                if (fresh.isNotEmpty()) {
+                    item(key = "heading:new") { Text("NEW · LAST 7 DAYS", Modifier.fillMaxWidth().heightIn(min = 44.dp).wrapContentHeight(), color = p.accent, fontSize = 10.sp, letterSpacing = 1.4.sp) }
+                    item(key = "row:new") { AppRow(activity, fresh, p, launch, edit, gridColumns) }
+                }
                 val populated = groups.map { group -> group to filtered.filter { (overrides[it.id] ?: it.group) == group } }.filter { it.second.isNotEmpty() }
                 val fullWidth = populated.filter { it.second.size > 2 }.map { listOf(it) }
                 val sections = if (gridColumns == 4) fullWidth.take(1) + populated.filter { it.second.size <= 2 }.chunked(2) + fullWidth.drop(1)
@@ -196,6 +247,18 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                     }
                 }
             }
+            val hiddenApps = apps.filter { it.id in hidden }
+            if (query.isBlank() && hiddenApps.isNotEmpty()) {
+                item(key = "hidden-toggle") {
+                    TextButton(onClick = { showHidden = !showHidden }, Modifier.padding(top = 8.dp)) {
+                        Icon(Icons.Outlined.VisibilityOff, null, Modifier.size(16.dp), tint = p.muted)
+                        Text(if (showHidden) "  Hide ${hiddenApps.size} hidden apps" else "  ${hiddenApps.size} hidden apps · show", color = p.muted, fontSize = 12.sp)
+                    }
+                }
+                if (showHidden) items(hiddenApps.chunked(gridColumns), key = { "hidden:" + it.first().id }) { row ->
+                    Box(Modifier.graphicsLayer { alpha = .6f }) { AppRow(activity, row, p, launch, edit, gridColumns) }
+                }
+            }
         }
     }
 }
@@ -207,31 +270,73 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     }
 }
 
-@Composable fun RecentsScreen(activity: MainActivity, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit, listState: LazyListState = rememberLazyListState()) {
+@Composable fun RecentsScreen(activity: MainActivity, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, edit: (AppEntry) -> Unit, back: () -> Unit, settings: () -> Unit,
+    listState: LazyListState = rememberLazyListState(), history: List<com.alexmollard.launcher.core.LaunchRecord> = emptyList(), selectTab: (Int) -> Unit = {},
+    notify: (String, String?, (() -> Unit)?) -> Unit = { _, _, _ -> }) {
     val revision by activity.store.revision.collectAsState()
     val cards = remember(revision) { activity.store.recentCards }
+    val window = remember(revision) { activity.store.recentsWindow }
     var options by remember { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val visible = if (expanded) apps else apps.take(12)
+    val now = remember(revision) { System.currentTimeMillis() }
+    val midnight = remember(now) { java.time.LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() }
+    val inWindow = remember(history, window, now) { Rules.usedWithin(history, window, now, midnight) }
+    val windowed = apps.filter { it.id in inWindow }
+    val visible = if (expanded) windowed else windowed.take(12)
+    val lastUsed = remember(history) { history.associate { it.appId to it.lastUsed } }
+    var screenTime by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
+    LaunchedEffect(revision) { screenTime = activity.apps.screenTime(midnight) }
+    val usageAccess = remember(revision, activity.refreshTick.intValue) { activity.apps.hasUsageAccess() }
+    fun forget(app: AppEntry) {
+        val record = activity.store.forget(app.id) ?: return
+        notify("${app.label} removed from Recents.", "Undo") { activity.store.unforget(record) }
+    }
     BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(horizontal = 22.dp)) {
         val gridColumns = LayoutRules.appColumns(maxWidth.value, LocalDensity.current.fontScale)
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
-            item(key = "recents-header") { PageHeader("Recents", p, back, { options = true }, menuLabel = "Recents options") }
+            item(key = "recents-header") { PageHeader("Recents", p, back, { options = true }, menuLabel = "Recents options"); DrawerTabs(1, p, selectTab) }
             item(key = "recents-subtitle") {
-                Text("Recently opened", Modifier.padding(top = 6.dp, bottom = 22.dp), color = p.muted, fontSize = 11.sp)
+                Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("today" to "Today", "week" to "This week", "all" to "All").forEach { (key, label) ->
+                        Text(label, Modifier.clip(RoundedCornerShape(50)).clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { activity.store.recentsWindow = key }
+                            .padding(horizontal = 10.dp, vertical = 6.dp).semantics { selected = window == key }, color = if (window == key) p.accent else p.muted, fontSize = 12.sp)
+                    }
+                }
             }
-            if (apps.isEmpty()) item { QuietMessage("Nothing recently opened.", p) }
+            if (windowed.isEmpty()) item {
+                QuietMessage(when {
+                    apps.isEmpty() && !usageAccess -> "Apps you open from Launcher show up here. Allow Usage access to include apps opened elsewhere too."
+                    apps.isEmpty() -> "Nothing opened yet."
+                    else -> "Nothing opened ${if (window == "today") "today" else "this week"}."
+                }, p)
+                if (!usageAccess) Button(onClick = activity::requestUsageAccess) { Text("Allow Usage access") }
+            }
             if (cards) items(visible, key = { it.id }) { app ->
-                Row(Modifier.animateItem().fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(12.dp)).background(p.ink.copy(alpha = .05f)).clickable { launch(app) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AppTile(activity, app, p, false, Modifier.width(48.dp), { launch(app) }, { edit(app) })
-                    Text(app.label, Modifier.weight(1f).padding(start = 12.dp), color = p.ink)
-                    IconButton(onClick = { edit(app) }) { Icon(Icons.Outlined.MoreHoriz, "Options for ${app.label}", tint = p.muted) }
+                val dismiss = rememberSwipeToDismissBoxState()
+                LaunchedEffect(dismiss.currentValue) { if (dismiss.currentValue != SwipeToDismissBoxValue.Settled) { forget(app); dismiss.snapTo(SwipeToDismissBoxValue.Settled) } }
+                SwipeToDismissBox(dismiss, modifier = Modifier.animateItem().padding(bottom = 12.dp), enableDismissFromStartToEnd = false, backgroundContent = {
+                    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(p.accent.copy(alpha = .14f)).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterEnd) {
+                        Text("Forget", color = p.accent, fontSize = 12.sp)
+                    }
+                }) {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.surface.copy(alpha = .9f)).background(p.ink.copy(alpha = .05f)).clickable { launch(app) }
+                        .semantics { customActions = listOf(androidx.compose.ui.semantics.CustomAccessibilityAction("Remove from Recents") { forget(app); true }) }
+                        .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        AppTile(activity, app, p, false, Modifier.width(48.dp), { launch(app) }, { edit(app) })
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(app.label, color = p.ink)
+                            val used = lastUsed[app.id]?.let { Rules.ago(it, now) }
+                            val time = screenTime[app.packageName]?.let { ms -> " · ${if (ms >= 3_600_000) "${ms / 3_600_000}h ${(ms / 60_000) % 60}m" else "${(ms / 60_000).coerceAtLeast(1)}m"} today" }.orEmpty()
+                            if (used != null) Text(used + time, color = p.muted, fontSize = 11.sp)
+                        }
+                        IconButton(onClick = { edit(app) }) { Icon(Icons.Outlined.MoreHoriz, "Options for ${app.label}", tint = p.muted) }
+                    }
                 }
             } else items(visible.chunked(gridColumns), key = { row -> row.first().id }) { row ->
                 Box(Modifier.animateItem().padding(bottom = 18.dp)) { AppRow(activity, row, p, launch, edit, gridColumns) }
             }
-            if (apps.size > 12) item {
+            if (windowed.size > 12) item {
                 TextButton(onClick = { expanded = !expanded }) {
                     Text(if (expanded) "Show less" else "Show more history", color = p.muted, fontSize = 12.sp)
                 }
@@ -240,7 +345,8 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         }
     }
     if (options) LauncherSheet(onDismissRequest = { options = false }, title = { Text("Recents") }, text = {
-        MenuAction(if (cards) "Use app icons" else "Use larger app view", onClick = { activity.store.recentCards = !cards; options = false }, icon = Icons.Outlined.GridView, showChevron = false)
+        MenuAction(if (cards) "Use app icons" else "Use list with times", onClick = { activity.store.recentCards = !cards; options = false },
+            subtitle = if (cards) null else "Shows when you last opened each app; swipe a row to forget it", icon = Icons.Outlined.GridView, showChevron = false)
         if (!activity.apps.hasUsageAccess()) MenuAction("Include apps opened elsewhere", onClick = { options = false; activity.requestUsageAccess() }, icon = Icons.Outlined.History)
         MenuAction("Launcher settings", onClick = { options = false; settings() }, icon = Icons.Outlined.Settings)
     })

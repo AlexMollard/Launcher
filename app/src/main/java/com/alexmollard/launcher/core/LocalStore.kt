@@ -97,6 +97,14 @@ class LocalStore(context: Context) {
     var pinsIconsOnly: Boolean
         get() = flag("pinsIconsOnly", false)
         set(value) = setFlag("pinsIconsOnly", value)
+    /** "groups", "az" or "used". */
+    var appsSort: String
+        get() = string("appsSort", "groups").takeIf { it in setOf("groups", "az", "used") } ?: "groups"
+        set(value) = put("appsSort", value)
+    /** "today", "week" or "all". */
+    var recentsWindow: String
+        get() = string("recentsWindow", "all").takeIf { it in setOf("today", "week", "all") } ?: "all"
+        set(value) = put("recentsWindow", value)
     var searchKeyboard: Boolean
         get() = flag("searchKeyboard", true)
         set(value) = setFlag("searchKeyboard", value)

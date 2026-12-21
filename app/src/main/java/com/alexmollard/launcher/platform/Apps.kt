@@ -73,6 +73,25 @@ class Apps(context: Context) {
         launcher.getShortcuts(query, profile).orEmpty().filter { it.isEnabled }.sortedWith(compareBy<ShortcutInfo> { it.isDynamic }.thenBy { it.rank }).take(4)
     }.getOrDefault(emptyList())
 
+    /** Every app's shortcuts for search; empty unless Launcher is the default home app. */
+    suspend fun allShortcuts(): List<ShortcutInfo> = withContext(Dispatchers.IO) {
+        runCatching {
+            if (!launcher.hasShortcutHostPermission()) return@withContext emptyList()
+            val query = LauncherApps.ShortcutQuery()
+                .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST)
+            launcher.getShortcuts(query, profile).orEmpty().filter { it.isEnabled }
+        }.getOrDefault(emptyList())
+    }
+
+    /** Foreground time per package since [since]; empty without Usage access. */
+    suspend fun screenTime(since: Long): Map<String, Long> = withContext(Dispatchers.IO) {
+        if (!hasUsageAccess()) return@withContext emptyMap()
+        runCatching {
+            appContext.getSystemService(UsageStatsManager::class.java).queryAndAggregateUsageStats(since, System.currentTimeMillis())
+                .mapValues { it.value.totalTimeInForeground }.filterValues { it > 0 }
+        }.getOrDefault(emptyMap())
+    }
+
     fun startShortcut(shortcut: ShortcutInfo): Boolean = runCatching { launcher.startShortcut(shortcut, null, null); true }.getOrDefault(false)
 
     fun isSystemApp(app: AppEntry): Boolean = runCatching {
