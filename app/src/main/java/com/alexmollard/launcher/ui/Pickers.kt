@@ -15,6 +15,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.material.icons.outlined.DragIndicator
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -56,6 +63,51 @@ import com.alexmollard.launcher.core.AppEntry
         }
     }, confirmButton = if (multi) ({ Button(onClick = { done(chosen) }) { Text("Done") } }) else null,
         dismissButton = { TextButton(onClick = dismiss) { Text("Cancel") } })
+}
+
+/**
+ * Fixed-height rows reordered by holding the handle and dragging; the new order is saved once, on release.
+ * Each row also offers Move up / Move down to accessibility services.
+ */
+@Composable fun ReorderColumn(ids: List<String>, p: Palette, rowHeight: androidx.compose.ui.unit.Dp = 52.dp, commit: (List<String>) -> Unit,
+    row: @Composable RowScope.(String) -> Unit) {
+    var order by remember(ids) { mutableStateOf(ids) }
+    var dragged by remember { mutableStateOf<String?>(null) }
+    var offset by remember { mutableFloatStateOf(0f) }
+    val heightPx = with(androidx.compose.ui.platform.LocalDensity.current) { rowHeight.toPx() }
+    Column(Modifier.fillMaxWidth()) {
+        order.forEachIndexed { index, id ->
+            androidx.compose.runtime.key(id) {
+                val moving = dragged == id
+                Row(Modifier.fillMaxWidth().height(rowHeight).zIndex(if (moving) 1f else 0f)
+                    .graphicsLayer { translationY = if (moving) offset else 0f; shadowElevation = if (moving) 8f else 0f }
+                    .background(if (moving) p.surface else androidx.compose.ui.graphics.Color.Transparent)
+                    .semantics {
+                        customActions = listOfNotNull(
+                            if (index > 0) androidx.compose.ui.semantics.CustomAccessibilityAction("Move up") { commit(order.toMutableList().apply { add(index - 1, removeAt(index)) }); true } else null,
+                            if (index < order.lastIndex) androidx.compose.ui.semantics.CustomAccessibilityAction("Move down") { commit(order.toMutableList().apply { add(index + 1, removeAt(index)) }); true } else null,
+                        )
+                    }, verticalAlignment = Alignment.CenterVertically) {
+                    // Keyed on the row only: restarting on every swap would cancel the drag mid-gesture.
+                    Icon(Icons.Outlined.DragIndicator, "Hold and drag to reorder", Modifier.size(40.dp).padding(8.dp).pointerInput(id, ids) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { dragged = id; offset = 0f },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                offset += amount.y
+                                val from = order.indexOf(id)
+                                val to = (from + (offset / heightPx).toInt()).coerceIn(order.indices)
+                                if (to != from) { order = order.toMutableList().apply { add(to, removeAt(from)) }; offset -= (to - from) * heightPx }
+                            },
+                            onDragEnd = { dragged = null; offset = 0f; if (order != ids) commit(order) },
+                            onDragCancel = { dragged = null; offset = 0f; order = ids },
+                        )
+                    }, tint = p.muted)
+                    row(id)
+                }
+            }
+        }
+    }
 }
 
 /** A square shortcut in option sheets, with an optional one-line current value. */

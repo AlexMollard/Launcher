@@ -59,20 +59,34 @@ class ContentRepository(context: Context) {
 
     suspend fun loadWeather(city: City): Weather = withContext(Dispatchers.IO) {
         require(city.latitude.isFinite() && city.latitude in -90.0..90.0 && city.longitude.isFinite() && city.longitude in -180.0..180.0)
-        val response = JSONObject(fetch("https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,weather_code&daily=uv_index_max&timezone=auto&forecast_days=1&timeformat=unixtime"))
+        val response = JSONObject(fetch("https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,weather_code&daily=uv_index_max&hourly=temperature_2m,weather_code&forecast_hours=7&timezone=auto&forecast_days=1&timeformat=unixtime"))
         val current = response.getJSONObject("current")
         val temperature = current.getDouble("temperature_2m")
         require(temperature.isFinite())
         val result = Weather(city, temperature, weatherDescription(current.getInt("weather_code")), System.currentTimeMillis(),
-            response.optJSONObject("daily")?.optJSONArray("uv_index_max")?.optDouble(0)?.takeIf { it.isFinite() && it >= 0 })
-        cache.edit().putString("weather", JSONObject().put("name", city.name).put("lat", city.latitude).put("lon", city.longitude).put("temp", temperature).put("description", result.description).put("fetched", result.fetchedAt).put("uv", result.uvMax ?: JSONObject.NULL).toString()).apply()
+            response.optJSONObject("daily")?.optJSONArray("uv_index_max")?.optDouble(0)?.takeIf { it.isFinite() && it >= 0 },
+            hours(response.optJSONObject("hourly")))
+        val hoursJson = JSONArray().also { a -> result.hours.forEach { a.put(JSONObject().put("at", it.at).put("t", it.temperature).put("c", it.code)) } }
+        cache.edit().putString("weather", JSONObject().put("name", city.name).put("lat", city.latitude).put("lon", city.longitude).put("temp", temperature).put("description", result.description).put("fetched", result.fetchedAt).put("uv", result.uvMax ?: JSONObject.NULL).put("hours", hoursJson).toString()).apply()
         result
+    }
+
+    /** Open-Meteo hourly arrays (unix seconds) to forecasts; drops any hour with a missing or non-finite value. */
+    private fun hours(hourly: JSONObject?): List<HourForecast> {
+        val times = hourly?.optJSONArray("time") ?: return emptyList()
+        val temps = hourly.optJSONArray("temperature_2m") ?: return emptyList()
+        val codes = hourly.optJSONArray("weather_code") ?: return emptyList()
+        return (0 until minOf(times.length(), temps.length(), codes.length())).mapNotNull { i ->
+            val t = temps.optDouble(i)
+            if (times.isNull(i) || temps.isNull(i) || !t.isFinite()) null else HourForecast(times.optLong(i) * 1000, t, codes.optInt(i, -1))
+        }
     }
 
     fun cachedWeather(): Weather? = runCatching {
         val item = JSONObject(cache.getString("weather", null) ?: return null)
         if (!item.has("uv")) return null
-        Weather(City(item.getString("name"), item.getDouble("lat"), item.getDouble("lon")), item.getDouble("temp"), item.getString("description"), item.getLong("fetched"), item.optDouble("uv").takeIf { it.isFinite() && it >= 0 })
+        val hours = item.optJSONArray("hours")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { h -> HourForecast(h.getLong("at"), h.getDouble("t"), h.getInt("c")) } } }.orEmpty()
+        Weather(City(item.getString("name"), item.getDouble("lat"), item.getDouble("lon")), item.getDouble("temp"), item.getString("description"), item.getLong("fetched"), item.optDouble("uv").takeIf { it.isFinite() && it >= 0 }, hours)
     }.getOrNull()
 
     fun cachedStories(): List<Story> = decodeStories(cache.getString("edition", null))

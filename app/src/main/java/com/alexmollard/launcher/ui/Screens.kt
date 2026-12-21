@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -353,7 +354,9 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
 
 }
 
-@Composable fun SpaceScreen(activity: MainActivity, appointment: CalendarEntry?, stories: List<Story>, refreshing: Boolean, newsStatus: String, p: Palette, refresh: () -> Unit, back: () -> Unit, settings: () -> Unit, message: (String) -> Unit) {
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable fun SpaceScreen(activity: MainActivity, appointment: CalendarEntry?, stories: List<Story>, refreshing: Boolean, newsStatus: String, p: Palette, refresh: () -> Unit, back: () -> Unit, settings: () -> Unit, message: (String) -> Unit,
+    weather: com.alexmollard.launcher.content.Weather? = null, chooseCity: () -> Unit = {}, openSettings: (String) -> Unit = {}) {
     val releaseState = com.alexmollard.launcher.releases.rememberReleaseState(activity)
     val revision by activity.store.revision.collectAsState()
     val tasks = remember(revision) { activity.store.tasks() }
@@ -365,7 +368,6 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     val hostedWidgets by activity.widgets.widgets.collectAsState()
     val mailConnected by com.alexmollard.launcher.proton.ProtonAlerts.connected.collectAsState()
     val mailAlerts by com.alexmollard.launcher.proton.ProtonAlerts.alerts.collectAsState()
-    var layoutOptions by remember { mutableStateOf(false) }
     var tramOptions by remember { mutableStateOf(false) }
     val hasCalendar = activity.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) == android.content.pm.PackageManager.PERMISSION_GRANTED
     var options by remember { mutableStateOf(false) }
@@ -374,15 +376,61 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     var editingTask by remember { mutableStateOf<TaskItem?>(null) }
     var newTask by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    var quickTask by rememberSaveable { mutableStateOf("") }
+    val empty = tramStops.isEmpty() && appointment == null && tasks.isEmpty() && hostedWidgets.isEmpty()
+    PullToRefreshBox(refreshing, onRefresh = refresh, modifier = Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding(), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Text(java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM")).uppercase(), color = p.muted, fontSize = 10.sp, letterSpacing = 2.sp)
             PageHeader("Your space", p, back, { options = true }, menuLabel = "Your space options") {
                 if (editing) IconButton(onClick = { editing = false }) { Icon(Icons.Outlined.Check, "Done editing", tint = p.accent) }
             }
         }
+        if (editing) item(key = "arrange") {
+            Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).background(p.ink.copy(alpha = .05f)).padding(vertical = 6.dp)) {
+                Text("ARRANGE · hold ⠿ and drag; switch off what you don't need", Modifier.padding(start = 14.dp, top = 6.dp, bottom = 4.dp), color = p.muted, fontSize = 10.sp, letterSpacing = 1.sp)
+                ReorderColumn(sectionOrder, p, commit = { activity.store.spaceOrder = it }) { id ->
+                    val section = com.alexmollard.launcher.core.SpaceSection.entries.first { it.id == id }
+                    val shown = id !in hiddenSections
+                    Text(section.label, Modifier.weight(1f), color = if (shown) p.ink else p.muted, fontSize = 15.sp)
+                    Switch(shown, { activity.store.hiddenSpaceSections = if (it) hiddenSections - id else hiddenSections + id }, Modifier.padding(end = 8.dp))
+                }
+            }
+        }
+        if (empty && !editing) item(key = "setup") {
+            Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(14.dp)).background(p.accent.copy(alpha = .08f)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Make this space yours", color = p.ink, fontFamily = FontFamily.Serif, fontSize = 20.sp)
+                Text("Add the things you check every day. Each one can be moved or switched off later.", color = p.muted, fontSize = 13.sp, lineHeight = 19.sp)
+                listOf(
+                    Triple("Task", Icons.Outlined.Checklist) { newTask = true; text = "" },
+                    Triple("Tram stop", Icons.Outlined.Tram) { tramOptions = true },
+                    Triple("Calendar", Icons.Outlined.CalendarMonth) { if (!hasCalendar) activity.requestCalendar() else activity.store.hiddenSpaceSections -= "calendar" },
+                    Triple("Widget", Icons.Outlined.Widgets) { activity.widgets.add() },
+                ).chunked(2).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { (label, icon, action) -> OutlinedButton(onClick = action, Modifier.weight(1f)) { Icon(icon, null, Modifier.size(16.dp)); Text("  $label", maxLines = 1) } }
+                    }
+                }
+            }
+        }
         visibleSections.forEach { id ->
             when (id) {
+                "hours" -> if (weather != null && weather.hours.isNotEmpty() && !editing) item(key = "hours") {
+                    Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                        Text("NEXT HOURS · ${weather.city.name.substringBefore(',').uppercase()}", color = p.accent, fontSize = 10.sp, letterSpacing = 1.sp)
+                        Row(Modifier.fillMaxWidth().padding(top = 8.dp).clickable(onClickLabel = "Change city", onClick = chooseCity), horizontalArrangement = Arrangement.SpaceBetween) {
+                            weather.hours.filter { it.at >= System.currentTimeMillis() - 3_600_000 }.take(6).forEachIndexed { index, hour ->
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(if (index == 0) "Now" else Instant.ofEpochMilli(hour.at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH")), color = p.muted, fontSize = 11.sp)
+                                    Icon(weatherIcon(hour.code), null, Modifier.size(20.dp), tint = p.ink)
+                                    Text("${hour.temperature.toInt()}°", color = p.ink, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+                } else if (weather == null && editing) item(key = "hours") {
+                    TextButton(onClick = chooseCity, Modifier.padding(top = 12.dp)) { Text("Choose a city for Next hours") }
+                }
                 "tram" -> if (tramStops.isNotEmpty()) item(key = "tram") {
                     Box(Modifier.padding(top = 8.dp)) { com.alexmollard.launcher.tram.TramCard(activity, tramState, p) }
                 }
@@ -421,6 +469,17 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                                     if (editing) IconButton(onClick = { editingTask = task; text = task.text }) { Icon(Icons.Outlined.MoreHoriz, "Edit ${task.text}", tint = p.muted, modifier = Modifier.size(18.dp)) }
                                 }
                             }
+                            fun addQuick() { if (quickTask.isNotBlank()) { activity.store.addTask(quickTask.trim()); quickTask = "" } }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Outlined.Add, null, Modifier.padding(horizontal = 12.dp).size(20.dp), tint = p.muted)
+                                androidx.compose.foundation.text.BasicTextField(quickTask, { if (it.length <= 300) quickTask = it }, Modifier.weight(1f).padding(vertical = 10.dp),
+                                    singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = p.ink, fontSize = 14.sp),
+                                    cursorBrush = androidx.compose.ui.graphics.SolidColor(p.accent),
+                                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { addQuick() }),
+                                    decorationBox = { inner -> Box { if (quickTask.isEmpty()) Text("Add a task", color = p.muted, fontSize = 14.sp); inner() } })
+                                if (quickTask.isNotBlank()) TextButton(onClick = ::addQuick) { Text("Add") }
+                            }
                         }
                     }
                 }
@@ -441,10 +500,13 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                     item(key = "news-heading") {
                         Row(Modifier.padding(top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 27.sp)
-
+                            IconButton(onClick = refresh, enabled = !refreshing) { Icon(Icons.Outlined.Refresh, "Refresh stories", tint = p.muted, modifier = Modifier.size(20.dp)) }
                         }
                         if (refreshing) LinearProgressIndicator(Modifier.fillMaxWidth(), color = p.accent)
-                        if (newsStatus.isNotBlank()) QuietMessage(newsStatus, p)
+                        if (newsStatus.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f)) { QuietMessage(newsStatus, p) }
+                            if (!refreshing) TextButton(onClick = refresh) { Text("Try again") }
+                        }
                     }
                     items(stories, key = { "news:${it.id}" }) { story -> StoryRow(activity, story, p, message) }
                     if (stories.isNotEmpty()) item(key = "news-end") {
@@ -454,19 +516,34 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             }
         }
     }
-    if (layoutOptions) SpaceSectionSettings(activity.store) { layoutOptions = false }
+    }
     if (tramOptions) com.alexmollard.launcher.tram.TramSettings(activity, tramState, p) { tramOptions = false }
     com.alexmollard.launcher.widgets.WidgetPicker(activity.widgets)
     if (protonOptions) com.alexmollard.launcher.proton.ProtonOptions(activity, p) { protonOptions = false }
     if (options) LauncherSheet(onDismissRequest = { options = false }, title = { Text("Your space") }, text = {
-        MenuAction("Arrange sections", onClick = { options = false; layoutOptions = true }, icon = Icons.Outlined.Dashboard)
-        MenuAction("Trams", onClick = { options = false; tramOptions = true }, icon = Icons.Outlined.Tram)
-        MenuAction(if (editing) "Finish editing" else "Edit Your space", onClick = { editing = !editing; options = false }, icon = Icons.Outlined.Edit, showChevron = false)
-        MenuAction("Add a task", onClick = { options = false; newTask = true; text = "" }, icon = Icons.Outlined.Add)
-        MenuAction("Add app widgets", onClick = { options = false; activity.widgets.add() }, icon = Icons.Outlined.Widgets)
-        MenuAction("Proton", onClick = { options = false; protonOptions = true }, icon = Icons.Outlined.MailOutline)
-        if (!hasCalendar) MenuAction("Connect calendar", onClick = { options = false; activity.requestCalendar() }, icon = Icons.Outlined.CalendarMonth)
-        MenuAction("Refresh stories", onClick = { options = false; refresh() }, enabled = !refreshing, icon = Icons.Outlined.Refresh, showChevron = false)
+        // A tile disappears once there is nothing left for it to add.
+        val tiles = listOfNotNull(
+            Triple("Task", Icons.Outlined.Checklist) { options = false; newTask = true; text = "" },
+            Triple(if (tramStops.isEmpty()) "Tram stop" else "Tram stops", Icons.Outlined.Tram) { options = false; tramOptions = true },
+            if (hasCalendar && "calendar" !in hiddenSections) null else Triple("Calendar", Icons.Outlined.CalendarMonth) {
+                options = false; activity.store.hiddenSpaceSections -= "calendar"; if (!hasCalendar) activity.requestCalendar()
+            },
+            Triple("Widget", Icons.Outlined.Widgets) { options = false; activity.widgets.add() },
+            if (weather != null && "hours" !in hiddenSections) null else Triple("Next hours", Icons.Outlined.WbSunny) {
+                options = false; activity.store.hiddenSpaceSections -= "hours"; if (weather == null) chooseCity()
+            },
+            Triple("Reading source", Icons.Outlined.Article) { options = false; openSettings("reading") },
+        )
+        MenuLabel("Add")
+        tiles.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (label, icon, action) -> OptionTile(label, icon, p, Modifier.weight(1f)) { action() } }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+        MenuAction(if (editing) "Finish editing" else "Edit and arrange", onClick = { editing = !editing; options = false },
+            subtitle = "Reorder sections, switch them off, change widgets", icon = Icons.Outlined.Edit, showChevron = false)
+        MenuAction("Proton Mail alerts", onClick = { options = false; protonOptions = true }, icon = Icons.Outlined.MailOutline)
         MenuAction("Sources, saved stories & settings", onClick = { options = false; settings() }, icon = Icons.Outlined.Settings)
     })
     if (newTask || editingTask != null) LauncherSheet(onDismissRequest = { newTask = false; editingTask = null }, title = { Text(if (newTask) "Add a task" else "Edit task") }, text = {
@@ -535,6 +612,16 @@ private val articleBitmaps = object : android.util.LruCache<String, Bitmap>(12 *
         image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
             ?: Text(story.category.uppercase(), color = p.muted, fontSize = 9.sp, letterSpacing = 1.sp)
     }
+}
+
+/** WMO weather codes from Open-Meteo, grouped into the few shapes an icon can show. */
+fun weatherIcon(code: Int): androidx.compose.ui.graphics.vector.ImageVector = when (code) {
+    0, 1 -> Icons.Outlined.WbSunny
+    2, 3, 45, 48 -> Icons.Outlined.Cloud
+    in 51..67, in 80..82 -> Icons.Outlined.Umbrella
+    in 71..77, 85, 86 -> Icons.Outlined.AcUnit
+    in 95..99 -> Icons.Outlined.Thunderstorm
+    else -> Icons.Outlined.Cloud
 }
 
 @Composable fun QuietMessage(text: String, p: Palette) { Text(text, Modifier.padding(vertical = 12.dp), color = p.muted, fontSize = 13.sp, lineHeight = 20.sp) }

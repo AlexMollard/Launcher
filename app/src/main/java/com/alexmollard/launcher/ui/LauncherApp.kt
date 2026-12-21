@@ -241,7 +241,8 @@ import kotlinx.coroutines.withContext
                     }) {
                         WallpaperBackdrop(wallpaper, true, p)
                         if (current == Page.Space) {
-                            SpaceScreen(activity, appointment, stories, refreshing, newsStatus.ifBlank { readingStatus }, p, { refreshContent(true) }, { drawer.close() }, { settingsStart = ""; settings = true }, ::message)
+                            SpaceScreen(activity, appointment, stories, refreshing, newsStatus.ifBlank { readingStatus }, p, { refreshContent(true) }, { drawer.close() }, { settingsStart = ""; settings = true }, ::message,
+                                weather, { settingsStart = "weather"; settings = true }, { settingsStart = it; settings = true })
                         } else {
                             // Match Home: Apps on the left, Recents on the right; follow the finger.
                             val tabScope = rememberCoroutineScope()

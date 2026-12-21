@@ -15,7 +15,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 data class FeedSource(val id: String, val title: String, val url: String, val category: String)
 data class City(val name: String, val latitude: Double, val longitude: Double)
 data class Story(val id: String, val title: String, val url: String, val source: String, val category: String, val publishedAt: Long, val imageUrl: String?)
-data class Weather(val city: City, val temperature: Double, val description: String, val fetchedAt: Long, val uvMax: Double? = null)
+data class HourForecast(val at: Long, val temperature: Double, val code: Int)
+data class Weather(val city: City, val temperature: Double, val description: String, val fetchedAt: Long, val uvMax: Double? = null, val hours: List<HourForecast> = emptyList())
 data class CalendarEntry(val title: String, val startMillis: Long, val allDay: Boolean)
 
 internal object FeedParser {

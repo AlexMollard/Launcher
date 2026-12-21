@@ -42,12 +42,14 @@ internal class ReleaseState(private val repository: ReleaseRepository, private v
         private set
     var checking by mutableStateOf(false)
         private set
+    var checkedAt by mutableStateOf(repository.checkedAt())
+        private set
     var opened by mutableStateOf(false)
     var includeRead by mutableStateOf(false)
     var coverage by mutableStateOf(false)
     suspend fun refresh(force: Boolean) {
         checking = true
-        try { entries = repository.refresh(force); status = repository.status() }
+        try { entries = repository.refresh(force); status = repository.status(); checkedAt = repository.checkedAt() }
         finally { checking = false }
     }
     fun refreshNow() { scope.launch { refresh(true) } }
@@ -86,7 +88,11 @@ private fun openRelease(activity: MainActivity, entry: Story, message: (String) 
                 Text("$unread unread · ${latest.source}", color = p.accent, fontSize = 11.sp, lineHeight = 17.sp)
                 Text(latest.title, color = p.ink, fontSize = 15.sp, lineHeight = 22.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-        } else Text(if (checking) "Checking announcements…" else "Up to date", color = p.muted, fontSize = 12.sp, lineHeight = 18.sp)
+        } else Text(when {
+            checking -> "Checking announcements…"
+            checkedAt > 0 -> "No unread announcements · checked " + java.time.Instant.ofEpochMilli(checkedAt).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+            else -> "No unread announcements · not checked yet"
+        }, color = p.muted, fontSize = 12.sp, lineHeight = 18.sp)
     }
     if (opened) ModalBottomSheet(onDismissRequest = { opened = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = RectangleShape, dragHandle = null, containerColor = p.surface, tonalElevation = 0.dp) {

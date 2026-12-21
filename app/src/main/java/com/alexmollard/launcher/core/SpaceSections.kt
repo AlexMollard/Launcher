@@ -1,7 +1,7 @@
 package com.alexmollard.launcher.core
 
 enum class SpaceSection(val id: String, val label: String) {
-    TRAM("tram", "Trams"), CALENDAR("calendar", "Calendar"), TASKS("tasks", "Today"),
+    TRAM("tram", "Trams"), CALENDAR("calendar", "Calendar"), HOURS("hours", "Next hours"), TASKS("tasks", "Today"),
     WIDGETS("widgets", "App widgets"), PROTON("proton", "Proton Mail"), RELEASES("releases", "AI model releases"), NEWS("news", "Worth a look")
 }
 
