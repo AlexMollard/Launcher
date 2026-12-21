@@ -4,7 +4,8 @@ import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
 
-data class AppEntry(val id: String, val packageName: String, val className: String, val label: String, val group: String)
+data class AppEntry(val id: String, val packageName: String, val className: String, val label: String, val group: String,
+    val installedAt: Long = 0L, val originalLabel: String = label)
 data class LaunchRecord(val appId: String, val lastUsed: Long, val count: Int)
 data class TaskItem(val id: String, val text: String, val done: Boolean = false)
 enum class Page { Home, Apps, Recents, Space, Pins }
@@ -19,6 +20,13 @@ object Rules {
         }
         return (preferred + apps.filter { it.group in listOf("Social", "Everyday", "Fitness") } + apps).distinctBy { it.id }.take(DOCK_CAPACITY)
     }
+    /** Saved dock ids keep their slot while the app is missing, so a reinstall returns it to the same place. */
+    fun dockSlots(apps: List<AppEntry>, saved: List<String>?): List<AppEntry?> =
+        saved?.distinct()?.take(DOCK_CAPACITY)?.map { id -> apps.find { it.id == id } } ?: favourites(apps, null)
+    fun applyRenames(apps: List<AppEntry>, renames: Map<String, String>): List<AppEntry> =
+        apps.map { app -> renames[app.id]?.takeIf { it.isNotBlank() }?.let { app.copy(label = it) } ?: app }
+    fun idsForPackage(ids: Collection<String>, packageName: String): Set<String> =
+        ids.filter { it.substringBefore('/') == packageName }.toSet()
     fun pinned(apps: List<AppEntry>, saved: List<String>): List<AppEntry> =
         saved.distinct().take(PINNED_APP_CAPACITY).mapNotNull { id -> apps.firstOrNull { it.id == id } }
     fun moveFavourite(ids: List<String>, from: Int, to: Int): List<String> {

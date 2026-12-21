@@ -4,12 +4,14 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.BIND_APPWIDGET" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <queries>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <intent><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent>
     </queries>
     <application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:label="Launcher" android:theme="@style/Theme.Launcher" android:icon="@drawable/ic_launcher" android:supportsRtl="true" android:usesCleartextTraffic="false">
-        <service android:name=".proton.ProtonNotificationService" android:label="Launcher · Proton Mail alerts" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+        <service android:name=".proton.ProtonNotificationService" android:label="Launcher · notification dots and Proton Mail alerts" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
         </service>
         <activity android:name=".widgets.WidgetConfigurationActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />

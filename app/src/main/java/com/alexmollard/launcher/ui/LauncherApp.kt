@@ -58,7 +58,7 @@ import kotlinx.coroutines.withContext
     val scope = rememberCoroutineScope()
     val drawer = remember(scope) { PageMotion(scope) }
     drawer.density = LocalDensity.current.density
-    var installed by remember { mutableStateOf(emptyList<AppEntry>()) }
+    var loadedApps by remember { mutableStateOf(emptyList<AppEntry>()) }
     var loading by remember { mutableStateOf(true) }
     var settings by rememberSaveable { mutableStateOf(false) }
     var settingsStart by remember { mutableStateOf("") }
@@ -77,6 +77,9 @@ import kotlinx.coroutines.withContext
     var weatherFailed by remember { mutableStateOf(false) }
     // Capture JSON-backed values before memoised screen lambdas so every relevant update is observed.
     val history = remember(revision) { store.history() }
+    val renames = remember(revision) { store.renames }
+    val colourIcons = remember(revision) { store.colourIcons }
+    val installed = remember(loadedApps, renames) { Rules.applyRenames(loadedApps, renames) }
     val selectedTheme = remember(revision) { store.theme }
     val selectedCity = remember(revision) { store.city }
     val wallpaperUri = remember(revision) { store.wallpaperUri }
@@ -91,11 +94,16 @@ import kotlinx.coroutines.withContext
         if (next == Page.Home) drawer.close() else drawer.open(next)
     }
     // Newest message wins: cancelling the previous call dismisses it (or drops it from the queue).
-    fun message(text: String) {
+    fun notify(text: String, actionLabel: String?, onAction: (() -> Unit)?) {
         if (snackbar.currentSnackbarData?.visuals?.message == text) return
         messageJob?.cancel()
-        messageJob = scope.launch { snackbar.showSnackbar(text, withDismissAction = true) }
+        messageJob = scope.launch {
+            val result = snackbar.showSnackbar(text, actionLabel, withDismissAction = true,
+                duration = if (actionLabel != null) SnackbarDuration.Long else SnackbarDuration.Short)
+            if (result == SnackbarResult.ActionPerformed) onAction?.invoke()
+        }
     }
+    fun message(text: String) = notify(text, null, null)
     fun refreshContent(force: Boolean = false) {
         if (refreshing) return
         scope.launch {
@@ -108,10 +116,10 @@ import kotlinx.coroutines.withContext
             finally { refreshing = false }
         }
     }
-    LaunchedEffect(tick) {
+    LaunchedEffect(tick, colourIcons) {
         try {
-            installed = activity.apps.load()
-            store.mergeUsage(activity.apps.usageHistory(installed))
+            loadedApps = activity.apps.load(colourIcons)
+            store.mergeUsage(activity.apps.usageHistory(loadedApps))
             appointment = activity.content.loadCalendar()
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             // Resuming Home can replace an in-flight refresh; cancellation is not a data failure.
@@ -150,6 +158,16 @@ import kotlinx.coroutines.withContext
     }
     BackHandler {
         if (settings) settings = false else navigate(Page.Home)
+    }
+    val uninstalled by activity.uninstalled.collectAsState()
+    LaunchedEffect(uninstalled) {
+        uninstalled?.let { gone ->
+            if (editApp?.packageName == gone.packageName) editApp = null
+            // An uninstall can't be undone, so the message offers the way back instead.
+            val docked = Rules.idsForPackage(store.favourites, gone.packageName).isNotEmpty()
+            notify("${gone.label} uninstalled and removed from Launcher.${if (docked) " Its dock slot is open." else ""}", "Reinstall") { activity.openPlayStore(gone.packageName) }
+            activity.uninstalled.value = null
+        }
     }
     val widgetMessage by activity.widgets.message.collectAsState()
     LaunchedEffect(widgetMessage) { widgetMessage?.let { message(it) } }
@@ -247,7 +265,7 @@ import kotlinx.coroutines.withContext
             MenuAction("Your space", onClick = { navigate(Page.Space); homeMenu = false }, icon = Icons.Outlined.Dashboard)
             MenuAction("Pinned apps", onClick = { navigate(Page.Pins); homeMenu = false }, icon = Icons.Outlined.PushPin)
         })
-        editApp?.let { app -> AppActions(activity, app, installed, p, launch) { editApp = null } }
+        editApp?.let { app -> AppActions(activity, installed.firstOrNull { it.id == app.id } ?: app, installed, p, launch, ::notify) { editApp = null } }
     }
 }
 

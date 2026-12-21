@@ -83,6 +83,76 @@ class LocalStore(context: Context) {
     var bookmarks: Set<String>
         get() = strings("bookmarks").toSet()
         set(value) = putStrings("bookmarks", value)
+    var hiddenApps: Set<String>
+        get() = strings("hiddenApps").toSet()
+        set(value) = putStrings("hiddenApps", value)
+    var renames: Map<String, String>
+        get() = runCatching { JSONObject(string("renames", "{}")).let { obj -> obj.keys().asSequence().associateWith { obj.getString(it) } } }.getOrDefault(emptyMap())
+        set(value) = put("renames", JSONObject(value.filterValues { it.isNotBlank() }.mapValues { it.value.take(40) }).toString())
+    private fun flag(key: String, fallback: Boolean) = preferences.getBoolean(key, fallback)
+    private fun setFlag(key: String, value: Boolean) { preferences.edit().putBoolean(key, value).apply(); changed() }
+    var colourIcons: Boolean
+        get() = flag("colourIcons", false)
+        set(value) = setFlag("colourIcons", value)
+    var pinsIconsOnly: Boolean
+        get() = flag("pinsIconsOnly", false)
+        set(value) = setFlag("pinsIconsOnly", value)
+    var searchKeyboard: Boolean
+        get() = flag("searchKeyboard", true)
+        set(value) = setFlag("searchKeyboard", value)
+    var doubleTapLock: Boolean
+        get() = flag("doubleTapLock", false)
+        set(value) = setFlag("doubleTapLock", value)
+    var setupDone: Boolean
+        get() = flag("setupDone", false)
+        set(value) = setFlag("setupDone", value)
+    var gesturesTried: Set<String>
+        get() = strings("gesturesTried").toSet()
+        set(value) = putStrings("gesturesTried", value)
+    var lastBackup: Long
+        get() = preferences.getLong("lastBackup", 0L)
+        set(value) { preferences.edit().putLong("lastBackup", value).apply(); changed() }
+
+    /** Drops every trace of an uninstalled package except dock slots, which stay open for a reinstall. */
+    @Synchronized fun removePackage(packageName: String, removePins: Boolean) {
+        fun gone(ids: Collection<String>) = Rules.idsForPackage(ids, packageName)
+        hiddenApps = hiddenApps - gone(hiddenApps)
+        hiddenRecents = hiddenRecents - gone(hiddenRecents)
+        renames = renames.filterKeys { it !in gone(renames.keys) }
+        groupOverrides = groupOverrides.filterKeys { it !in gone(groupOverrides.keys) }
+        if (removePins) pinnedApps = pinnedApps - gone(pinnedApps)
+        val stale = gone(history().map { it.appId })
+        if (stale.isNotEmpty()) saveHistory(history().filterNot { it.appId in stale })
+    }
+
+    /** Every setting as one JSON object; caches live elsewhere, so this is the whole of the user's setup. */
+    fun exportJson(): String = JSONObject().also { out ->
+        preferences.all.forEach { (key, value) -> when (value) {
+            is String -> out.put(key, JSONObject().put("s", value))
+            is Boolean -> out.put(key, JSONObject().put("b", value))
+            is Long -> out.put(key, JSONObject().put("l", value))
+            is Int -> out.put(key, JSONObject().put("i", value))
+        } }
+    }.put("_format", JSONObject().put("s", "launcher-backup-1")).toString()
+
+    /** Replaces settings only when the file is a Launcher backup; returns false and changes nothing otherwise. */
+    fun importJson(text: String): Boolean {
+        val root = runCatching { JSONObject(text) }.getOrNull() ?: return false
+        if (root.optJSONObject("_format")?.optString("s") != "launcher-backup-1") return false
+        val edit = preferences.edit().clear()
+        root.keys().forEach { key ->
+            if (key == "_format") return@forEach
+            val cell = root.optJSONObject(key) ?: return@forEach
+            when {
+                cell.has("s") -> edit.putString(key, cell.getString("s"))
+                cell.has("b") -> edit.putBoolean(key, cell.getBoolean("b"))
+                cell.has("l") -> edit.putLong(key, cell.getLong("l"))
+                cell.has("i") -> edit.putInt(key, cell.getInt("i"))
+            }
+        }
+        edit.putBoolean("setupDone", true).apply(); changed()
+        return true
+    }
 
     @Synchronized fun history(): List<LaunchRecord> = runCatching {
         val a = array("history")
@@ -95,10 +165,23 @@ class LocalStore(context: Context) {
         rows[appId] = LaunchRecord(appId, maxOf(at, old?.lastUsed ?: 0), ((old?.count ?: 0).toLong() + 1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
         saveHistory(rows.values)
     }
+    private fun forgotten(): Map<String, Long> = runCatching { JSONObject(string("forgotten", "{}")).let { o -> o.keys().asSequence().associateWith { o.getLong(it) } } }.getOrDefault(emptyMap())
+    /** Removes one app from Recents until it is opened again; returns the record for Undo. */
+    @Synchronized fun forget(appId: String, at: Long = System.currentTimeMillis()): LaunchRecord? {
+        val old = history().firstOrNull { it.appId == appId }
+        put("forgotten", JSONObject(forgotten() + (appId to at)).toString())
+        saveHistory(history().filterNot { it.appId == appId })
+        return old
+    }
+    @Synchronized fun unforget(record: LaunchRecord) {
+        put("forgotten", JSONObject(forgotten() - record.appId).toString())
+        saveHistory(history().filterNot { it.appId == record.appId } + record)
+    }
     @Synchronized fun mergeUsage(records: List<LaunchRecord>) {
         val old = history()
         val cutoff = preferences.getLong("historyClearedAt", 0L)
-        val merged = (old + records.filter { it.lastUsed > cutoff }).groupBy { it.appId }.map { (id, rows) -> LaunchRecord(id, rows.maxOf { it.lastUsed }, rows.maxOf { it.count }) }
+        val forgotten = forgotten()
+        val merged = (old + records.filter { it.lastUsed > cutoff && it.lastUsed > (forgotten[it.appId] ?: 0L) }).groupBy { it.appId }.map { (id, rows) -> LaunchRecord(id, rows.maxOf { it.lastUsed }, rows.maxOf { it.count }) }
         // Usage queries overlap: max avoids counting the same resumed activities repeatedly.
         if (old.toSet() != merged.toSet()) saveHistory(merged)
     }

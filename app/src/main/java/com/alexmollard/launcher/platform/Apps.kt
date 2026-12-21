@@ -5,7 +5,11 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.ComponentName
 import android.content.Context
+import android.app.usage.StorageStatsManager
+import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
+import android.content.pm.ShortcutInfo
+import android.os.storage.StorageManager
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.Bitmap
 import androidx.core.graphics.drawable.toBitmap
@@ -26,7 +30,7 @@ class Apps(context: Context) {
     data class PreparedIcon(val bitmap: Bitmap, val monochrome: Boolean)
     private val icons = ConcurrentHashMap<String, PreparedIcon>()
 
-    suspend fun load(): List<AppEntry> = withContext(Dispatchers.IO) {
+    suspend fun load(colour: Boolean = false): List<AppEntry> = withContext(Dispatchers.IO) {
         val activities = runCatching { launcher.getActivityList(null, profile) }.getOrDefault(emptyList())
         val loaded = activities.filter { it.componentName.packageName != appContext.packageName }.map { info ->
             val component = info.componentName
@@ -34,7 +38,7 @@ class Apps(context: Context) {
             val label = runCatching { info.label.toString() }.getOrDefault(component.packageName)
             runCatching {
                 val drawable = info.getIcon(0)
-                val mono = if (Build.VERSION.SDK_INT >= 33 && drawable is AdaptiveIconDrawable) drawable.monochrome else null
+                val mono = if (!colour && Build.VERSION.SDK_INT >= 33 && drawable is AdaptiveIconDrawable) drawable.monochrome else null
                 val rendered = (mono ?: drawable).toBitmap(96, 96)
                 val bitmap = if (mono == null) rendered else {
                     val pixels = IntArray(rendered.width * rendered.height)
@@ -44,7 +48,8 @@ class Apps(context: Context) {
                 }
                 icons[id] = PreparedIcon(bitmap, mono != null)
             }.onFailure { icons.remove(id) }
-            AppEntry(id, component.packageName, component.className, label, Rules.group(component.packageName, label, info.applicationInfo.category))
+            AppEntry(id, component.packageName, component.className, label, Rules.group(component.packageName, label, info.applicationInfo.category),
+                installedAt = runCatching { info.firstInstallTime }.getOrDefault(0L))
         }.distinctBy { it.id }.sortedBy { it.label.lowercase() }
         val validIds = loaded.map { it.id }.toSet()
         icons.keys.retainAll(validIds)
@@ -59,6 +64,32 @@ class Apps(context: Context) {
     } catch (_: SecurityException) { false
     } catch (_: android.content.ActivityNotFoundException) { false
     } catch (_: IllegalArgumentException) { false }
+
+    /** Android only shares app shortcuts with the default home app; otherwise this is empty. */
+    fun shortcuts(app: AppEntry): List<ShortcutInfo> = runCatching {
+        if (!launcher.hasShortcutHostPermission()) return emptyList()
+        val query = LauncherApps.ShortcutQuery().setPackage(app.packageName)
+            .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST)
+        launcher.getShortcuts(query, profile).orEmpty().filter { it.isEnabled }.sortedWith(compareBy<ShortcutInfo> { it.isDynamic }.thenBy { it.rank }).take(4)
+    }.getOrDefault(emptyList())
+
+    fun startShortcut(shortcut: ShortcutInfo): Boolean = runCatching { launcher.startShortcut(shortcut, null, null); true }.getOrDefault(false)
+
+    fun isSystemApp(app: AppEntry): Boolean = runCatching {
+        val flags = appContext.packageManager.getApplicationInfo(app.packageName, 0).flags
+        flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+    }.getOrDefault(false)
+
+    data class Details(val version: String?, val bytes: Long?)
+    /** Size needs Usage access; without it only the version is known. */
+    suspend fun details(app: AppEntry): Details = withContext(Dispatchers.IO) {
+        val version = runCatching { appContext.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull()
+        val bytes = runCatching {
+            val stats = appContext.getSystemService(StorageStatsManager::class.java).queryStatsForPackage(StorageManager.UUID_DEFAULT, app.packageName, profile)
+            stats.appBytes + stats.dataBytes
+        }.getOrNull()
+        Details(version, bytes)
+    }
 
     fun hasUsageAccess(): Boolean {
         val operations = appContext.getSystemService(AppOpsManager::class.java)

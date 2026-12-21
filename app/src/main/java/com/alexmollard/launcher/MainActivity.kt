@@ -2,7 +2,11 @@ package com.alexmollard.launcher
 
 import android.Manifest
 import android.app.role.RoleManager
+import android.app.NotificationManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
+import com.alexmollard.launcher.proton.ProtonNotificationService
+import kotlinx.coroutines.flow.MutableStateFlow
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -29,6 +33,7 @@ class MainActivity : ComponentActivity() {
     val refreshTick = mutableIntStateOf(0)
     val homeRequest = mutableIntStateOf(0)
     private val calendarPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refreshTick.intValue++ }
+    private val contactsPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refreshTick.intValue++ }
     private val wallpaperPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
@@ -36,8 +41,21 @@ class MainActivity : ComponentActivity() {
         }
     }
     private val homeRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { refreshTick.intValue++ }
+    data class Uninstalled(val packageName: String, val label: String)
+    /** Set when Launcher started the uninstall, so only those get the "also removed" message. */
+    private var pendingUninstall: Pair<String, String>? = null
+    val uninstalled = MutableStateFlow<Uninstalled?>(null)
     private val packagesChanged = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) { refreshTick.intValue++ }
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val packageName = intent?.data?.schemeSpecificPart
+            if (intent?.action == Intent.ACTION_PACKAGE_REMOVED && packageName != null && !intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
+                val ours = pendingUninstall?.takeIf { it.first == packageName }
+                // Uninstalls made elsewhere keep their pin row so the gap is noticed; ours were asked for.
+                store.removePackage(packageName, removePins = ours != null)
+                if (ours != null) { pendingUninstall = null; uninstalled.value = Uninstalled(ours.first, ours.second) }
+            }
+            refreshTick.intValue++
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,4 +104,19 @@ class MainActivity : ComponentActivity() {
         } else open(Intent(Settings.ACTION_HOME_SETTINGS))
     }
     fun open(intent: Intent): Boolean = runCatching { startActivity(intent); true }.getOrDefault(false)
+    /** Android shows its own confirmation; the receiver above reports the result. */
+    fun uninstall(packageName: String, label: String): Boolean {
+        pendingUninstall = packageName to label
+        @Suppress("DEPRECATION") // ACTION_UNINSTALL_PACKAGE still shows the system dialog; PackageInstaller would need a session receiver for no gain here.
+        return open(Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.parse("package:$packageName")))
+    }
+    fun openPlayStore(packageName: String): Boolean =
+        open(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName")))
+            || open(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$packageName")))
+    fun hasNotificationAccess(): Boolean =
+        getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(ComponentName(this, ProtonNotificationService::class.java))
+    fun requestNotificationAccess() = open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+    fun requestContacts() = contactsPermission.launch(Manifest.permission.READ_CONTACTS)
+    fun hasContacts() = checkSelfPermission(Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    fun isDefaultHome(): Boolean = getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME)
 }

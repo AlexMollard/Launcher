@@ -90,23 +90,14 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable fun AppTile(activity: MainActivity, app: AppEntry, p: Palette, label: Boolean = true, modifier: Modifier = Modifier, click: () -> Unit, longClick: (() -> Unit)?) {
-    val prepared = activity.apps.preparedIcon(app)
-    val mono = prepared?.monochrome == true
-    val genericIcon = if (mono) null else when (app.packageName) {
-        "com.android.camera", "com.android.camera2", "com.sec.android.app.camera" -> Icons.Outlined.CameraAlt
-        "com.android.documentsui", "com.google.android.documentsui" -> Icons.Outlined.Folder
-        "com.android.settings" -> Icons.Outlined.Settings
-        else -> null
-    }
-    val bitmap = remember(prepared, genericIcon) { if (genericIcon == null) prepared?.bitmap?.asImageBitmap() else null }
+    val dot = (unreadCounts()[app.packageName] ?: 0) > 0
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) .94f else 1f, tween(if (pressed) 70 else 120), label = "App press")
     Column(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(10.dp))
-        .combinedClickable(interactionSource = interaction, indication = LocalIndication.current, onClick = click, onLongClick = longClick)
-        .semantics { contentDescription = app.label }.padding(horizontal = 3.dp, vertical = if (label) 10.dp else 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (bitmap != null) Image(bitmap, null, Modifier.size(if (label) 26.dp else 23.dp), contentScale = ContentScale.Fit, colorFilter = if (mono) ColorFilter.tint(p.ink) else null)
-        else Icon(genericIcon ?: Icons.Outlined.Apps, null, Modifier.size(if (label) 26.dp else 23.dp), tint = p.ink)
+        .combinedClickable(interactionSource = interaction, indication = LocalIndication.current, onClick = click, onLongClick = longClick, onLongClickLabel = "App actions")
+        .semantics { contentDescription = if (dot) "${app.label}, unread notifications" else app.label }.padding(horizontal = 3.dp, vertical = if (label) 10.dp else 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        AppIcon(activity, app, p, if (label) 26.dp else 23.dp, dot)
         if (label) { Spacer(Modifier.height(9.dp)); Text(app.label, color = p.ink, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp) }
     }
 }
@@ -421,55 +412,3 @@ private val articleBitmaps = object : android.util.LruCache<String, Bitmap>(12 *
 
 @Composable fun QuietMessage(text: String, p: Palette) { Text(text, Modifier.padding(vertical = 12.dp), color = p.muted, fontSize = 13.sp, lineHeight = 20.sp) }
 
-@Composable fun AppActions(activity: MainActivity, app: AppEntry, apps: List<AppEntry>, p: Palette, launch: (AppEntry) -> Unit, dismiss: () -> Unit) {
-    val revision by activity.store.revision.collectAsState()
-    val current = remember(revision) { Rules.favourites(apps, if (activity.store.favouritesConfigured) activity.store.favourites else null).map { it.id } }
-    val group = remember(revision) { activity.store.groupOverrides[app.id] ?: app.group }
-    val hidden = remember(revision) { app.id in activity.store.hiddenRecents }
-    val pins = remember(revision) { activity.store.pinnedApps }
-    val pinned = app.id in pins
-    var page by remember(app.id) { mutableStateOf("") }
-    LauncherSheet(onDismissRequest = dismiss, back = if (page.isNotBlank()) ({ page = "" }) else null,
-        title = { Text(when (page) { "dock" -> "Choose dock slot"; "group" -> "Move to group"; else -> app.label }) }, text = {
-        Crossfade(targetState = page, animationSpec = tween(140), label = "App action page") { shownPage ->
-        Column {
-        when (shownPage) {
-            "dock" -> {
-                Text("Choose an app to replace with ${app.label}.", color = p.muted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
-                current.forEachIndexed { index, id ->
-                    MenuAction(apps.find { it.id == id }?.label ?: "Slot ${index + 1}", onClick = {
-                        activity.store.favourites = current.toMutableList().apply { set(index, app.id) }; dismiss()
-                    }, subtitle = "Dock slot ${index + 1}", icon = Icons.Outlined.SwapHoriz, showChevron = false)
-                }
-            }
-            "group" -> {
-                listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tools", "Other").forEach { choice ->
-                    MenuAction(choice, onClick = { activity.store.groupOverrides = activity.store.groupOverrides + (app.id to choice); dismiss() },
-                        showChevron = false, trailing = { if (group == choice) Icon(Icons.Outlined.Check, "Current group", tint = p.accent) })
-                }
-            }
-            else -> {
-                MenuAction("Open app", onClick = { launch(app); dismiss() }, icon = Icons.Outlined.OpenInNew, showChevron = false)
-                when {
-                    app.id in current -> MenuAction("Remove from dock", onClick = { activity.store.favourites = current - app.id; dismiss() }, icon = Icons.Outlined.RemoveCircleOutline, showChevron = false)
-                    current.size < Rules.DOCK_CAPACITY -> MenuAction("Add to dock", onClick = { activity.store.favourites = current + app.id; dismiss() }, icon = Icons.Outlined.AddCircleOutline, showChevron = false)
-                    else -> MenuAction("Choose dock slot", onClick = { page = "dock" }, subtitle = "Replace one of your five favourites", icon = Icons.Outlined.SwapHoriz)
-                }
-                MenuAction("Move to group", onClick = { page = "group" }, subtitle = group, icon = Icons.Outlined.Folder)
-                MenuAction(if (pinned) "Unpin from panel" else "Pin to panel", onClick = {
-                    activity.store.pinnedApps = if (pinned) pins - app.id else pins + app.id
-                    dismiss()
-                }, enabled = pinned || pins.size < Rules.PINNED_APP_CAPACITY,
-                    subtitle = if (!pinned && pins.size >= Rules.PINNED_APP_CAPACITY) "All 12 pins are used · unpin an app first" else "Keep in the right-side panel",
-                    icon = Icons.Outlined.PushPin, showChevron = false)
-                MenuAction(if (hidden) "Show in Recents" else "Hide from Recents", onClick = {
-                    activity.store.hiddenRecents = if (hidden) activity.store.hiddenRecents - app.id else activity.store.hiddenRecents + app.id
-                    dismiss()
-                }, subtitle = "Always available in All apps", icon = Icons.Outlined.History, showChevron = false)
-                MenuAction("App info", onClick = { activity.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}"))); dismiss() }, icon = Icons.Outlined.Info)
-            }
-        }
-        }
-        }
-    })
-}

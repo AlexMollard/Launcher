@@ -16,14 +16,22 @@ object ProtonAlerts {
     internal fun clear() { replace(emptyList()); connected.value = false }
 }
 
+/** Unread counts per package for notification dots; counts only, nothing about the content is kept. */
+object NotificationDots {
+    private val mutableCounts = MutableStateFlow<Map<String, Int>>(emptyMap())
+    val counts = mutableCounts.asStateFlow()
+    internal fun replace(counts: Map<String, Int>) { mutableCounts.value = counts }
+}
+
 class ProtonNotificationService : NotificationListenerService() {
-    override fun onListenerConnected() { ProtonAlerts.connected.value = true; refresh() }
-    override fun onListenerDisconnected() { ProtonAlerts.clear() }
-    override fun onDestroy() { ProtonAlerts.clear(); super.onDestroy() }
-    override fun onNotificationPosted(sbn: StatusBarNotification) { if (sbn.packageName == "ch.protonmail.android") refresh() }
-    override fun onNotificationRemoved(sbn: StatusBarNotification) { if (sbn.packageName == "ch.protonmail.android") refresh() }
+    override fun onListenerConnected() { ProtonAlerts.connected.value = true; refresh(); refreshDots() }
+    override fun onListenerDisconnected() { ProtonAlerts.clear(); NotificationDots.replace(emptyMap()) }
+    override fun onDestroy() { ProtonAlerts.clear(); NotificationDots.replace(emptyMap()); super.onDestroy() }
+    override fun onNotificationPosted(sbn: StatusBarNotification) { if (sbn.packageName == "ch.protonmail.android") refresh(); refreshDots() }
+    override fun onNotificationRemoved(sbn: StatusBarNotification) { if (sbn.packageName == "ch.protonmail.android") refresh(); refreshDots() }
+    private fun active(): List<StatusBarNotification>? = try { activeNotifications.orEmpty().toList() } catch (_: SecurityException) { null }
     private fun refresh() {
-        val notifications = try { activeNotifications.orEmpty() } catch (_: SecurityException) { ProtonAlerts.clear(); return }
+        val notifications = active() ?: run { ProtonAlerts.clear(); return }
         ProtonAlerts.replace(notifications.filter {
             acceptsProtonAlert(it.packageName, it.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0)
         }.map {
@@ -32,5 +40,13 @@ class ProtonNotificationService : NotificationListenerService() {
                 extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.take(400).orEmpty(), it.postTime, it.notification.contentIntent)
         })
     }
+    private fun refreshDots() {
+        val notifications = active() ?: run { NotificationDots.replace(emptyMap()); return }
+        NotificationDots.replace(notifications.filter {
+            countsAsUnread(it.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0, it.isOngoing, it.isClearable)
+        }.groupingBy { it.packageName }.eachCount())
+    }
 }
 internal fun acceptsProtonAlert(packageName: String, summary: Boolean) = packageName == "ch.protonmail.android" && !summary
+/** Media players, downloads and other ongoing notices are not something to catch up on. */
+internal fun countsAsUnread(summary: Boolean, ongoing: Boolean, clearable: Boolean) = !summary && !ongoing && clearable
