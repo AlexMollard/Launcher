@@ -34,6 +34,10 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
+/** Some stripped-down builds ship without the system file picker; say so instead of crashing. */
+private fun pickFile(message: (String) -> Unit, launch: () -> Unit) =
+    try { launch() } catch (_: android.content.ActivityNotFoundException) { message("This phone has no file picker to choose where the backup goes.") }
+
 @Composable fun SettingsScreen(activity: MainActivity, p: Palette, weather: Weather?, refreshWeather: () -> Unit, back: () -> Unit, refreshNews: () -> Unit, message: (String) -> Unit, initialSection: String = "", apps: List<AppEntry> = emptyList()) {
     val scope = rememberCoroutineScope()
     val store = activity.store
@@ -56,6 +60,25 @@ import java.util.UUID
     var hiddenPicker by remember { mutableStateOf(false) }
     val weatherApp = remember(revision) { store.weatherApp }
     val hiddenRecents = remember(revision) { store.hiddenRecents }
+    var hiddenAppsSheet by remember { mutableStateOf(false) }
+    var confirmRestore by remember { mutableStateOf<String?>(null) }
+    var settingsQuery by rememberSaveable { mutableStateOf("") }
+    val hiddenAppIds = remember(revision) { store.hiddenApps }
+    val lastBackup = remember(revision) { store.lastBackup }
+    val tick by activity.refreshTick
+    val isDefaultHome = remember(tick) { activity.isDefaultHome() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val backupFile = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val written = runCatching { context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(store.exportJson().toByteArray()) } }.isSuccess
+        if (written) { store.lastBackup = System.currentTimeMillis(); message("Backup saved") } else message("Couldn’t save the backup")
+    }
+    val restoreFile = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        // A backup is a few KB; anything past 1 MB is not one of ours, so don't read it all into memory.
+        val text = runCatching { context.contentResolver.openInputStream(uri)!!.use { String(it.readNBytes(1_048_576)) } }.getOrNull()
+        if (text == null) message("Couldn’t read that file") else confirmRestore = text
+    }
     var section by rememberSaveable(initialSection) { mutableStateOf(initialSection) }
     fun goBack() { if (section.isNotBlank()) section = "" else back() }
     BackHandler(onBack = ::goBack)
@@ -66,6 +89,7 @@ import java.util.UUID
         "apps" -> "Apps & gestures"
         "reading" -> "Reading sources"
         "saved" -> "Saved stories"
+        "data" -> "Your data"
         else -> "Settings"
     }
     Box(Modifier.fillMaxSize().background(p.surface)) {
@@ -126,6 +150,14 @@ import java.util.UUID
                                 if (lock && !running) MenuAction("Open Accessibility settings", onClick = { activity.open(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
                                     subtitle = "Turn on “Launcher · double tap to lock”. It reads nothing on screen.", icon = Icons.Outlined.Accessibility)
                             }
+                            item { MenuLabel("SEARCH") }
+                            item {
+                                var keyboard by remember { mutableStateOf(store.searchKeyboard) }
+                                MenuAction("Keyboard when Apps opens", onClick = { keyboard = !keyboard; store.searchKeyboard = keyboard },
+                                    subtitle = if (keyboard) "Start typing straight away" else "Tap the search bar to type",
+                                    icon = Icons.Outlined.Keyboard, showChevron = false, trailing = { Switch(keyboard, { keyboard = it; store.searchKeyboard = it }) })
+                            }
+                            item { MenuAction("Hidden apps", onClick = { hiddenAppsSheet = true }, subtitle = "${hiddenAppIds.size} hidden · search still finds them", icon = Icons.Outlined.VisibilityOff) }
                             item { MenuLabel("APP HISTORY") }
                             item { MenuAction("Usage access", onClick = activity::requestUsageAccess, subtitle = if (activity.apps.hasUsageAccess()) "On · includes apps opened outside Launcher" else "Include apps opened outside Launcher", icon = Icons.Outlined.History) }
                             item { MenuAction("Clear app history", onClick = { confirmClear = true }, subtitle = "Remove Launcher’s local recent-app history", icon = Icons.Outlined.DeleteOutline, destructive = true, showChevron = false) }
@@ -154,14 +186,48 @@ import java.util.UUID
                                 }
                             } }
                         }
+                        "data" -> {
+                            item { QuietMessage("Everything Launcher keeps stays on this phone. A backup is one small file you choose where to save; restoring replaces all current settings.", p) }
+                            item { MenuAction("Back up now", onClick = { pickFile(message) { backupFile.launch("launcher-backup-${java.time.LocalDate.now()}.json") } },
+                                subtitle = if (lastBackup == 0L) "Never backed up" else "Last backup ${Instant.ofEpochMilli(lastBackup).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm"))}",
+                                icon = Icons.Outlined.Backup) }
+                            item { MenuAction("Restore from a backup", onClick = { pickFile(message) { restoreFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) } },
+                                subtitle = "Dock, pins, Your space, sources and preferences", icon = Icons.Outlined.Restore) }
+                            item { MenuAction("Clear app history", onClick = { confirmClear = true }, subtitle = "Remove Launcher’s local recent-app history", icon = Icons.Outlined.DeleteOutline, destructive = true, showChevron = false) }
+                        }
                         else -> {
-                            item { MenuAction("Appearance", onClick = { section = "appearance" }, subtitle = "Wallpapers & matching colours", icon = Icons.Outlined.Palette) }
-                            item { MenuAction("Weather", onClick = { section = "weather" }, subtitle = selectedCity?.name ?: "Choose a city for Home", icon = Icons.Outlined.Cloud) }
-                            item { MenuAction("Your space", onClick = { section = "space" }, subtitle = "Calendar, widgets & reading", icon = Icons.Outlined.Dashboard) }
-                            item { MenuAction("Apps & gestures", onClick = { section = "apps" }, subtitle = "Navigation, recents & default Home", icon = Icons.Outlined.Apps) }
-                            item { MenuAction("Reading sources", onClick = { section = "reading" }, subtitle = "${sources.size} sources in your edition", icon = Icons.Outlined.Article) }
-                            item { MenuAction("Saved stories", onClick = { section = "saved" }, subtitle = "Your bookmarked articles", icon = Icons.Outlined.Bookmarks) }
-                            item { Text("Launcher 0.1 · Local-first", Modifier.padding(top = 20.dp), color = p.muted, fontSize = 12.sp) }
+                            item {
+                                OutlinedTextField(settingsQuery, { settingsQuery = it.take(60) }, placeholder = { Text("Search settings") }, singleLine = true,
+                                    leadingIcon = { Icon(Icons.Outlined.Search, null) }, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
+                            }
+                            val q = settingsQuery.trim()
+                            if (q.isNotEmpty()) {
+                                val hits = settingsIndex.filter { it.title.contains(q, true) || it.words.contains(q, true) }
+                                if (hits.isEmpty()) item { QuietMessage("No settings match “$q”.", p) }
+                                hits.forEach { hit -> item { MenuAction(hit.title, onClick = { settingsQuery = ""; section = hit.section }, icon = Icons.Outlined.Settings) } }
+                            } else {
+                                if (!isDefaultHome) item {
+                                    Column(Modifier.fillMaxWidth().background(p.accent.copy(alpha = .12f), androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).padding(16.dp)) {
+                                        Text("Launcher isn’t your Home app yet", color = p.ink, fontSize = 16.sp)
+                                        Text("Pressing Home opens another launcher until you switch.", color = p.muted, fontSize = 13.sp, lineHeight = 19.sp)
+                                        Button(onClick = activity::chooseDefaultHome, Modifier.padding(top = 10.dp)) { Text("Make Launcher Home") }
+                                    }
+                                }
+                                item { MenuLabel("LOOK") }
+                                item { MenuAction("Appearance", onClick = { section = "appearance" }, subtitle = when (currentTheme) { "cool" -> "Cool"; "light" -> "Light"; "wallpaper" -> "Matches wallpaper"; else -> "Warm" }, icon = Icons.Outlined.Palette) }
+                                item { MenuAction("Weather", onClick = { section = "weather" }, subtitle = selectedCity?.name?.substringBefore(',') ?: "No city yet", icon = Icons.Outlined.Cloud) }
+                                item { MenuLabel("HOME") }
+                                item { MenuAction("Apps & gestures", onClick = { section = "apps" }, subtitle = listOfNotNull(
+                                    if (store.doubleTapLock) "Double tap locks" else null, if (hiddenAppIds.isNotEmpty()) "${hiddenAppIds.size} hidden" else null,
+                                    if (isDefaultHome) "Default Home" else "Not default Home").joinToString(" · "), icon = Icons.Outlined.Apps) }
+                                item { MenuLabel("YOUR SPACE") }
+                                item { MenuAction("Your space", onClick = { section = "space" }, subtitle = "Calendar, widgets & reading", icon = Icons.Outlined.Dashboard) }
+                                item { MenuAction("Reading sources", onClick = { section = "reading" }, subtitle = "${sources.size} sources", icon = Icons.Outlined.Article) }
+                                item { MenuAction("Saved stories", onClick = { section = "saved" }, subtitle = if (bookmarks.isEmpty()) "None yet" else "${bookmarks.size} saved", icon = Icons.Outlined.Bookmarks) }
+                                item { MenuLabel("YOUR DATA") }
+                                item { MenuAction("Back up & restore", onClick = { section = "data" }, subtitle = if (lastBackup == 0L) "Never backed up" else "Last backup ${Instant.ofEpochMilli(lastBackup).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM"))}", icon = Icons.Outlined.Backup) }
+                                item { Text("Launcher 0.1 · Local-first", Modifier.padding(top = 20.dp), color = p.muted, fontSize = 12.sp) }
+                            }
                         }
                     }
                 }
@@ -178,6 +244,17 @@ import java.util.UUID
                 trailing = { if (weatherApp == app.id) Icon(Icons.Outlined.Check, "Selected") }) }
         }
     })
+    if (hiddenAppsSheet) LauncherSheet(onDismissRequest = { hiddenAppsSheet = false }, title = { Text("Hidden apps") }, text = {
+        val hidden = apps.filter { it.id in hiddenAppIds }.sortedBy { it.label.lowercase() }
+        if (hidden.isEmpty()) QuietMessage("No apps are hidden. Hold an app and choose Hide from Apps.", p)
+        hidden.forEach { app -> MenuAction(app.label, onClick = { store.hiddenApps -= app.id }, subtitle = "Tap to show in Apps again", icon = Icons.Outlined.Visibility, showChevron = false) }
+    })
+    confirmRestore?.let { text -> LauncherSheet(onDismissRequest = { confirmRestore = null }, title = { Text("Replace your settings?") }, text = {
+        QuietMessage("Your dock, pins, Your space, sources and preferences will be replaced with the ones in the backup. App history stays as it is: backups never include it.", p)
+    }, confirmButton = { Button(onClick = {
+        confirmRestore = null
+        message(if (store.importJson(text)) "Settings restored" else "That file isn’t a Launcher backup. Nothing was changed.")
+    }) { Text("Restore") } }, dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text("Cancel") } }) }
     if (hiddenPicker) LauncherSheet(onDismissRequest = { hiddenPicker = false }, title = { Text("Hidden from Recents") }, text = {
         val hidden = apps.filter { it.id in hiddenRecents }.sortedBy { it.label.lowercase() }
         if (hidden.isEmpty()) QuietMessage("No installed apps are hidden from Recents.", p)

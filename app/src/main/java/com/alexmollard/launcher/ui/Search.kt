@@ -34,8 +34,11 @@ import com.alexmollard.launcher.platform.Contact
 import com.alexmollard.launcher.platform.Contacts
 
 /** Searchable Launcher settings: title, extra words people type, and the Settings section that holds it. */
-private data class SettingHit(val title: String, val words: String, val section: String)
-private val settingsIndex = listOf(
+internal data class SettingHit(val title: String, val words: String, val section: String)
+internal val settingsIndex = listOf(
+    SettingHit("Hidden apps", "hide unhide drawer", "apps"),
+    SettingHit("Keyboard when Apps opens", "search keyboard focus typing", "apps"),
+    SettingHit("Back up & restore", "backup export import restore phone move transfer", "data"),
     SettingHit("Wallpaper & colours", "theme accent colour color background scene", "appearance"),
     SettingHit("Weather city", "location place temperature uv", "weather"),
     SettingHit("Your space", "calendar widgets sections tasks tram", "space"),

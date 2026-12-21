@@ -9,6 +9,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
+/** Keys a backup neither carries nor overwrites. */
+private val DEVICE_ONLY = setOf("history", "forgotten", "lastBackup")
+
 class LocalStore(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("launcher", Context.MODE_PRIVATE)
     private val changes = MutableStateFlow(0)
@@ -134,8 +137,9 @@ class LocalStore(context: Context) {
     }
 
     /** Every setting as one JSON object; caches live elsewhere, so this is the whole of the user's setup. */
+    /** Settings only: app history is usage data, so it stays on the phone and survives a restore. */
     fun exportJson(): String = JSONObject().also { out ->
-        preferences.all.forEach { (key, value) -> when (value) {
+        preferences.all.filterKeys { it !in DEVICE_ONLY }.forEach { (key, value) -> when (value) {
             is String -> out.put(key, JSONObject().put("s", value))
             is Boolean -> out.put(key, JSONObject().put("b", value))
             is Long -> out.put(key, JSONObject().put("l", value))
@@ -147,9 +151,10 @@ class LocalStore(context: Context) {
     fun importJson(text: String): Boolean {
         val root = runCatching { JSONObject(text) }.getOrNull() ?: return false
         if (root.optJSONObject("_format")?.optString("s") != "launcher-backup-1") return false
-        val edit = preferences.edit().clear()
+        val edit = preferences.edit()
+        preferences.all.keys.filterNot { it in DEVICE_ONLY }.forEach(edit::remove)
         root.keys().forEach { key ->
-            if (key == "_format") return@forEach
+            if (key == "_format" || key in DEVICE_ONLY) return@forEach
             val cell = root.optJSONObject(key) ?: return@forEach
             when {
                 cell.has("s") -> edit.putString(key, cell.getString("s"))
