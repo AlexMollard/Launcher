@@ -81,6 +81,10 @@ import kotlinx.coroutines.withContext
     var weatherFailed by remember { mutableStateOf(false) }
     // Capture JSON-backed values before memoised screen lambdas so every relevant update is observed.
     val history = remember(revision) { store.history() }
+    // Only a fresh install sees setup; someone updating with a city, dock or history already set never does.
+    // Decided once at launch, so finishing a step doesn't close setup; only Done, Skip, Back or a restore does.
+    val firstRun = rememberSaveable { !store.setupDone && store.city == null && !store.favouritesConfigured && store.history().isEmpty() }
+    val showSetup = remember(revision) { firstRun && !store.setupDone }
     val renames = remember(revision) { store.renames }
     val colourIcons = remember(revision) { store.colourIcons }
     val installed = remember(loadedApps, renames) { Rules.applyRenames(loadedApps, renames) }
@@ -262,6 +266,9 @@ import kotlinx.coroutines.withContext
                 exit = fadeOut(tween(120)) + slideOutVertically(tween(140)) { it / 24 }) {
                 SettingsScreen(activity, p, weather, { weatherRequest++ }, { settings = false }, { refreshContent(true) }, ::message, initialSection = settingsStart, apps = installed)
             }
+            if (showSetup && !settings && !editDock) SetupScreen(activity, p,
+                chooseCity = { settingsStart = "weather"; settings = true }, editDock = { editDock = true },
+                restore = { settingsStart = "data"; settings = true })
             // On Home the dock fills the bottom 84 dp above the nav bar; keep messages clear of it, and of the keyboard while typing.
             SnackbarHost(snackbar, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).navigationBarsPadding().imePadding()
                 .padding(start = 16.dp, end = 16.dp, bottom = if (drawer.page == null && !settings) 92.dp else 16.dp))
