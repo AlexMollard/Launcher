@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "Launcher"
-include(":app")
+include(":app", ":baselineprofile")
