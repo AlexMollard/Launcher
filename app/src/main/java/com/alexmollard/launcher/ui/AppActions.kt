@@ -13,7 +13,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -119,8 +118,8 @@ val APP_GROUPS = listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tool
                 OutlinedTextField(name, { name = it.take(40) }, label = { Text("Name on this launcher") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Text("Original name: ${app.originalLabel}. Search finds both.", color = p.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                    if (app.label != app.originalLabel) TextButton(onClick = { store.renames = store.renames - app.id; page = "" }) { Text("Use original name") }
-                    Button(enabled = name.isNotBlank(), onClick = {
+                    if (app.label != app.originalLabel) TextButton(shape = Sharp, onClick = { store.renames = store.renames - app.id; page = "" }) { Text("Use original name") }
+                    Button(shape = Sharp, enabled = name.isNotBlank(), onClick = {
                         store.renames = if (name.trim() == app.originalLabel) store.renames - app.id else store.renames + (app.id to name.trim()); page = ""
                     }) { Text("Save") }
                 }
@@ -175,7 +174,7 @@ val APP_GROUPS = listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tool
 /** A toggle that shows its state, so the sheet never words a setting as a command. */
 @Composable private fun StateTile(title: String, subtitle: String, on: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector, p: Palette,
     modifier: Modifier, enabled: Boolean = true, toggle: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = SharpSurface
     Column(modifier.clip(shape).background(if (on) p.accent.copy(alpha = .16f) else p.ink.copy(alpha = .05f))
         .then(if (on) Modifier.border(1.5.dp, p.accent, shape) else Modifier)
         .toggleable(on, enabled = enabled, role = Role.Switch) { toggle() }

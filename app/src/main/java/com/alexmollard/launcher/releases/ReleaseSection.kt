@@ -107,21 +107,21 @@ private fun openRelease(activity: MainActivity, entry: Story, message: (String) 
                             style = LocalTextStyle.current.copy(platformStyle = PlatformTextStyle(includeFontPadding = true)))
                         Text("$unread unread", color = p.muted, fontSize = 12.sp, lineHeight = 18.sp)
                     }
-                    IconButton(onClick = { opened = false }) { Icon(Icons.Outlined.Close, "Close model releases", tint = p.muted) }
+                    IconButton(shape = com.alexmollard.launcher.ui.Sharp, onClick = { opened = false }) { Icon(Icons.Outlined.Close, "Close model releases", tint = p.muted) }
                 }
             }
             item(key = "release-controls") {
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { includeRead = false }, colors = ButtonDefaults.textButtonColors(contentColor = if (!includeRead) p.accent else p.muted)) { Text("Unread") }
-                        TextButton(onClick = { includeRead = true }, colors = ButtonDefaults.textButtonColors(contentColor = if (includeRead) p.accent else p.muted)) { Text("All") }
+                        TextButton(shape = com.alexmollard.launcher.ui.Sharp, onClick = { includeRead = false }, colors = ButtonDefaults.textButtonColors(contentColor = if (!includeRead) p.accent else p.muted)) { Text("Unread") }
+                        TextButton(shape = com.alexmollard.launcher.ui.Sharp, onClick = { includeRead = true }, colors = ButtonDefaults.textButtonColors(contentColor = if (includeRead) p.accent else p.muted)) { Text("All") }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { refreshNow() }, enabled = !checking) {
+                        IconButton(shape = com.alexmollard.launcher.ui.Sharp, onClick = { refreshNow() }, enabled = !checking) {
                             if (checking) CircularProgressIndicator(Modifier.size(17.dp), color = p.accent, strokeWidth = 2.dp)
                             else Icon(Icons.Outlined.Refresh, "Refresh announcements", Modifier.size(19.dp), tint = p.muted)
                         }
-                        IconButton(onClick = { options = true }) { Icon(Icons.Outlined.MoreHoriz, "AI release options", tint = p.muted) }
+                        IconButton(shape = com.alexmollard.launcher.ui.Sharp, onClick = { options = true }) { Icon(Icons.Outlined.MoreHoriz, "AI release options", tint = p.muted) }
                     }
                 }
             }
@@ -162,15 +162,15 @@ private fun openRelease(activity: MainActivity, entry: Story, message: (String) 
             style = LocalTextStyle.current.copy(platformStyle = PlatformTextStyle(includeFontPadding = true)),
             modifier = Modifier.fillMaxWidth().clickable { open(entry) }.padding(vertical = 4.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (group.unreadCount > 0) TextButton(onClick = markRead, colors = ButtonDefaults.textButtonColors(contentColor = p.accent)) { Text("Mark read") }
-            if (group.entries.size > 1) TextButton(onClick = { links = !links }, colors = ButtonDefaults.textButtonColors(contentColor = p.muted)) {
+            if (group.unreadCount > 0) TextButton(shape = com.alexmollard.launcher.ui.Sharp, onClick = markRead, colors = ButtonDefaults.textButtonColors(contentColor = p.accent)) { Text("Mark read") }
+            if (group.entries.size > 1) TextButton(shape = com.alexmollard.launcher.ui.Sharp, onClick = { links = !links }, colors = ButtonDefaults.textButtonColors(contentColor = p.muted)) {
                 Text(if (links) "Hide related links" else "${group.entries.size} related links")
             }
         }
         AnimatedVisibility(links) {
             Column {
                 group.entries.forEachIndexed { index, related ->
-                    TextButton(onClick = { open(related) }, colors = ButtonDefaults.textButtonColors(contentColor = p.muted)) {
+                    TextButton(shape = com.alexmollard.launcher.ui.Sharp, onClick = { open(related) }, colors = ButtonDefaults.textButtonColors(contentColor = p.muted)) {
                         Text("${related.source} · ${releaseDate(related)} · Link ${index + 1}", fontSize = 12.sp, lineHeight = 18.sp)
                     }
                 }

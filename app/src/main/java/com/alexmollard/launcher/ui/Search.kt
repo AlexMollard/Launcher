@@ -11,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
@@ -149,7 +148,7 @@ fun LazyListScope.searchResults(activity: MainActivity, query: String, extras: S
 @OptIn(ExperimentalFoundationApi::class)
 @Composable private fun ResultRow(icon: ImageVector, title: String, subtitle: String?, p: Palette, app: AppEntry? = null, activity: MainActivity? = null,
     quiet: Boolean = false, trailing: @Composable RowScope.() -> Unit = {}, click: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = click).padding(horizontal = 6.dp),
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(Sharp).clickable(onClick = click).padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         if (app != null && activity != null) AppIcon(activity, app, p, 22.dp) else Icon(icon, null, Modifier.size(22.dp), tint = if (quiet) p.muted else p.accent)
         Column(Modifier.weight(1f)) {

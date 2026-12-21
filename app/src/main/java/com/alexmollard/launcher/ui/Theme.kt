@@ -14,6 +14,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 
 data class Palette(val ink: Color, val muted: Color, val accent: Color, val surface: Color, val light: Boolean)
@@ -69,6 +70,12 @@ fun wallpaperAccent(argb: Int): Color {
     return Palette(ink, muted, animatedAccent, surface, target.light)
 }
 
+/** Tight corners everywhere: 2dp for small parts, 4dp for surfaces. Only true dots stay round. */
+val Sharp = androidx.compose.foundation.shape.RoundedCornerShape(3.dp)
+val SharpSurface = androidx.compose.foundation.shape.RoundedCornerShape(4.dp)
+private val SharpShapes = androidx.compose.material3.Shapes(
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(2.dp), small = Sharp, medium = SharpSurface, large = SharpSurface, extraLarge = SharpSurface)
+
 @Composable fun LauncherTheme(p: Palette, content: @Composable () -> Unit) {
     val base = if (p.light) lightColorScheme(primary = p.accent, onPrimary = Color.White, background = p.surface, onBackground = p.ink, surface = p.surface, onSurface = p.ink, onSurfaceVariant = p.muted)
     else darkColorScheme(primary = p.accent, onPrimary = Color(0xFF17191B), background = p.surface, onBackground = p.ink, surface = p.surface, onSurface = p.ink, onSurfaceVariant = p.muted)
@@ -76,7 +83,7 @@ fun wallpaperAccent(argb: Int): Color {
         secondary = p.accent, secondaryContainer = lerp(p.surface, p.accent, .16f), onSecondaryContainer = p.ink,
         tertiary = p.accent, tertiaryContainer = lerp(p.surface, p.accent, .12f), onTertiaryContainer = p.ink,
         surfaceVariant = lerp(p.surface, p.ink, .06f), outline = lerp(p.surface, p.muted, .6f), outlineVariant = lerp(p.surface, p.muted, .3f))
-    MaterialTheme(colorScheme = colors) {
+    MaterialTheme(colorScheme = colors, shapes = SharpShapes) {
         CompositionLocalProvider(LocalContentColor provides p.ink, content = content)
     }
 }

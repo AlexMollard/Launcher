@@ -19,7 +19,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -289,9 +288,9 @@ import kotlinx.coroutines.withContext
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 listOf(Triple("Apps", Icons.Outlined.Apps, Page.Apps), Triple("Recents", Icons.Outlined.History, Page.Recents),
                     Triple("Your space", Icons.Outlined.Dashboard, Page.Space), Triple("Pins", Icons.Outlined.PushPin, Page.Pins)).forEach { (label, icon, target) ->
-                    Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable { navigate(target); homeMenu = false }.padding(8.dp),
+                    Column(Modifier.clip(Sharp).clickable { navigate(target); homeMenu = false }.padding(8.dp),
                         horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.ink.copy(alpha = .06f)), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                        Box(Modifier.size(44.dp).clip(Sharp).background(p.ink.copy(alpha = .06f)), contentAlignment = androidx.compose.ui.Alignment.Center) {
                             Icon(icon, null, Modifier.size(20.dp), tint = p.ink)
                         }
                         Text(label, color = p.ink, fontSize = 11.sp)

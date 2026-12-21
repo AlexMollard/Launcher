@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -105,7 +104,7 @@ import com.alexmollard.launcher.core.AppEntry
                 }
             }
         }
-        if (!arranging) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable { picking = true }.padding(horizontal = 4.dp),
+        if (!arranging) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(Sharp).clickable { picking = true }.padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Outlined.PushPin, null, Modifier.size(18.dp), tint = p.accent)
             Text("Pin apps", Modifier.weight(1f), color = p.accent, fontSize = 13.sp)

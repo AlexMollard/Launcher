@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.*
@@ -80,7 +79,7 @@ import java.time.format.DateTimeFormatter
     Box(Modifier.fillMaxSize().homeGestures(density.density, bottomInset, drawer, notifications)
         .pointerInput(lock != null) { detectTapGestures(onLongPress = { menu() }, onDoubleTap = lock?.let { l -> { _ -> l() } }) }) {
         Column(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 26.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = weatherClick).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.clip(Sharp).clickable(onClick = weatherClick).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Cloud, null, Modifier.size(22.dp), tint = p.accent)
                 Spacer(Modifier.width(9.dp))
                 Column {
@@ -93,13 +92,13 @@ import java.time.format.DateTimeFormatter
             }
             val today = java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM"))
             val alarmText = alarm?.let { " · Alarm ${Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))}" }.orEmpty()
-            Text(today + alarmText, Modifier.padding(start = 33.dp).clip(RoundedCornerShape(6.dp))
+            Text(today + alarmText, Modifier.padding(start = 33.dp).clip(Sharp)
                 .clickable(onClickLabel = "Open alarms") { activity.open(Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS)) }.padding(horizontal = 2.dp, vertical = 2.dp),
                 color = p.muted, fontSize = 11.sp)
         }
         val coach = listOfNotNull("↑  Swipe up for apps".takeIf { "apps" !in tried }, "→  Swipe right for Your space".takeIf { "space" !in tried }, "←  Swipe left for Pins".takeIf { "pins" !in tried })
         if (coach.isNotEmpty()) Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 104.dp, start = 24.dp, end = 24.dp)
-            .clip(RoundedCornerShape(14.dp)).background(p.surface.copy(alpha = .82f))
+            .clip(SharpSurface).background(p.surface.copy(alpha = .82f))
             .clickable(onClickLabel = "Hide gesture hints") { activity.store.gesturesTried = setOf("apps", "space", "pins") }.padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             coach.forEach { Text(it, color = p.ink, fontSize = 12.sp, lineHeight = 17.sp) }
@@ -119,7 +118,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) .94f else 1f, tween(if (pressed) 70 else 120), label = "App press")
-    Column(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(10.dp))
+    Column(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clip(Sharp)
         .combinedClickable(interactionSource = interaction, indication = LocalIndication.current, onClick = click, onLongClick = longClick, onLongClickLabel = "App actions")
         .semantics { contentDescription = if (dot) "${app.label}, unread notifications" else app.label }.padding(horizontal = 3.dp, vertical = if (label) 10.dp else 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         AppIcon(activity, app, p, if (label) 26.dp else 23.dp, dot)
@@ -131,8 +130,8 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), fontSize = 30.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Normal, color = p.ink)
         trailing()
-        IconButton(onClick = settings) { Icon(Icons.Outlined.MoreHoriz, menuLabel, tint = p.muted, modifier = Modifier.size(21.dp)) }
-        IconButton(onClick = back) { Icon(Icons.Outlined.Close, "Home", tint = p.muted, modifier = Modifier.size(21.dp)) }
+        IconButton(shape = Sharp, onClick = settings) { Icon(Icons.Outlined.MoreHoriz, menuLabel, tint = p.muted, modifier = Modifier.size(21.dp)) }
+        IconButton(shape = Sharp, onClick = back) { Icon(Icons.Outlined.Close, "Home", tint = p.muted, modifier = Modifier.size(21.dp)) }
     }
 }
 
@@ -141,7 +140,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("Apps", "Recents").forEachIndexed { index, label ->
             val on = index == selected
-            Text(label, Modifier.clip(RoundedCornerShape(50)).background(if (on) p.accent.copy(alpha = .18f) else p.ink.copy(alpha = .05f))
+            Text(label, Modifier.clip(Sharp).background(if (on) p.accent.copy(alpha = .18f) else p.ink.copy(alpha = .05f))
                 .clickable(enabled = !on, role = androidx.compose.ui.semantics.Role.Tab) { select(index) }.padding(horizontal = 14.dp, vertical = 7.dp)
                 .semantics { this.selected = on }, color = if (on) p.accent else p.muted, fontSize = 13.sp)
         }
@@ -179,20 +178,20 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             stickyHeader(key = "apps-search") {
                 TextField(query, { query = it.take(100) }, Modifier.fillMaxWidth().background(p.surface.copy(alpha = .96f)).padding(top = 14.dp, bottom = 6.dp).focusRequester(focus), singleLine = true,
                     placeholder = { Text("Search apps, settings, contacts, sums", fontSize = 14.sp) }, leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) },
-                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, "Clear search", Modifier.size(18.dp)) } },
+                    trailingIcon = { if (query.isNotEmpty()) IconButton(shape = Sharp, onClick = { query = "" }) { Icon(Icons.Outlined.Close, "Clear search", Modifier.size(18.dp)) } },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Go),
                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(onGo = {
                         if (calc != null) { val text = com.alexmollard.launcher.core.Calc.format(calc); copyResult(activity, text); message("Copied $text") }
                         else filtered.firstOrNull()?.let(launch)
                     }),
-                    shape = RoundedCornerShape(6.dp), colors = TextFieldDefaults.colors(focusedContainerColor = p.ink.copy(alpha = .07f),
+                    shape = Sharp, colors = TextFieldDefaults.colors(focusedContainerColor = p.ink.copy(alpha = .07f),
                         unfocusedContainerColor = p.ink.copy(alpha = .04f), focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
                         unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent))
             }
             if (query.isBlank()) item(key = "apps-view-mode") {
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
                     listOf("groups" to "Groups", "az" to "A–Z", "used" to "Most used").forEach { (key, label) ->
-                        Text(label, Modifier.clip(RoundedCornerShape(50)).clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { activity.store.appsSort = key }
+                        Text(label, Modifier.clip(Sharp).clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { activity.store.appsSort = key }
                             .padding(horizontal = 10.dp, vertical = 6.dp).semantics { selected = sort == key }, color = if (sort == key) p.accent else p.muted, fontSize = 12.sp)
                     }
                 }
@@ -251,7 +250,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             val hiddenApps = apps.filter { it.id in hidden }
             if (query.isBlank() && hiddenApps.isNotEmpty()) {
                 item(key = "hidden-toggle") {
-                    TextButton(onClick = { showHidden = !showHidden }, Modifier.padding(top = 8.dp)) {
+                    TextButton(shape = Sharp, onClick = { showHidden = !showHidden }, modifier = Modifier.padding(top = 8.dp)) {
                         Icon(Icons.Outlined.VisibilityOff, null, Modifier.size(16.dp), tint = p.muted)
                         Text(if (showHidden) "  Hide ${hiddenApps.size} hidden apps" else "  ${hiddenApps.size} hidden apps · show", color = p.muted, fontSize = 12.sp)
                     }
@@ -300,7 +299,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             item(key = "recents-subtitle") {
                 Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("today" to "Today", "week" to "This week", "all" to "All").forEach { (key, label) ->
-                        Text(label, Modifier.clip(RoundedCornerShape(50)).clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { activity.store.recentsWindow = key }
+                        Text(label, Modifier.clip(Sharp).clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { activity.store.recentsWindow = key }
                             .padding(horizontal = 10.dp, vertical = 6.dp).semantics { selected = window == key }, color = if (window == key) p.accent else p.muted, fontSize = 12.sp)
                     }
                 }
@@ -311,17 +310,17 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                     apps.isEmpty() -> "Nothing opened yet."
                     else -> "Nothing opened ${if (window == "today") "today" else "this week"}."
                 }, p)
-                if (!usageAccess) Button(onClick = activity::requestUsageAccess) { Text("Allow Usage access") }
+                if (!usageAccess) Button(shape = Sharp, onClick = activity::requestUsageAccess) { Text("Allow Usage access") }
             }
             if (cards) items(visible, key = { it.id }) { app ->
                 val dismiss = rememberSwipeToDismissBoxState()
                 LaunchedEffect(dismiss.currentValue) { if (dismiss.currentValue != SwipeToDismissBoxValue.Settled) { forget(app); dismiss.snapTo(SwipeToDismissBoxValue.Settled) } }
                 SwipeToDismissBox(dismiss, modifier = Modifier.animateItem().padding(bottom = 12.dp), enableDismissFromStartToEnd = false, backgroundContent = {
-                    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(p.accent.copy(alpha = .14f)).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterEnd) {
+                    Box(Modifier.fillMaxSize().clip(SharpSurface).background(p.accent.copy(alpha = .14f)).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterEnd) {
                         Text("Forget", color = p.accent, fontSize = 12.sp)
                     }
                 }) {
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.surface.copy(alpha = .9f)).background(p.ink.copy(alpha = .05f)).clickable { launch(app) }
+                    Row(Modifier.fillMaxWidth().clip(SharpSurface).background(p.surface.copy(alpha = .9f)).background(p.ink.copy(alpha = .05f)).clickable { launch(app) }
                         .semantics { customActions = listOf(androidx.compose.ui.semantics.CustomAccessibilityAction("Remove from Recents") { forget(app); true }) }
                         .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         AppTile(activity, app, p, false, Modifier.width(48.dp), { launch(app) }, { edit(app) })
@@ -331,14 +330,14 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                             val time = screenTime[app.packageName]?.let { ms -> " · ${if (ms >= 3_600_000) "${ms / 3_600_000}h ${(ms / 60_000) % 60}m" else "${(ms / 60_000).coerceAtLeast(1)}m"} today" }.orEmpty()
                             if (used != null) Text(used + time, color = p.muted, fontSize = 11.sp)
                         }
-                        IconButton(onClick = { edit(app) }) { Icon(Icons.Outlined.MoreHoriz, "Options for ${app.label}", tint = p.muted) }
+                        IconButton(shape = Sharp, onClick = { edit(app) }) { Icon(Icons.Outlined.MoreHoriz, "Options for ${app.label}", tint = p.muted) }
                     }
                 }
             } else items(visible.chunked(gridColumns), key = { row -> row.first().id }) { row ->
                 Box(Modifier.animateItem().padding(bottom = 18.dp)) { AppRow(activity, row, p, launch, edit, gridColumns) }
             }
             if (windowed.size > 12) item {
-                TextButton(onClick = { expanded = !expanded }) {
+                TextButton(shape = Sharp, onClick = { expanded = !expanded }) {
                     Text(if (expanded) "Show less" else "Show more history", color = p.muted, fontSize = 12.sp)
                 }
             }
@@ -383,11 +382,11 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         item {
             Text(java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM")).uppercase(), color = p.muted, fontSize = 10.sp, letterSpacing = 2.sp)
             PageHeader("Your space", p, back, { options = true }, menuLabel = "Your space options") {
-                if (editing) IconButton(onClick = { editing = false }) { Icon(Icons.Outlined.Check, "Done editing", tint = p.accent) }
+                if (editing) IconButton(shape = Sharp, onClick = { editing = false }) { Icon(Icons.Outlined.Check, "Done editing", tint = p.accent) }
             }
         }
         if (editing) item(key = "arrange") {
-            Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).background(p.ink.copy(alpha = .05f)).padding(vertical = 6.dp)) {
+            Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(SharpSurface).background(p.ink.copy(alpha = .05f)).padding(vertical = 6.dp)) {
                 Text("ARRANGE · hold ⠿ and drag; switch off what you don't need", Modifier.padding(start = 14.dp, top = 6.dp, bottom = 4.dp), color = p.muted, fontSize = 10.sp, letterSpacing = 1.sp)
                 ReorderColumn(sectionOrder, p, commit = { activity.store.spaceOrder = it }) { id ->
                     val section = com.alexmollard.launcher.core.SpaceSection.entries.first { it.id == id }
@@ -398,7 +397,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             }
         }
         if (empty && !editing) item(key = "setup") {
-            Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(14.dp)).background(p.accent.copy(alpha = .08f)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(SharpSurface).background(p.accent.copy(alpha = .08f)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Make this space yours", color = p.ink, fontFamily = FontFamily.Serif, fontSize = 20.sp)
                 Text("Add the things you check every day. Each one can be moved or switched off later.", color = p.muted, fontSize = 13.sp, lineHeight = 19.sp)
                 listOf(
@@ -408,7 +407,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                     Triple("Widget", Icons.Outlined.Widgets) { activity.widgets.add() },
                 ).chunked(2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        pair.forEach { (label, icon, action) -> OutlinedButton(onClick = action, Modifier.weight(1f)) { Icon(icon, null, Modifier.size(16.dp)); Text("  $label", maxLines = 1) } }
+                        pair.forEach { (label, icon, action) -> OutlinedButton(shape = Sharp, onClick = action, modifier = Modifier.weight(1f)) { Icon(icon, null, Modifier.size(16.dp)); Text("  $label", maxLines = 1) } }
                     }
                 }
             }
@@ -429,7 +428,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                         }
                     }
                 } else if (weather == null && editing) item(key = "hours") {
-                    TextButton(onClick = chooseCity, Modifier.padding(top = 12.dp)) { Text("Choose a city for Next hours") }
+                    TextButton(shape = Sharp, onClick = chooseCity, modifier = Modifier.padding(top = 12.dp)) { Text("Choose a city for Next hours") }
                 }
                 "tram" -> if (tramStops.isNotEmpty()) item(key = "tram") {
                     Box(Modifier.padding(top = 8.dp)) { com.alexmollard.launcher.tram.TramCard(activity, tramState, p) }
@@ -460,13 +459,13 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                         Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("Today", Modifier.weight(1f), color = p.ink, fontSize = 20.sp, lineHeight = 27.sp, fontFamily = FontFamily.Serif)
-                                if (editing) IconButton(onClick = { newTask = true; text = "" }) { Icon(Icons.Outlined.Add, "Add task", tint = p.ink) }
+                                if (editing) IconButton(shape = Sharp, onClick = { newTask = true; text = "" }) { Icon(Icons.Outlined.Add, "Add task", tint = p.ink) }
                             }
                             tasks.forEach { task ->
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(task.done, { activity.store.toggleTask(task.id) })
                                     Text(task.text, Modifier.weight(1f).clickable { editingTask = task; text = task.text }.padding(vertical = 4.dp), color = if (task.done) p.muted else p.ink, fontSize = 14.sp, lineHeight = 20.sp)
-                                    if (editing) IconButton(onClick = { editingTask = task; text = task.text }) { Icon(Icons.Outlined.MoreHoriz, "Edit ${task.text}", tint = p.muted, modifier = Modifier.size(18.dp)) }
+                                    if (editing) IconButton(shape = Sharp, onClick = { editingTask = task; text = task.text }) { Icon(Icons.Outlined.MoreHoriz, "Edit ${task.text}", tint = p.muted, modifier = Modifier.size(18.dp)) }
                                 }
                             }
                             fun addQuick() { if (quickTask.isNotBlank()) { activity.store.addTask(quickTask.trim()); quickTask = "" } }
@@ -478,7 +477,7 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
                                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { addQuick() }),
                                     decorationBox = { inner -> Box { if (quickTask.isEmpty()) Text("Add a task", color = p.muted, fontSize = 14.sp); inner() } })
-                                if (quickTask.isNotBlank()) TextButton(onClick = ::addQuick) { Text("Add") }
+                                if (quickTask.isNotBlank()) TextButton(shape = Sharp, onClick = ::addQuick) { Text("Add") }
                             }
                         }
                     }
@@ -500,12 +499,12 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                     item(key = "news-heading") {
                         Row(Modifier.padding(top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("Worth a look", Modifier.weight(1f), color = p.ink, fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 27.sp)
-                            IconButton(onClick = refresh, enabled = !refreshing) { Icon(Icons.Outlined.Refresh, "Refresh stories", tint = p.muted, modifier = Modifier.size(20.dp)) }
+                            IconButton(shape = Sharp, onClick = refresh, enabled = !refreshing) { Icon(Icons.Outlined.Refresh, "Refresh stories", tint = p.muted, modifier = Modifier.size(20.dp)) }
                         }
                         if (refreshing) LinearProgressIndicator(Modifier.fillMaxWidth(), color = p.accent)
                         if (newsStatus.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { QuietMessage(newsStatus, p) }
-                            if (!refreshing) TextButton(onClick = refresh) { Text("Try again") }
+                            if (!refreshing) TextButton(shape = Sharp, onClick = refresh) { Text("Try again") }
                         }
                     }
                     items(stories, key = { "news:${it.id}" }) { story -> StoryRow(activity, story, p, message) }
@@ -555,11 +554,11 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             MenuAction("Delete task", onClick = { editingTask?.let { activity.store.deleteTask(it.id) }; editingTask = null },
                 icon = Icons.Outlined.Delete, destructive = true, showChevron = false)
         }
-    }, confirmButton = { Button(enabled = text.isNotBlank(), onClick = {
+    }, confirmButton = { Button(shape = Sharp, enabled = text.isNotBlank(), onClick = {
         if (newTask) activity.store.addTask(text.trim()) else editingTask?.let { activity.store.updateTask(it.id, text.trim()) }
         newTask = false; editingTask = null
     }) { Text("Save") } }, dismissButton = {
-        TextButton(onClick = { newTask = false; editingTask = null }) { Text("Cancel") }
+        TextButton(shape = Sharp, onClick = { newTask = false; editingTask = null }) { Text("Cancel") }
     })
 }
 
@@ -574,11 +573,11 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                 Text(story.title, Modifier.padding(top = 6.dp), color = p.ink, fontFamily = FontFamily.Serif,
                     fontSize = 17.sp, lineHeight = 23.sp)
             }
-            ArticleImage(activity, story, p, Modifier.padding(top = 4.dp).size(84.dp).clip(RoundedCornerShape(6.dp)))
+            ArticleImage(activity, story, p, Modifier.padding(top = 4.dp).size(84.dp).clip(Sharp))
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(story.source, Modifier.weight(1f), color = p.muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            IconButton(onClick = {
+            IconButton(shape = Sharp, onClick = {
                 if (!saved) activity.content.archiveStory(story)
                 activity.store.bookmarks = if (saved) activity.store.bookmarks - story.id else activity.store.bookmarks + story.id
             }) {

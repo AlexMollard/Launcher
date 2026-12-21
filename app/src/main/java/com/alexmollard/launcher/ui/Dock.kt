@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Apps
@@ -105,7 +104,7 @@ import kotlin.math.abs
 
 @Composable private fun OpenSlot(p: Palette, modifier: Modifier, label: String, click: () -> Unit) {
     Box(modifier.height(52.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(30.dp).clip(CircleShape).border(1.5.dp, p.ink.copy(alpha = .6f), CircleShape)
+        Box(Modifier.size(30.dp).clip(Sharp).border(1.dp, p.ink.copy(alpha = .6f), Sharp)
             .clickable(onClickLabel = label, onClick = click), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.Add, label, Modifier.size(16.dp), tint = p.ink.copy(alpha = .8f))
         }

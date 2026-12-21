@@ -34,6 +34,14 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
+/** InputStream.readNBytes needs API 33; minSdk is 31. */
+private fun java.io.InputStream.readBytesUpTo(limit: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(8192)
+    while (out.size() < limit) { val n = read(buffer, 0, minOf(buffer.size, limit - out.size())); if (n < 0) break; out.write(buffer, 0, n) }
+    return out.toByteArray()
+}
+
 /** Some stripped-down builds ship without the system file picker; say so instead of crashing. */
 private fun pickFile(message: (String) -> Unit, launch: () -> Unit) =
     try { launch() } catch (_: android.content.ActivityNotFoundException) { message("This phone has no file picker to choose where the backup goes.") }
@@ -76,7 +84,7 @@ private fun pickFile(message: (String) -> Unit, launch: () -> Unit) =
     val restoreFile = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         // A backup is a few KB; anything past 1 MB is not one of ours, so don't read it all into memory.
-        val text = runCatching { context.contentResolver.openInputStream(uri)!!.use { String(it.readNBytes(1_048_576)) } }.getOrNull()
+        val text = runCatching { context.contentResolver.openInputStream(uri)!!.use { String(it.buffered().readBytesUpTo(1_048_576)) } }.getOrNull()
         if (text == null) message("Couldn’t read that file") else confirmRestore = text
     }
     var section by rememberSaveable(initialSection) { mutableStateOf(initialSection) }
@@ -95,7 +103,7 @@ private fun pickFile(message: (String) -> Unit, launch: () -> Unit) =
     Box(Modifier.fillMaxSize().background(p.surface)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 24.dp, top = 10.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = ::goBack) { Icon(Icons.Outlined.ArrowBack, "Back", tint = p.ink) }
+                IconButton(shape = Sharp, onClick = ::goBack) { Icon(Icons.Outlined.ArrowBack, "Back", tint = p.ink) }
                 Text(title, color = p.ink, fontFamily = FontFamily.Serif, fontSize = 27.sp, lineHeight = 35.sp)
             }
             Crossfade(targetState = section, modifier = Modifier.weight(1f), animationSpec = tween(160), label = "Settings section") { shownSection ->
@@ -170,7 +178,7 @@ private fun pickFile(message: (String) -> Unit, launch: () -> Unit) =
                             sources.forEach { source -> item {
                                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) { Text(source.title, color = p.ink, fontSize = 16.sp); Text(source.category, color = p.muted, fontSize = 12.sp) }
-                                    IconButton(onClick = { store.feedSources = sources - source; refreshNews() }) { Icon(Icons.Outlined.DeleteOutline, "Remove ${source.title}", tint = p.muted) }
+                                    IconButton(shape = Sharp, onClick = { store.feedSources = sources - source; refreshNews() }) { Icon(Icons.Outlined.DeleteOutline, "Remove ${source.title}", tint = p.muted) }
                                 }
                             } }
                             item { MenuAction("Add a source", enabled = sources.size < 12, onClick = { sourceName = ""; sourceUrl = ""; sourceError = ""; sourceDialog = true }, subtitle = "RSS or Atom · ${sources.size} of 12", icon = Icons.Outlined.Add) }
@@ -182,7 +190,7 @@ private fun pickFile(message: (String) -> Unit, launch: () -> Unit) =
                             saved.forEach { story -> item {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(story.title, Modifier.weight(1f).clickable { activity.open(Intent(Intent.ACTION_VIEW, Uri.parse(story.url))) }.padding(vertical = 16.dp), color = p.ink, fontSize = 16.sp, lineHeight = 23.sp)
-                                    IconButton(onClick = { store.bookmarks -= story.id }) { Icon(Icons.Outlined.BookmarkRemove, "Remove saved story", tint = p.muted) }
+                                    IconButton(shape = Sharp, onClick = { store.bookmarks -= story.id }) { Icon(Icons.Outlined.BookmarkRemove, "Remove saved story", tint = p.muted) }
                                 }
                             } }
                         }
@@ -207,10 +215,10 @@ private fun pickFile(message: (String) -> Unit, launch: () -> Unit) =
                                 hits.forEach { hit -> item { MenuAction(hit.title, onClick = { settingsQuery = ""; section = hit.section }, icon = Icons.Outlined.Settings) } }
                             } else {
                                 if (!isDefaultHome) item {
-                                    Column(Modifier.fillMaxWidth().background(p.accent.copy(alpha = .12f), androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).padding(16.dp)) {
+                                    Column(Modifier.fillMaxWidth().background(p.accent.copy(alpha = .12f), SharpSurface).padding(16.dp)) {
                                         Text("Launcher isn’t your Home app yet", color = p.ink, fontSize = 16.sp)
                                         Text("Pressing Home opens another launcher until you switch.", color = p.muted, fontSize = 13.sp, lineHeight = 19.sp)
-                                        Button(onClick = activity::chooseDefaultHome, Modifier.padding(top = 10.dp)) { Text("Make Launcher Home") }
+                                        Button(shape = Sharp, onClick = activity::chooseDefaultHome, modifier = Modifier.padding(top = 10.dp)) { Text("Make Launcher Home") }
                                     }
                                 }
                                 item { MenuLabel("LOOK") }
@@ -251,10 +259,10 @@ private fun pickFile(message: (String) -> Unit, launch: () -> Unit) =
     })
     confirmRestore?.let { text -> LauncherSheet(onDismissRequest = { confirmRestore = null }, title = { Text("Replace your settings?") }, text = {
         QuietMessage("Your dock, pins, Your space, sources and preferences will be replaced with the ones in the backup. App history stays as it is: backups never include it.", p)
-    }, confirmButton = { Button(onClick = {
+    }, confirmButton = { Button(shape = Sharp, onClick = {
         confirmRestore = null
         message(if (store.importJson(text)) "Settings restored" else "That file isn’t a Launcher backup. Nothing was changed.")
-    }) { Text("Restore") } }, dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text("Cancel") } }) }
+    }) { Text("Restore") } }, dismissButton = { TextButton(shape = Sharp, onClick = { confirmRestore = null }) { Text("Cancel") } }) }
     if (hiddenPicker) LauncherSheet(onDismissRequest = { hiddenPicker = false }, title = { Text("Hidden from Recents") }, text = {
         val hidden = apps.filter { it.id in hiddenRecents }.sortedBy { it.label.lowercase() }
         if (hidden.isEmpty()) QuietMessage("No installed apps are hidden from Recents.", p)
@@ -271,14 +279,14 @@ private fun pickFile(message: (String) -> Unit, launch: () -> Unit) =
             }
             if (sourceError.isNotBlank()) Text(sourceError, color = MaterialTheme.colorScheme.error)
         }
-    }, confirmButton = { Button(onClick = {
+    }, confirmButton = { Button(shape = Sharp, onClick = {
         if (sourceName.isBlank() || safeHttpsUrl(sourceUrl.trim()) == null) sourceError = "Enter a name and a valid public HTTPS feed URL."
         else {
             store.feedSources = ((store.feedSources ?: activity.content.defaultSources) + FeedSource(UUID.randomUUID().toString(), sourceName.trim(), sourceUrl.trim(), category)).distinctBy { it.url }.take(12)
             sourceDialog = false; refreshNews()
         }
-    }) { Text("Add source") } }, dismissButton = { TextButton(onClick = { sourceDialog = false }) { Text("Cancel") } })
-    if (confirmClear) LauncherSheet(onDismissRequest = { confirmClear = false }, title = { Text("Clear app history?") }, text = { Text("This only removes Launcher’s local history. New launches will start a fresh list.") }, confirmButton = { TextButton(onClick = { store.clearHistory(); confirmClear = false; message("App history cleared") }) { Text("Clear history") } }, dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } })
+    }) { Text("Add source") } }, dismissButton = { TextButton(shape = Sharp, onClick = { sourceDialog = false }) { Text("Cancel") } })
+    if (confirmClear) LauncherSheet(onDismissRequest = { confirmClear = false }, title = { Text("Clear app history?") }, text = { Text("This only removes Launcher’s local history. New launches will start a fresh list.") }, confirmButton = { TextButton(shape = Sharp, onClick = { store.clearHistory(); confirmClear = false; message("App history cleared") }) { Text("Clear history") } }, dismissButton = { TextButton(shape = Sharp, onClick = { confirmClear = false }) { Text("Cancel") } })
 }
 
 @Composable private fun GestureHint(gesture: String, destination: String, p: Palette) {
