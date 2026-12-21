@@ -97,6 +97,10 @@ class LocalStore(context: Context) {
         set(value) = put("renames", JSONObject(value.filterValues { it.isNotBlank() }.mapValues { it.value.take(40) }).toString())
     private fun flag(key: String, fallback: Boolean) = preferences.getBoolean(key, fallback)
     private fun setFlag(key: String, value: Boolean) { preferences.edit().putBoolean(key, value).apply(); changed() }
+    /** Package name of the chosen icon pack, or blank for each app's own icon. */
+    var iconPack: String
+        get() = string("iconPack")
+        set(value) = put("iconPack", value)
     var colourIcons: Boolean
         get() = flag("colourIcons", false)
         set(value) = setFlag("colourIcons", value)
@@ -172,13 +176,21 @@ class LocalStore(context: Context) {
 
     @Synchronized fun history(): List<LaunchRecord> = runCatching {
         val a = array("history")
-        (0 until a.length()).map { a.getJSONObject(it).let { row -> LaunchRecord(row.getString("id"), row.getLong("at"), row.getInt("count").coerceAtLeast(1)) } }
+        (0 until a.length()).map { a.getJSONObject(it).let { row ->
+            val h = row.optJSONArray("h")?.let { h -> (0 until h.length()).map { i -> h.optInt(i).coerceAtLeast(0) } }?.takeIf { it.size == 24 }.orEmpty()
+            LaunchRecord(row.getString("id"), row.getLong("at"), row.getInt("count").coerceAtLeast(1), h)
+        } }
     }.getOrDefault(emptyList())
-    private fun saveHistory(rows: Collection<LaunchRecord>) = put("history", JSONArray().also { a -> rows.forEach { a.put(JSONObject().put("id", it.appId).put("at", it.lastUsed).put("count", it.count)) } }.toString())
+    private fun saveHistory(rows: Collection<LaunchRecord>) = put("history", JSONArray().also { a -> rows.forEach {
+        val row = JSONObject().put("id", it.appId).put("at", it.lastUsed).put("count", it.count)
+        if (it.hours.size == 24) row.put("h", JSONArray(it.hours))
+        a.put(row)
+    } }.toString())
     @Synchronized fun recordLaunch(appId: String, at: Long = System.currentTimeMillis()) {
         val rows = history().associateBy { it.appId }.toMutableMap()
         val old = rows[appId]
-        rows[appId] = LaunchRecord(appId, maxOf(at, old?.lastUsed ?: 0), ((old?.count ?: 0).toLong() + 1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+        rows[appId] = LaunchRecord(appId, maxOf(at, old?.lastUsed ?: 0), ((old?.count ?: 0).toLong() + 1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+            Rules.addHour(old?.hours.orEmpty(), Rules.hourOf(at)))
         saveHistory(rows.values)
     }
     private fun forgotten(): Map<String, Long> = runCatching { JSONObject(string("forgotten", "{}")).let { o -> o.keys().asSequence().associateWith { o.getLong(it) } } }.getOrDefault(emptyMap())
@@ -197,7 +209,7 @@ class LocalStore(context: Context) {
         val old = history()
         val cutoff = preferences.getLong("historyClearedAt", 0L)
         val forgotten = forgotten()
-        val merged = (old + records.filter { it.lastUsed > cutoff && it.lastUsed > (forgotten[it.appId] ?: 0L) }).groupBy { it.appId }.map { (id, rows) -> LaunchRecord(id, rows.maxOf { it.lastUsed }, rows.maxOf { it.count }) }
+        val merged = (old + records.filter { it.lastUsed > cutoff && it.lastUsed > (forgotten[it.appId] ?: 0L) }).groupBy { it.appId }.map { (id, rows) -> LaunchRecord(id, rows.maxOf { it.lastUsed }, rows.maxOf { it.count }, rows.map { it.hours }.reduce(Rules::mergeHours)) }
         // Usage queries overlap: max avoids counting the same resumed activities repeatedly.
         if (old.toSet() != merged.toSet()) saveHistory(merged)
     }

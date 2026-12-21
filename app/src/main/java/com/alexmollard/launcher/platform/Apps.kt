@@ -19,6 +19,8 @@ import android.os.Process
 import com.alexmollard.launcher.core.AppEntry
 import com.alexmollard.launcher.core.LaunchRecord
 import com.alexmollard.launcher.core.Rules
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
@@ -27,16 +29,25 @@ class Apps(context: Context) {
     private val appContext = context.applicationContext
     private val launcher = appContext.getSystemService(LauncherApps::class.java)
     private val profile = Process.myUserHandle()
-    data class PreparedIcon(val bitmap: Bitmap, val monochrome: Boolean)
+    data class PreparedIcon(val bitmap: Bitmap, val monochrome: Boolean, val fromPack: Boolean = false)
     private val icons = ConcurrentHashMap<String, PreparedIcon>()
+    /** Bumped after every load so icons repaint even when the app list itself is unchanged. */
+    var generation by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
 
-    suspend fun load(colour: Boolean = false): List<AppEntry> = withContext(Dispatchers.IO) {
+    suspend fun load(colour: Boolean = false, iconPack: String = ""): List<AppEntry> = withContext(Dispatchers.IO) {
         val activities = runCatching { launcher.getActivityList(null, profile) }.getOrDefault(emptyList())
+        val pack = iconPack.takeIf { it.isNotBlank() }?.let { IconPacks.load(appContext, it) }
         val loaded = activities.filter { it.componentName.packageName != appContext.packageName }.map { info ->
             val component = info.componentName
             val id = component.flattenToString()
             val label = runCatching { info.label.toString() }.getOrDefault(component.packageName)
             runCatching {
+                // A pack icon is the pack's own artwork, so it always shows in colour.
+                pack?.drawable(component.packageName, component.className)?.let { packed ->
+                    icons[id] = PreparedIcon(packed.toBitmap(96, 96), false, fromPack = true)
+                    return@runCatching
+                }
                 val drawable = info.getIcon(0)
                 val mono = if (!colour && Build.VERSION.SDK_INT >= 33 && drawable is AdaptiveIconDrawable) drawable.monochrome else null
                 val rendered = (mono ?: drawable).toBitmap(96, 96)
@@ -53,6 +64,7 @@ class Apps(context: Context) {
         }.distinctBy { it.id }.sortedBy { it.label.lowercase() }
         val validIds = loaded.map { it.id }.toSet()
         icons.keys.retainAll(validIds)
+        withContext(Dispatchers.Main) { generation++ }
         loaded
     }
 
@@ -138,7 +150,7 @@ class Apps(context: Context) {
             val className = event.className.orEmpty()
             val app = byComponent[ComponentName(packageName, className).flattenToString()] ?: byPackage[packageName]?.firstOrNull() ?: continue
             val old = rows[app.id]
-            rows[app.id] = LaunchRecord(app.id, event.timeStamp, (old?.count ?: 0) + 1)
+            rows[app.id] = LaunchRecord(app.id, event.timeStamp, (old?.count ?: 0) + 1, Rules.addHour(old?.hours.orEmpty(), Rules.hourOf(event.timeStamp)))
         }
         rows.values.toList()
     }

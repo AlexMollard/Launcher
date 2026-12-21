@@ -27,13 +27,15 @@ Drawers and side panels follow your finger. Swipe down to dismiss Apps or Recent
 
 Long press an app for its actions: choose a group, add it to the five-app dock, pin it, hide it from Recents, or open Android app info. Hidden recent apps remain in All apps. Drag dock apps directly on Home to rearrange them; accessible move actions are also available. Pins supports up to 12 extra apps, separately from the dock and recent history.
 
+Apps opens with up to one row of **Suggested** apps: the ones you usually open around this time of day, counted on the phone from your own launches (and Usage Access, if allowed). Dock apps are never suggested, and the row appears once an app has a few launches near the current hour.
+
 Recents combines local launch history with a bounded frequency boost. Optional Usage Access includes launches made outside Launcher. It is separate from Android's running-task switcher; its alternative larger view does not show live app previews. Work and private profiles are outside this version's scope.
 
 ## Appearance
 
 Choose an included wallpaper, select your own photo, or keep the system wallpaper under **Settings → Appearance**. **Match wallpaper** derives the accent from the image; Warm, Cool and Light palettes are available too. These choices affect Launcher without replacing the system or lock-screen wallpaper.
 
-App icons use monochrome adaptive artwork where the app provides it, with normal icons as a fallback. The included gallery contains anime-style city, mountain and night scenes. If Android restricts access to the system wallpaper image, choosing its original photo lets Launcher use it behind the other pages too.
+App icons use monochrome adaptive artwork where the app provides it, with normal icons as a fallback. **Settings → Appearance → Icon pack** uses any installed pack in the common Nova / ADW format instead; apps the pack doesn't cover keep their own icon. The included gallery contains anime-style city, mountain and night scenes. If Android restricts access to the system wallpaper image, choosing its original photo lets Launcher use it behind the other pages too.
 
 <img src="docs/images/wallpapers.png" width="300" alt="Included wallpaper gallery with matching colour choices">
 
@@ -52,7 +54,7 @@ Home weather uses a city chosen in settings, without requesting device location.
 
 ## Install and permissions
 
-Build the debug APK using the instructions below, then install `app/build/outputs/apk/debug/app-debug.apk`. Open **Launcher** from your current app drawer to try it. To make the system Home gesture return to Launcher, use **Settings → Apps & gestures → Default home app** and select it in Android's chooser. You can change the default back through Android settings.
+Build the release APK using the instructions below, then install `app/build/outputs/apk/release/app-release.apk`. It is about a sixth of the debug build's size and starts roughly four times faster. Open **Launcher** from your current app drawer to try it. To make the system Home gesture return to Launcher, use **Settings → Apps & gestures → Default home app** and select it in Android's chooser. You can change the default back through Android settings.
 
 The development APK uses your local debug signing key. Updating an existing installation requires the same signing key; otherwise Android rejects the update. Uninstalling removes local Launcher data.
 
@@ -91,7 +93,21 @@ cd Launcher
 # Example local.properties entry:
 # sdk.dir=C\:/Users/yourname/AppData/Local/Android/Sdk
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+.\gradlew.bat :app:assembleRelease
 ```
+
+The release build is shrunk with R8 and carries a baseline profile, so Android compiles startup and scrolling code ahead of time. It is signed with your own key, read from `%USERPROFILE%\.android\launcher-release.properties` (or the path in `LAUNCHER_SIGNING`):
+
+```properties
+storeFile=C:/Users/you/.android/launcher-release.jks
+storePassword=...
+keyAlias=launcher
+keyPassword=...
+```
+
+Create the keystore once with `keytool -genkeypair -keystore <storeFile> -storetype PKCS12 -alias launcher -keyalg RSA -keysize 4096 -validity 36500`. Keep a copy of both files somewhere safe: Android only updates an installed app in place when the new build is signed with the same key, so building on another PC needs these two files too. Without the properties file, `assembleRelease` produces an unsigned APK.
+
+To refresh the baseline profile after large UI changes, connect one device or emulator running Android 13 or later and run `.\gradlew.bat :app:generateBaselineProfile`, then commit `app/src/release/generated/baselineProfiles/`. On Windows the checkout path must be short: the test APK path has to stay under 260 characters for `adb` to install it.
 
 This checkout uses Windows CRLF line endings. On macOS or Linux, convert `gradlew` to LF line endings, make it executable with `chmod +x gradlew`, then use `./gradlew` for the same tasks. The Unix build has not been verified here.
 
@@ -107,7 +123,7 @@ Install onto an explicitly selected device:
 $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 & $adb devices -l
 $serial = "YOUR_DEVICE_SERIAL" # Copy the intended device's serial from the list.
-& $adb -s $serial install -r app/build/outputs/apk/debug/app-debug.apk
+& $adb -s $serial install -r app/build/outputs/apk/release/app-release.apk
 & $adb -s $serial shell am start -W -n com.alexmollard.launcher/.MainActivity
 ```
 
@@ -116,7 +132,7 @@ $serial = "YOUR_DEVICE_SERIAL" # Copy the intended device's serial from the list
 ```text
 app/src/main/java/com/alexmollard/launcher/
 ├── core/       Local preferences, ranking and gesture rules
-├── platform/   Installed apps, icons and usage history
+├── platform/   Installed apps, icons, icon packs and usage history
 ├── ui/         Home, drawers, Pins, dashboard, themes and settings
 ├── content/    Weather, calendar and RSS/Atom reading
 ├── tram/       Stop selection, predictions, cache and countdowns
@@ -125,6 +141,6 @@ app/src/main/java/com/alexmollard/launcher/
 └── widgets/    Android widget hosting and management
 ```
 
-Unit tests live in `app/src/test/`. [Verification results](verification/results.md#portrait-layout-audit-and-github-publication) record manual and automated checks; Python interaction scripts are under `verification/`. Inspect their device-selection requirements before running them. Personal captures and fixture data are ignored. The debug build also includes a native test widget with a configuration screen; release builds omit it. No automatic CI workflow is configured.
+Unit tests live in `app/src/test/`; the `baselineprofile/` module only drives the app to record the startup profile. [Verification results](verification/results.md#portrait-layout-audit-and-github-publication) record manual and automated checks; Python interaction scripts are under `verification/`. Inspect their device-selection requirements before running them. Personal captures and fixture data are ignored. The debug build also includes a native test widget with a configuration screen; release builds omit it. No automatic CI workflow is configured.
 
 If a widget is missing, confirm its app is installed and offers Android widgets, then complete Android's binding/configuration prompts. If a data section is empty, check its setup and visibility in Your space. If the Home gesture returns elsewhere, select Launcher as Android's default home app. Network failures retain available caches; they cannot provide fresh departures, weather or announcements while offline.

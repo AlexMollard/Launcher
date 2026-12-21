@@ -175,6 +175,10 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                 .sortedWith(compareBy<AppEntry> { !it.label.startsWith(query.trim(), true) }.thenBy { it.label.lowercase() })
         }
         val calc = remember(query) { com.alexmollard.launcher.core.Calc.evaluate(query) }
+        // Dock apps are already one tap away on Home, so they never take a suggestion slot.
+        val dock = remember(revision, apps) { (if (activity.store.favouritesConfigured) activity.store.favourites else defaultFavourites(apps).map { it.id }).toSet() }
+        val hour = remember(history) { Rules.hourOf(System.currentTimeMillis()) }
+        val suggested = remember(browsing, history, dock, hour, gridColumns) { Rules.suggested(browsing, history, hour, dock, gridColumns) }
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
             item(key = "apps-header") { PageHeader("Apps", p, back, settings); DrawerTabs(0, p, selectTab) }
             stickyHeader(key = "apps-search") {
@@ -210,6 +214,10 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                     else filtered.sortedBy { it.label.lowercase() }
                 items(ordered.chunked(gridColumns)) { row -> AppRow(activity, row, p, launch, edit, gridColumns) }
             } else {
+                if (suggested.isNotEmpty()) {
+                    item(key = "heading:suggested") { Text("SUGGESTED", Modifier.fillMaxWidth().heightIn(min = 44.dp).wrapContentHeight(), color = p.accent, fontSize = 10.sp, letterSpacing = 1.4.sp) }
+                    item(key = "row:suggested") { AppRow(activity, suggested, p, launch, edit, gridColumns) }
+                }
                 val fresh = Rules.recentlyInstalled(filtered, System.currentTimeMillis()).take(gridColumns)
                 if (fresh.isNotEmpty()) {
                     item(key = "heading:new") { Text("NEW · LAST 7 DAYS", Modifier.fillMaxWidth().heightIn(min = 44.dp).wrapContentHeight(), color = p.accent, fontSize = 10.sp, letterSpacing = 1.4.sp) }

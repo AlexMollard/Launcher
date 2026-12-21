@@ -40,9 +40,10 @@ val APP_GROUPS = listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tool
 
 /** One icon renderer for every surface; the dot marks unread notifications. */
 @Composable fun AppIcon(activity: MainActivity, app: AppEntry, p: Palette, size: Dp, dot: Boolean = false) {
+    @Suppress("UNUSED_VARIABLE") val generation = activity.apps.generation // repaint after each icon reload
     val prepared = activity.apps.preparedIcon(app)
     val mono = prepared?.monochrome == true
-    val genericIcon = if (mono) null else when (app.packageName) {
+    val genericIcon = if (mono || prepared?.fromPack == true) null else when (app.packageName) {
         "com.android.camera", "com.android.camera2", "com.sec.android.app.camera" -> Icons.Outlined.CameraAlt
         "com.android.documentsui", "com.google.android.documentsui" -> Icons.Outlined.Folder
         "com.android.settings" -> Icons.Outlined.Settings

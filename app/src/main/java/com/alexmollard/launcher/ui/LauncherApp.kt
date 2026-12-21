@@ -124,9 +124,10 @@ import kotlinx.coroutines.withContext
             finally { refreshing = false }
         }
     }
-    LaunchedEffect(tick, colourIcons) {
+    val iconPack = remember(revision) { store.iconPack }
+    LaunchedEffect(tick, colourIcons, iconPack) {
         try {
-            loadedApps = activity.apps.load(colourIcons)
+            loadedApps = activity.apps.load(colourIcons, iconPack)
             store.mergeUsage(activity.apps.usageHistory(loadedApps))
             appointment = activity.content.loadCalendar()
         } catch (cancelled: kotlinx.coroutines.CancellationException) {

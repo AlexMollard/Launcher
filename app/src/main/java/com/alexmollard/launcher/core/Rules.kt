@@ -6,7 +6,8 @@ import kotlin.math.ln
 
 data class AppEntry(val id: String, val packageName: String, val className: String, val label: String, val group: String,
     val installedAt: Long = 0L, val originalLabel: String = label)
-data class LaunchRecord(val appId: String, val lastUsed: Long, val count: Int)
+/** [hours] counts launches per local hour of day (24 slots), or is empty for records saved before it existed. */
+data class LaunchRecord(val appId: String, val lastUsed: Long, val count: Int, val hours: List<Int> = emptyList())
 data class TaskItem(val id: String, val text: String, val done: Boolean = false)
 enum class Page { Home, Apps, Recents, Space, Pins }
 
@@ -61,6 +62,24 @@ object Rules {
     }
     const val HOME_TOP_ZONE_DP = 160f
     private const val DAY = 24 * 60 * 60_000L
+    fun hourOf(at: Long): Int = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).hour
+    fun addHour(hours: List<Int>, hour: Int): List<Int> =
+        (if (hours.size == 24) hours else List(24) { 0 }).mapIndexed { i, n -> if (i == hour) n + 1 else n }
+    /** Usage queries overlap, so merged hour counts take the larger value per slot, as counts do. */
+    fun mergeHours(a: List<Int>, b: List<Int>): List<Int> = when {
+        a.size != 24 -> b
+        b.size != 24 -> a
+        else -> a.zip(b, ::maxOf)
+    }
+    /** Apps you tend to open around [hour]: this hour counts double, the hours either side once; needs 3+ such launches. */
+    fun suggested(apps: List<AppEntry>, history: List<LaunchRecord>, hour: Int, exclude: Set<String>, limit: Int): List<AppEntry> {
+        val byId = apps.associateBy { it.id }
+        return history.asSequence().filter { it.hours.size == 24 && it.appId !in exclude && it.appId in byId }
+            .map { r -> r to 2 * r.hours[hour] + r.hours[(hour + 23) % 24] + r.hours[(hour + 1) % 24] }
+            .filter { it.second >= 3 }
+            .sortedWith(compareByDescending<Pair<LaunchRecord, Int>> { it.second }.thenByDescending { it.first.lastUsed })
+            .take(limit).map { byId.getValue(it.first.appId) }.toList()
+    }
     fun recentlyInstalled(apps: List<AppEntry>, now: Long): List<AppEntry> =
         apps.filter { it.installedAt in (now - 7 * DAY + 1)..now }.sortedByDescending { it.installedAt }
     /** Recents filter windows: today is since local midnight, a week is the last seven days. */

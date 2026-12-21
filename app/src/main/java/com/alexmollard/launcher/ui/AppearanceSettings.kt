@@ -33,6 +33,7 @@ internal val wallpaperChoices = listOf(
 
 @Composable fun AppearanceSettings(activity: MainActivity, p: Palette, currentTheme: String, wallpaperUri: String) {
     var gallery by remember { mutableStateOf(false) }
+    var iconPacks by remember { mutableStateOf(false) }
     val name = wallpaperChoices.find { it.uri == wallpaperUri }?.name
         ?: if (wallpaperUri.isBlank()) "System wallpaper" else "Your photo"
     val currentBitmap = rememberWallpaper(activity, wallpaperUri, 420)
@@ -62,6 +63,22 @@ internal val wallpaperChoices = listOf(
             })
         }
         Text("Changes apply to Launcher only. Your system and lock-screen wallpaper stay as they are.", color = p.muted, fontSize = 12.sp, lineHeight = 18.sp)
+        MenuLabel("ICONS")
+        val revision by activity.store.revision.collectAsState()
+        val packs = remember(revision) { com.alexmollard.launcher.platform.IconPacks.installed(activity) }
+        val chosen = remember(revision) { activity.store.iconPack }
+        MenuAction("Icon pack", onClick = { iconPacks = true }, subtitle = packs.firstOrNull { it.packageName == chosen }?.label
+            ?: if (packs.isEmpty()) "None installed" else "None")
+        if (iconPacks) LauncherSheet(onDismissRequest = { iconPacks = false }, title = { Text("Icon pack") }, text = {
+            MenuAction("None", onClick = { activity.store.iconPack = ""; iconPacks = false }, subtitle = "Each app's own icon", showChevron = false,
+                trailing = { if (chosen.isBlank()) Icon(Icons.Outlined.Check, "Selected", tint = p.accent) })
+            packs.forEach { pack ->
+                MenuAction(pack.label, onClick = { activity.store.iconPack = pack.packageName; iconPacks = false }, showChevron = false,
+                    trailing = { if (pack.packageName == chosen) Icon(Icons.Outlined.Check, "Selected", tint = p.accent) })
+            }
+            if (packs.isEmpty()) QuietMessage("Install an icon pack app that supports Nova or ADW launchers, then choose it here.", p)
+            else QuietMessage("Apps the pack doesn't cover keep their own icon.", p)
+        })
     }
     if (gallery) LauncherSheet(onDismissRequest = { gallery = false }, title = { Text("Wallpapers") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
