@@ -231,7 +231,7 @@ import kotlinx.coroutines.withContext
                             .graphicsLayer { translationX = (1f - drawer.progress) * drawer.panelWidth }
                             .background(p.surface.copy(alpha = .94f))) {
                             PinnedPanel(activity, pinned, p, launch, { editApp = it }, { drawer.close() },
-                                { drawer.reset(); drawer.open(Page.Apps) }, pinsList, loading = loading)
+                                pinsList, installed, ::notify, loading = loading)
                         }
                     }
                 } else Box(Modifier.fillMaxSize().panelDismissGestures(drawer, activeList)) {
