@@ -108,13 +108,3 @@ import com.alexmollard.launcher.core.AppEntry
         }
     }
 }
-
-/** A square shortcut in option sheets, with an optional one-line current value. */
-@Composable fun OptionTile(title: String, icon: ImageVector, p: Palette, modifier: Modifier = Modifier, subtitle: String? = null, click: () -> Unit) {
-    Column(modifier.clip(SharpSurface).background(p.ink.copy(alpha = .05f)).clickable(role = Role.Button, onClick = click)
-        .heightIn(min = 84.dp).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
-        Icon(icon, null, Modifier.size(22.dp), tint = p.accent)
-        Text(title, color = p.ink, fontSize = 12.sp, lineHeight = 15.sp, textAlign = TextAlign.Center, maxLines = 2)
-        if (subtitle != null) Text(subtitle, color = p.muted, fontSize = 10.sp, lineHeight = 13.sp, textAlign = TextAlign.Center, maxLines = 1)
-    }
-}

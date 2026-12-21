@@ -135,12 +135,12 @@ val APP_GROUPS = listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tool
                     }
                     Spacer(Modifier.height(8.dp))
                 }
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StateTile(if (inDock) "In dock" else "Add to dock", if (inDock) "Slot ${dock.indexOf(app.id) + 1}" else "${dock.size} of ${Rules.DOCK_CAPACITY} used",
-                        inDock, Icons.Outlined.Dock, p, Modifier.weight(1f)) { if (inDock) store.favourites = dock - app.id else addToDock() }
-                    StateTile(if (pinned) "Pinned" else "Pin", "${pins.size} of ${Rules.PINNED_APP_CAPACITY} used", pinned, Icons.Outlined.PushPin, p, Modifier.weight(1f),
+                Column(Modifier.fillMaxWidth()) {
+                    StateTile("In dock", if (inDock) "Slot ${dock.indexOf(app.id) + 1}" else "${dock.size} of ${Rules.DOCK_CAPACITY} used",
+                        inDock, Icons.Outlined.Dock, p) { if (inDock) store.favourites = dock - app.id else addToDock() }
+                    StateTile("Pinned", "${pins.size} of ${Rules.PINNED_APP_CAPACITY} used", pinned, Icons.Outlined.PushPin, p,
                         enabled = pinned || pins.size < Rules.PINNED_APP_CAPACITY) { store.pinnedApps = if (pinned) pins - app.id else pins + app.id }
-                    StateTile(if (hiddenRecents) "Hidden" else "Hide", "from Recents", hiddenRecents, Icons.Outlined.History, p, Modifier.weight(1f)) {
+                    StateTile("Hidden from Recents", "Still in Apps and search", hiddenRecents, Icons.Outlined.History, p) {
                         store.hiddenRecents = if (hiddenRecents) store.hiddenRecents - app.id else store.hiddenRecents + app.id
                     }
                 }
@@ -171,16 +171,17 @@ val APP_GROUPS = listOf("Social", "Everyday", "Fitness", "Games", "Media", "Tool
     })
 }
 
-/** A toggle that shows its state, so the sheet never words a setting as a command. */
+/** A toggle row whose switch shows the state, so the sheet never words a setting as a command. */
 @Composable private fun StateTile(title: String, subtitle: String, on: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector, p: Palette,
-    modifier: Modifier, enabled: Boolean = true, toggle: () -> Unit) {
-    val shape = SharpSurface
-    Column(modifier.clip(shape).background(if (on) p.accent.copy(alpha = .16f) else p.ink.copy(alpha = .05f))
-        .then(if (on) Modifier.border(1.5.dp, p.accent, shape) else Modifier)
-        .toggleable(on, enabled = enabled, role = Role.Switch) { toggle() }
-        .heightIn(min = 76.dp).padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Icon(icon, null, Modifier.size(18.dp), tint = if (enabled) p.accent else p.muted.copy(alpha = .4f))
-        Text(title, color = p.ink.copy(alpha = if (enabled) 1f else .4f), fontSize = 13.sp, lineHeight = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(subtitle, color = p.muted, fontSize = 10.sp, lineHeight = 13.sp, maxLines = 2)
+    enabled: Boolean = true, toggle: () -> Unit) {
+    Row(Modifier.fillMaxWidth().toggleable(on, enabled = enabled, role = Role.Switch) { toggle() }
+        .heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Icon(icon, null, Modifier.size(22.dp), tint = if (enabled) p.accent else p.muted.copy(alpha = .4f))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = p.ink.copy(alpha = if (enabled) 1f else .4f), fontSize = 15.sp, lineHeight = 21.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, color = p.muted, fontSize = 12.sp, lineHeight = 16.sp)
+        }
+        Switch(on, null, enabled = enabled)
     }
 }

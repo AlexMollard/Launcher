@@ -215,10 +215,11 @@ private fun pickFile(message: (String) -> Unit, launch: () -> Unit) =
                                 hits.forEach { hit -> item { MenuAction(hit.title, onClick = { settingsQuery = ""; section = hit.section }, icon = Icons.Outlined.Settings) } }
                             } else {
                                 if (!isDefaultHome) item {
-                                    Column(Modifier.fillMaxWidth().background(p.accent.copy(alpha = .12f), SharpSurface).padding(16.dp)) {
+                                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                                         Text("Launcher isn’t your Home app yet", color = p.ink, fontSize = 16.sp)
                                         Text("Pressing Home opens another launcher until you switch.", color = p.muted, fontSize = 13.sp, lineHeight = 19.sp)
                                         Button(shape = Sharp, onClick = activity::chooseDefaultHome, modifier = Modifier.padding(top = 10.dp)) { Text("Make Launcher Home") }
+                                        HorizontalDivider(Modifier.padding(top = 16.dp))
                                     }
                                 }
                                 item { MenuLabel("LOOK") }

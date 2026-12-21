@@ -279,21 +279,16 @@ import kotlinx.coroutines.withContext
                     }
                 }),
             )
-            tiles.chunked(3).forEach { row ->
-                Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { (title, subtitle, action) -> OptionTile(title, action.first, p, Modifier.weight(1f), subtitle) { action.second() } }
-                }
-            }
+            tiles.forEach { (title, subtitle, action) -> MenuAction(title, onClick = action.second, subtitle = subtitle, icon = action.first, showChevron = false) }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
             MenuLabel("Go to")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 listOf(Triple("Apps", Icons.Outlined.Apps, Page.Apps), Triple("Recents", Icons.Outlined.History, Page.Recents),
                     Triple("Your space", Icons.Outlined.Dashboard, Page.Space), Triple("Pins", Icons.Outlined.PushPin, Page.Pins)).forEach { (label, icon, target) ->
-                    Column(Modifier.clip(Sharp).clickable { navigate(target); homeMenu = false }.padding(8.dp),
+                    Column(Modifier.clip(Sharp).clickable { navigate(target); homeMenu = false }.padding(horizontal = 12.dp, vertical = 10.dp),
                         horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.size(44.dp).clip(Sharp).background(p.ink.copy(alpha = .06f)), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                            Icon(icon, null, Modifier.size(20.dp), tint = p.ink)
-                        }
-                        Text(label, color = p.ink, fontSize = 11.sp)
+                        Icon(icon, null, Modifier.size(22.dp), tint = p.accent)
+                        Text(label, color = p.ink, fontSize = 12.sp)
                     }
                 }
             }

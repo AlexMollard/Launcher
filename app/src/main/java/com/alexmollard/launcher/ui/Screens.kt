@@ -9,6 +9,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import android.content.Intent
 import android.graphics.Bitmap
@@ -137,12 +139,12 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
 
 /** Apps · Recents switch shared by both drawer pages; swiping sideways still works too. */
 @Composable fun DrawerTabs(selected: Int, p: Palette, select: (Int) -> Unit) {
-    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         listOf("Apps", "Recents").forEachIndexed { index, label ->
             val on = index == selected
-            Text(label, Modifier.clip(Sharp).background(if (on) p.accent.copy(alpha = .18f) else p.ink.copy(alpha = .05f))
-                .clickable(enabled = !on, role = androidx.compose.ui.semantics.Role.Tab) { select(index) }.padding(horizontal = 14.dp, vertical = 7.dp)
-                .semantics { this.selected = on }, color = if (on) p.accent else p.muted, fontSize = 13.sp)
+            Text(label, Modifier.clickable(enabled = !on, role = androidx.compose.ui.semantics.Role.Tab) { select(index) }
+                .drawBehind { if (on) drawLine(p.accent, Offset(0f, size.height - 1.dp.toPx()), Offset(size.width, size.height - 1.dp.toPx()), 2.dp.toPx()) }
+                .padding(vertical = 8.dp).semantics { this.selected = on }, color = if (on) p.ink else p.muted, fontSize = 14.sp)
         }
     }
 }
@@ -315,12 +317,13 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             if (cards) items(visible, key = { it.id }) { app ->
                 val dismiss = rememberSwipeToDismissBoxState()
                 LaunchedEffect(dismiss.currentValue) { if (dismiss.currentValue != SwipeToDismissBoxValue.Settled) { forget(app); dismiss.snapTo(SwipeToDismissBoxValue.Settled) } }
-                SwipeToDismissBox(dismiss, modifier = Modifier.animateItem().padding(bottom = 12.dp), enableDismissFromStartToEnd = false, backgroundContent = {
-                    Box(Modifier.fillMaxSize().clip(SharpSurface).background(p.accent.copy(alpha = .14f)).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterEnd) {
+                SwipeToDismissBox(dismiss, modifier = Modifier.animateItem(), enableDismissFromStartToEnd = false, backgroundContent = {
+                    Box(Modifier.fillMaxSize().background(p.accent.copy(alpha = .14f)).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterEnd) {
                         Text("Forget", color = p.accent, fontSize = 12.sp)
                     }
                 }) {
-                    Row(Modifier.fillMaxWidth().clip(SharpSurface).background(p.surface.copy(alpha = .9f)).background(p.ink.copy(alpha = .05f)).clickable { launch(app) }
+                    // Opaque so the Forget strip only shows while swiping; rows are split by a hairline, not boxed.
+                    Row(Modifier.fillMaxWidth().background(p.surface).drawBehind { drawLine(p.ink.copy(alpha = .1f), Offset(0f, size.height), Offset(size.width, size.height), 1f) }.clickable { launch(app) }
                         .semantics { customActions = listOf(androidx.compose.ui.semantics.CustomAccessibilityAction("Remove from Recents") { forget(app); true }) }
                         .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         AppTile(activity, app, p, false, Modifier.width(48.dp), { launch(app) }, { edit(app) })
@@ -386,30 +389,25 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             }
         }
         if (editing) item(key = "arrange") {
-            Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(SharpSurface).background(p.ink.copy(alpha = .05f)).padding(vertical = 6.dp)) {
-                Text("ARRANGE · hold ⠿ and drag; switch off what you don't need", Modifier.padding(start = 14.dp, top = 6.dp, bottom = 4.dp), color = p.muted, fontSize = 10.sp, letterSpacing = 1.sp)
+            Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Text("Hold ⠿ to drag a section. Switch off what you don't need.", Modifier.padding(bottom = 4.dp), color = p.muted, fontSize = 12.sp)
                 ReorderColumn(sectionOrder, p, commit = { activity.store.spaceOrder = it }) { id ->
                     val section = com.alexmollard.launcher.core.SpaceSection.entries.first { it.id == id }
                     val shown = id !in hiddenSections
                     Text(section.label, Modifier.weight(1f), color = if (shown) p.ink else p.muted, fontSize = 15.sp)
-                    Switch(shown, { activity.store.hiddenSpaceSections = if (it) hiddenSections - id else hiddenSections + id }, Modifier.padding(end = 8.dp))
+                    Switch(shown, { activity.store.hiddenSpaceSections = if (it) hiddenSections - id else hiddenSections + id })
                 }
+                HorizontalDivider(Modifier.padding(top = 8.dp))
             }
         }
         if (empty && !editing) item(key = "setup") {
-            Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(SharpSurface).background(p.accent.copy(alpha = .08f)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Make this space yours", color = p.ink, fontFamily = FontFamily.Serif, fontSize = 20.sp)
-                Text("Add the things you check every day. Each one can be moved or switched off later.", color = p.muted, fontSize = 13.sp, lineHeight = 19.sp)
-                listOf(
-                    Triple("Task", Icons.Outlined.Checklist) { newTask = true; text = "" },
-                    Triple("Tram stop", Icons.Outlined.Tram) { tramOptions = true },
-                    Triple("Calendar", Icons.Outlined.CalendarMonth) { if (!hasCalendar) activity.requestCalendar() else activity.store.hiddenSpaceSections -= "calendar" },
-                    Triple("Widget", Icons.Outlined.Widgets) { activity.widgets.add() },
-                ).chunked(2).forEach { pair ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        pair.forEach { (label, icon, action) -> OutlinedButton(shape = Sharp, onClick = action, modifier = Modifier.weight(1f)) { Icon(icon, null, Modifier.size(16.dp)); Text("  $label", maxLines = 1) } }
-                    }
-                }
+            Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                Text("Add what you check every day", color = p.ink, fontFamily = FontFamily.Serif, fontSize = 20.sp)
+                MenuAction("A task", onClick = { newTask = true; text = "" }, icon = Icons.Outlined.Checklist, showChevron = false)
+                MenuAction("A tram stop", onClick = { tramOptions = true }, icon = Icons.Outlined.Tram, showChevron = false)
+                MenuAction("Your calendar", onClick = { if (!hasCalendar) activity.requestCalendar() else activity.store.hiddenSpaceSections -= "calendar" }, icon = Icons.Outlined.CalendarMonth, showChevron = false)
+                MenuAction("An app widget", onClick = { activity.widgets.add() }, icon = Icons.Outlined.Widgets, showChevron = false)
+                HorizontalDivider(Modifier.padding(top = 8.dp))
             }
         }
         visibleSections.forEach { id ->
@@ -534,12 +532,8 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
             Triple("Reading source", Icons.Outlined.Article) { options = false; openSettings("reading") },
         )
         MenuLabel("Add")
-        tiles.chunked(3).forEach { row ->
-            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { (label, icon, action) -> OptionTile(label, icon, p, Modifier.weight(1f)) { action() } }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
+        tiles.forEach { (label, icon, action) -> MenuAction(label, onClick = action, icon = icon, showChevron = false) }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
         MenuAction(if (editing) "Finish editing" else "Edit and arrange", onClick = { editing = !editing; options = false },
             subtitle = "Reorder sections, switch them off, change widgets", icon = Icons.Outlined.Edit, showChevron = false)
         MenuAction("Proton Mail alerts", onClick = { options = false; protonOptions = true }, icon = Icons.Outlined.MailOutline)
