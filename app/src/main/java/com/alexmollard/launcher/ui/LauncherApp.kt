@@ -55,6 +55,9 @@ import kotlinx.coroutines.withContext
     val store = activity.store
     val revision by store.revision.collectAsState()
     val tick = activity.refreshTick.intValue
+    // Re-read on every resume too, so a change to Android's own 12/24-hour setting shows up.
+    val clockFormat = remember(revision) { store.clockFormat }
+    LaunchedEffect(clockFormat, tick) { Clock.use24 = TimeFormat.use24(clockFormat, android.text.format.DateFormat.is24HourFormat(activity)) }
     val homeRequest = activity.homeRequest.intValue
     val scope = rememberCoroutineScope()
     val drawer = remember(scope) { PageMotion(scope) }

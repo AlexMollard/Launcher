@@ -79,6 +79,13 @@ internal val wallpaperChoices = listOf(
             if (packs.isEmpty()) QuietMessage("Install an icon pack app that supports Nova or ADW launchers, then choose it here.", p)
             else QuietMessage("Apps the pack doesn't cover keep their own icon.", p)
         })
+        MenuLabel("TIME")
+        val clockFormat = remember(revision) { activity.store.clockFormat }
+        val phone24 = android.text.format.DateFormat.is24HourFormat(activity)
+        listOf(Triple("system", "Follow phone", if (phone24) "24-hour now" else "12-hour now"), Triple("12", "12-hour", "4:05 pm"), Triple("24", "24-hour", "16:05")).forEach { (key, label, example) ->
+            MenuAction(label, onClick = { activity.store.clockFormat = key }, subtitle = example, showChevron = false,
+                trailing = { if (clockFormat == key) Icon(Icons.Outlined.Check, "Selected", tint = p.accent) })
+        }
     }
     if (gallery) LauncherSheet(onDismissRequest = { gallery = false }, title = { Text("Wallpapers") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {

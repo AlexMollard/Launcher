@@ -28,7 +28,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-private fun clock(time: Long): String = Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
+private fun clock(time: Long): String = com.alexmollard.launcher.ui.Clock.time(time)
 private fun openTracker(activity: MainActivity, stop: TramStop) {
     val intent = activity.packageManager.getLaunchIntentForPackage("com.yarratrams.tramtracker")
     if (intent != null && activity.open(intent)) return

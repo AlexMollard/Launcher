@@ -39,6 +39,7 @@ internal val settingsIndex = listOf(
     SettingHit("Keyboard when Apps opens", "search keyboard focus typing", "apps"),
     SettingHit("Back up & restore", "backup export import restore phone move transfer", "data"),
     SettingHit("Wallpaper & colours", "theme accent colour color background scene", "appearance"),
+    SettingHit("12 or 24-hour time", "clock time format am pm 12 24 hour", "appearance"),
     SettingHit("Weather city", "location place temperature uv", "weather"),
     SettingHit("Your space", "calendar widgets sections tasks tram", "space"),
     SettingHit("Reading sources", "news feeds worth a look articles", "reading"),

@@ -97,6 +97,10 @@ class LocalStore(context: Context) {
         set(value) = put("renames", JSONObject(value.filterValues { it.isNotBlank() }.mapValues { it.value.take(40) }).toString())
     private fun flag(key: String, fallback: Boolean) = preferences.getBoolean(key, fallback)
     private fun setFlag(key: String, value: Boolean) { preferences.edit().putBoolean(key, value).apply(); changed() }
+    /** "system", "12" or "24"; see TimeFormat. */
+    var clockFormat: String
+        get() = string("clockFormat", "system")
+        set(value) = put("clockFormat", value)
     /** Package name of the chosen icon pack, or blank for each app's own icon. */
     var iconPack: String
         get() = string("iconPack")

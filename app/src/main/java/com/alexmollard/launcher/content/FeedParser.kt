@@ -15,8 +15,12 @@ import javax.xml.parsers.DocumentBuilderFactory
 data class FeedSource(val id: String, val title: String, val url: String, val category: String)
 data class City(val name: String, val latitude: Double, val longitude: Double)
 data class Story(val id: String, val title: String, val url: String, val source: String, val category: String, val publishedAt: Long, val imageUrl: String?)
-data class HourForecast(val at: Long, val temperature: Double, val code: Int)
-data class Weather(val city: City, val temperature: Double, val description: String, val fetchedAt: Long, val uvMax: Double? = null, val hours: List<HourForecast> = emptyList())
+/** rainChance is Open-Meteo's precipitation probability in percent, null when missing. */
+data class HourForecast(val at: Long, val temperature: Double, val code: Int, val rainChance: Int? = null)
+/** at is local midnight of the day. */
+data class DayForecast(val at: Long, val code: Int, val high: Double, val low: Double, val rainChance: Int?)
+data class Weather(val city: City, val temperature: Double, val description: String, val fetchedAt: Long, val uvMax: Double? = null, val hours: List<HourForecast> = emptyList(),
+    val feelsLike: Double? = null, val days: List<DayForecast> = emptyList())
 data class CalendarEntry(val title: String, val startMillis: Long, val allDay: Boolean)
 
 internal object FeedParser {

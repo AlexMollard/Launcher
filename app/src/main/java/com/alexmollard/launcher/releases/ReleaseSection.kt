@@ -90,7 +90,7 @@ private fun openRelease(activity: MainActivity, entry: Story, message: (String) 
             }
         } else Text(when {
             checking -> "Checking announcements…"
-            checkedAt > 0 -> "No unread announcements · checked " + java.time.Instant.ofEpochMilli(checkedAt).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+            checkedAt > 0 -> "No unread announcements · checked " + com.alexmollard.launcher.ui.Clock.time(checkedAt)
             else -> "No unread announcements · not checked yet"
         }, color = p.muted, fontSize = 12.sp, lineHeight = 18.sp)
     }

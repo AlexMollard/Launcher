@@ -118,7 +118,7 @@ private fun pickFile(message: (String) -> Unit, launch: () -> Unit) =
                                 MenuLabel("HOME WEATHER")
                                 Text(selectedCity?.name ?: "Choose your city", color = p.ink, fontSize = 21.sp)
                                 weather?.let { current ->
-                                    Text("${current.temperature.toInt()}° · ${current.description}\nUpdated ${Instant.ofEpochMilli(current.fetchedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM, HH:mm"))}", color = p.muted, fontSize = 13.sp, lineHeight = 20.sp)
+                                    Text("${current.temperature.toInt()}° · ${current.description}\nUpdated ${Clock.dateTime(current.fetchedAt, "d MMM")}", color = p.muted, fontSize = 13.sp, lineHeight = 20.sp)
                                 }
                             }
                             item {
@@ -197,7 +197,7 @@ private fun pickFile(message: (String) -> Unit, launch: () -> Unit) =
                         "data" -> {
                             item { QuietMessage("Everything Launcher keeps stays on this phone. A backup is one small file you choose where to save; restoring replaces all current settings.", p) }
                             item { MenuAction("Back up now", onClick = { pickFile(message) { backupFile.launch("launcher-backup-${java.time.LocalDate.now()}.json") } },
-                                subtitle = if (lastBackup == 0L) "Never backed up" else "Last backup ${Instant.ofEpochMilli(lastBackup).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm"))}",
+                                subtitle = if (lastBackup == 0L) "Never backed up" else "Last backup ${Clock.dateTime(lastBackup, "d MMM yyyy")}",
                                 icon = Icons.Outlined.Backup) }
                             item { MenuAction("Restore from a backup", onClick = { pickFile(message) { restoreFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) } },
                                 subtitle = "Dock, pins, Your space, sources and preferences", icon = Icons.Outlined.Restore) }

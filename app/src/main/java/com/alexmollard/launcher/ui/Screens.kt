@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import com.alexmollard.launcher.MainActivity
+import androidx.compose.ui.text.style.TextAlign
 import com.alexmollard.launcher.content.*
 import com.alexmollard.launcher.core.*
 import com.alexmollard.launcher.widgets.WidgetSection
@@ -85,15 +86,19 @@ import java.time.format.DateTimeFormatter
                 Icon(Icons.Outlined.Cloud, null, Modifier.size(22.dp), tint = p.accent)
                 Spacer(Modifier.width(9.dp))
                 Column {
-                    val uv = weather?.uvMax?.let { " · UV ${String.format(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], "%.0f", it)}" }.orEmpty()
-                    Text(weather?.let { "${it.temperature.toInt()}°  ${it.description}$uv" } ?: "Weather", color = p.ink, fontSize = 14.sp)
-                    weather?.let { Text("${it.city.name.substringBefore(',')} · ${Instant.ofEpochMilli(it.fetchedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))}${if (weatherFailed) " · not updating" else ""}",
+                    val uv = weather?.uvMax?.let { "UV ${String.format(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], "%.0f", it)}" }
+                    val forecastToday = weather?.days?.firstOrNull { now >= it.at && now < it.at + 86_400_000 }
+                    val range = forecastToday?.let { "  ↑${it.high.toInt()}° ↓${it.low.toInt()}°" }.orEmpty()
+                    Text(weather?.let { "${it.temperature.toInt()}°  ${it.description}$range" } ?: "Weather", color = p.ink, fontSize = 14.sp)
+                    val details = weather?.let { w -> listOfNotNull(w.feelsLike?.let { "Feels ${it.toInt()}°" }, uv, WeatherRules.rainLine(w.hours, now, Clock::time)) }.orEmpty()
+                    if (details.isNotEmpty()) Text(details.joinToString(" · "), color = p.ink.copy(alpha = .8f), fontSize = 12.sp)
+                    weather?.let { Text("${it.city.name.substringBefore(',')} · ${Clock.time(it.fetchedAt)}${if (weatherFailed) " · not updating" else ""}",
                         color = if (weatherFailed) p.accent else p.muted, fontSize = 11.sp) }
                     if (weather == null) Text(if (weatherFailed) "Not updating" else "Tap to choose a city", color = if (weatherFailed) p.accent else p.muted, fontSize = 11.sp)
                 }
             }
             val today = java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM"))
-            val alarmText = alarm?.let { " · Alarm ${Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))}" }.orEmpty()
+            val alarmText = alarm?.let { " · Alarm ${Clock.time(it)}" }.orEmpty()
             Text(today + alarmText, Modifier.padding(start = 33.dp).clip(Sharp)
                 .clickable(onClickLabel = "Open alarms") { activity.open(Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS)) }.padding(horizontal = 2.dp, vertical = 2.dp),
                 color = p.muted, fontSize = 11.sp)
@@ -421,14 +426,38 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         visibleSections.forEach { id ->
             when (id) {
                 "hours" -> if (weather != null && weather.hours.isNotEmpty() && !editing) item(key = "hours") {
+                    var week by remember { mutableStateOf(false) }
+                    val nowMs = System.currentTimeMillis()
                     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-                        Text("NEXT HOURS · ${weather.city.name.substringBefore(',').uppercase()}", color = p.accent, fontSize = 10.sp, letterSpacing = 1.sp)
-                        Row(Modifier.fillMaxWidth().padding(top = 8.dp).clickable(onClickLabel = "Change city", onClick = chooseCity), horizontalArrangement = Arrangement.SpaceBetween) {
-                            weather.hours.filter { it.at >= System.currentTimeMillis() - 3_600_000 }.take(6).forEachIndexed { index, hour ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("NEXT HOURS · ${weather.city.name.substringBefore(',').uppercase()}", Modifier.weight(1f).clickable(onClickLabel = "Change city", onClick = chooseCity),
+                                color = p.accent, fontSize = 10.sp, letterSpacing = 1.sp)
+                            if (weather.days.isNotEmpty()) Text(if (week) "HIDE WEEK" else "WEEK", Modifier.clip(Sharp).clickable { week = !week }.padding(horizontal = 6.dp, vertical = 4.dp),
+                                color = p.accent, fontSize = 10.sp, letterSpacing = 1.sp)
+                        }
+                        Row(Modifier.fillMaxWidth().padding(top = 8.dp).clickable(onClickLabel = if (week) "Hide week" else "Show week") { week = !week }, horizontalArrangement = Arrangement.SpaceBetween) {
+                            val strip = weather.hours.filter { it.at >= nowMs - 3_600_000 }.take(6)
+                            val showRain = strip.any { (it.rainChance ?: 0) >= 20 }
+                            strip.forEachIndexed { index, hour ->
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(if (index == 0) "Now" else Instant.ofEpochMilli(hour.at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH")), color = p.muted, fontSize = 11.sp)
+                                    Text(if (index == 0) "Now" else Clock.hour(hour.at), color = p.muted, fontSize = 11.sp)
                                     Icon(weatherIcon(hour.code), null, Modifier.size(20.dp), tint = p.ink)
                                     Text("${hour.temperature.toInt()}°", color = p.ink, fontSize = 13.sp)
+                                    // Blank below 20% keeps the columns aligned without noise.
+                                    if (showRain) Text(hour.rainChance?.takeIf { it >= 20 }?.let { "$it%" } ?: " ", color = p.accent, fontSize = 10.sp)
+                                }
+                            }
+                        }
+                        WeatherRules.rainLine(weather.hours, nowMs, Clock::time)?.let { Text(it, Modifier.padding(top = 6.dp), color = p.muted, fontSize = 12.sp) }
+                        if (week) Column(Modifier.padding(top = 10.dp)) {
+                            weather.days.filter { it.at + 86_400_000 > nowMs }.forEachIndexed { index, day ->
+                                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(if (index == 0) "Today" else Instant.ofEpochMilli(day.at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("EEE")),
+                                        Modifier.width(56.dp), color = p.ink, fontSize = 13.sp)
+                                    Icon(weatherIcon(day.code), null, Modifier.size(18.dp), tint = p.ink)
+                                    Text(day.rainChance?.takeIf { it >= 20 }?.let { "$it%" } ?: "", Modifier.padding(start = 10.dp).weight(1f), color = p.accent, fontSize = 12.sp)
+                                    Text("${day.low.toInt()}°", Modifier.width(36.dp), color = p.muted, fontSize = 13.sp, textAlign = TextAlign.End)
+                                    Text("${day.high.toInt()}°", Modifier.width(36.dp), color = p.ink, fontSize = 13.sp, textAlign = TextAlign.End)
                                 }
                             }
                         }
@@ -451,7 +480,8 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                                 val time = appointment?.let {
                                     // ContentRepository normalizes all-day entries to local midnight.
                                     val date = Instant.ofEpochMilli(it.startMillis).atZone(ZoneId.systemDefault())
-                                    date.format(DateTimeFormatter.ofPattern(if (it.allDay) "EEE, d MMM · 'ALL DAY'" else "EEE, d MMM · HH:mm"))
+                                    if (it.allDay) date.format(DateTimeFormatter.ofPattern("EEE, d MMM · 'ALL DAY'"))
+                                    else date.format(DateTimeFormatter.ofPattern("EEE, d MMM")) + " · " + Clock.time(it.startMillis).uppercase()
                                 }
                                 Text(time?.let { "NEXT UP · $it" } ?: "YOUR CALENDAR", color = p.accent, fontSize = 10.sp, lineHeight = 16.sp, letterSpacing = 1.sp)
                                 Text(appointment?.title ?: if (hasCalendar) "Nothing coming up" else "Connect your calendar", color = p.ink, fontSize = 14.sp, lineHeight = 20.sp)
