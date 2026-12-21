@@ -39,6 +39,7 @@ private fun openTracker(activity: MainActivity, stop: TramStop) {
     val revision by activity.store.revision.collectAsState()
     val selectedKey = remember(revision) { activity.store.selectedTramStop }
     val selected = TramRules.selectedStop(state.stops, selectedKey) ?: return
+    val names = remember(revision) { activity.store.tramNames }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Trams", Modifier.weight(1f), color = p.ink, fontSize = 20.sp, lineHeight = 27.sp, fontFamily = FontFamily.Serif)
@@ -54,7 +55,7 @@ private fun openTracker(activity: MainActivity, stop: TramStop) {
                 Column(Modifier.width(IntrinsicSize.Min).widthIn(min = 56.dp).selectable(selected = active, role = Role.Tab,
                     onClick = { activity.store.selectedTramStop = stop.key }), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.heightIn(min = 44.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-                        Text(TramRules.journeyLabel(stop), color = colour, fontSize = 13.sp, lineHeight = 19.sp)
+                        Text(TramRules.journeyLabel(stop, names), color = colour, fontSize = 13.sp, lineHeight = 19.sp)
                     }
                     Box(Modifier.fillMaxWidth().height(2.dp).background(if (active) p.accent else androidx.compose.ui.graphics.Color.Transparent))
                 }
@@ -102,15 +103,27 @@ private fun openTracker(activity: MainActivity, stop: TramStop) {
 @Composable fun TramSettings(activity: MainActivity, state: TramState, p: Palette, dismiss: () -> Unit) {
     val revision by activity.store.revision.collectAsState()
     val saved = remember(revision) { activity.store.tramStops }
+    val names = remember(revision) { activity.store.tramNames }
     var adding by remember { mutableStateOf(false) }
+    var naming by remember { mutableStateOf<TramStop?>(null) }
+    var name by remember { mutableStateOf("") }
+    naming?.let { stop -> LauncherSheet(onDismissRequest = { naming = null }, title = { Text("Name this journey") }, text = {
+        QuietMessage("Shown on the journey tab, e.g. Home or Work. Never sent anywhere.", p)
+        OutlinedTextField(name, { name = it.take(20) }, label = { Text(TramRules.journeyLabel(stop)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    }, confirmButton = { Button(shape = com.alexmollard.launcher.ui.Sharp, onClick = {
+        activity.store.tramNames = names - stop.key + (stop.key to name.trim()); naming = null
+    }) { Text("Save") } }, dismissButton = { TextButton(shape = com.alexmollard.launcher.ui.Sharp, onClick = { naming = null }) { Text("Cancel") } }) }
     if (adding) TramStopPicker(activity, saved, p, back = { adding = false }, dismiss = dismiss) { stop ->
         activity.store.tramStops = saved + stop
         adding = false
     } else LauncherSheet(onDismissRequest = dismiss, title = { Text("Trams") }, text = {
         saved.forEach { stop ->
-            MenuAction(stop.name, onClick = { openTracker(activity, stop) }, subtitle = "${stop.route} → ${stop.destination}", showChevron = false,
-                trailing = { IconButton(onClick = { activity.store.tramStops = saved.filterNot { it.key == stop.key } }) {
-                    Icon(Icons.Outlined.DeleteOutline, "Remove ${stop.name} toward ${stop.destination}")
+            MenuAction(stop.name, onClick = { openTracker(activity, stop) }, subtitle = listOfNotNull(names[stop.key], "${stop.route} → ${stop.destination}").joinToString(" · "), showChevron = false,
+                trailing = { Row {
+                    IconButton(onClick = { name = names[stop.key].orEmpty(); naming = stop }) { Icon(Icons.Outlined.Edit, "Name the journey to ${stop.destination}") }
+                    IconButton(onClick = { activity.store.tramStops = saved.filterNot { it.key == stop.key }; activity.store.tramNames = names - stop.key }) {
+                        Icon(Icons.Outlined.DeleteOutline, "Remove ${stop.name} toward ${stop.destination}")
+                    }
                 } })
         }
         MenuAction("Add a stop", onClick = { adding = true }, enabled = saved.size < 3, subtitle = "Save up to three stops and directions", icon = Icons.Outlined.Add)

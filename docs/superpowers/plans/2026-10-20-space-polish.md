@@ -16,7 +16,7 @@
 - No recurring notifications, new feed providers, API accounts or fabricated intelligence scores.
 - Both journey tabs remain accessible with large text. Extra saved stops use destination names; deleted selection safely falls back.
 - Section reordering/hiding continues to work. Do not add always-visible setup controls.
-- Use only emulator-5556 (LauncherVerify) and connected S25 DEVICE_SERIAL; leave emulator-5554 alone.
+- Use only emulator-5556 (LauncherVerify) and connected S25; leave emulator-5554 alone.
 - User's existing README change remains unstaged.
 
 ## Tasks
@@ -36,9 +36,9 @@
 
 ## Evidence and rulings
 
-- Ruling: City / Home aliases apply to the existing Flinders Street Station and Example Terminus destinations. Other destinations retain their names. Persist stop key rather than row position; a missing key falls back safely without deleting stops.
+- Ruling: Flinders Street Station shows as City. Other journeys show their destination or a name the user sets on the phone. Persist stop key rather than row position; a missing key falls back safely without deleting stops.
 - Ruling: grouping is deliberately conservative duplicate grouping (same publisher and normalized headline), not speculative model-family clustering. Every source article and ID remains available. Different versions and publishers remain distinct.
 - Red test compilation exposed missing selection/grouping helpers; implemented them and passed all 73 tests. Final assembleDebug and lintDebug passed with zero errors.
 - Dedicated-emulator checks passed single-journey City/Home rendering, persisted selection after restart, repeated switches, unchanged unread IDs on browser launch, explicit read persistence, All view, options/coverage and 200 percent font. Font scale restored to original 1.0 with readback. Screenshots inspected for wrapping and clipping.
 - Fresh source review found no blocking defects; it highlighted the grouping scope above.
-- Final replacement install succeeded on S25 DEVICE_SERIAL. Phone locked during visual validation; screenshots/interactions use LauncherVerify. Existing user data retained.
+- Final replacement install succeeded on S25. Phone locked during visual validation; screenshots/interactions use LauncherVerify. Existing user data retained.

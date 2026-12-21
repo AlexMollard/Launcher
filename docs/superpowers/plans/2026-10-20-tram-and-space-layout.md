@@ -8,7 +8,7 @@
 
 **Tech Stack:** Existing Kotlin/Compose, coroutines, Android SharedPreferences, HttpURLConnection and org.json. No new libraries, paid service, API key or background location.
 
-**Spec:** User-approved chat request: tram card plus reorder/hide controls, clean and in the same style. One route: stop 44 Example St/Example Rd towards City and stop 1 Flinders Street Station towards Example Terminus. Normal views have no permanent add/setup controls.
+**Spec:** User-approved chat request: tram card plus reorder/hide controls, clean and in the same style. Two saved stops, one in each direction of one route. Normal views have no permanent add/setup controls.
 
 ## Global constraints and examples
 
@@ -28,11 +28,11 @@
 ## Evidence and rulings
 
 - Public official web client: https://tramtracker.com.au/js/dataService.js; route/direction listing and stop predictions verified over HTTPS without credentials.
-- One route destinations returned: Flinders Street Station and Example Terminus. Stop lists contain 38 stops in each direction. Test stop 1003 returned three valid departures; this is a test, not the user's configured stop.
+- The route's two destinations and full stop lists were returned in each direction. A test stop returned valid departures.
 - Ruling: section controls use labelled visibility switches and accessible Move up/down buttons in a management sheet. Normal content remains free of rearrangement controls.
 - Ruling: up to three saved stop/direction combinations, two departures each; saved data remains intact when a section is hidden.
 
-- Verified user journeys against the public service: stop 1001 (a route, up=true) and stop 1002 (a route, up=false). Saved both through launcher menus on S25; confirmed live departure text and inspected screenshot.
+- Verified both user journeys (up and down) against the public service. Saved both through launcher menus on S25; confirmed live departure text and inspected screenshot.
 - Provider timestamp was approximately 805 ms ahead of the device. A red/green regression covers 15-second future-clock tolerance; larger jumps remain invalid.
 - Final assembleDebug, 70 unit tests and lintDebug passed with zero failures/errors. Emulator verified reorder/hide persistence, all-hidden recovery, preserved tasks/stops, real endpoint results and offline cache labelling; network settings restored and read back.
 - Independent source review found no actionable defects.

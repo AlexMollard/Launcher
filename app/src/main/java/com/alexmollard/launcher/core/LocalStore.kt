@@ -89,6 +89,9 @@ class LocalStore(context: Context) {
     var hiddenApps: Set<String>
         get() = strings("hiddenApps").toSet()
         set(value) = putStrings("hiddenApps", value)
+    var tramNames: Map<String, String>
+        get() = runCatching { JSONObject(string("tramNames", "{}")).let { obj -> obj.keys().asSequence().associateWith { obj.getString(it) } } }.getOrDefault(emptyMap())
+        set(value) = put("tramNames", JSONObject(value.filterValues { it.isNotBlank() }.mapValues { it.value.take(20) }).toString())
     var renames: Map<String, String>
         get() = runCatching { JSONObject(string("renames", "{}")).let { obj -> obj.keys().asSequence().associateWith { obj.getString(it) } } }.getOrDefault(emptyMap())
         set(value) = put("renames", JSONObject(value.filterValues { it.isNotBlank() }.mapValues { it.value.take(40) }).toString())

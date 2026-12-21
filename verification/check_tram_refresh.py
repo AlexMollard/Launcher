@@ -14,18 +14,20 @@ for attempt in range(12):
     time.sleep(1)
 tap('Refresh tram departures');time.sleep(4)
 labels=[n.get('text','') for n in dump().iter('node')]
-assert ('Stop 44 Example St' in labels) != ('Stop 1 Flinders Street Station' in labels)
 launcher=E.fromstring(adb('shell','run-as','com.alexmollard.launcher','cat','shared_prefs/launcher.xml'))
 prefs={n.get('name'):n.text for n in launcher}
 stops=json.loads(prefs['tramStops'])
+# Stop names come from the device's saved stops, so no real stop is written into the repo.
+assert len(stops)>=2 and (stops[0]['name'] in labels) != (stops[1]['name'] in labels)
 selected=prefs.get('selectedTramStop') or str(stops[0]['route'])+':'+str(stops[0]['number'])
+route=selected.split(':')[0]
 raw=E.fromstring(adb('shell','run-as','com.alexmollard.launcher','cat','shared_prefs/tram.xml'))
 now=int(adb('shell','date','+%s'))*1000
 expected=[]
 for n in raw:
  if n.get('name')=='departures:'+selected:
   j=json.loads(n.text)
-  arrivals=sorted(int(re.search(r'-?\d+',r['PredictedArrivalDateTime']).group()) for r in j['responseObject'] if str(r.get('RouteNo'))=='99')
+  arrivals=sorted(int(re.search(r'-?\d+',r['PredictedArrivalDateTime']).group()) for r in j['responseObject'] if str(r.get('RouteNo'))==route)
   expected += ['Due' if a-now<120000 else str((a-now)//60000-1)+' min' for a in arrivals if a>=now-60000][:2]
 assert expected and all(x in labels for x in expected),(expected,labels)
 assert not any('unavailable' in x for x in labels)

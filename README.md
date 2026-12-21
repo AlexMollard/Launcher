@@ -41,7 +41,7 @@ App icons use monochrome adaptive artwork where the app provides it, with normal
 
 Open **Your space → ⋯ → Arrange sections** to reorder or hide sections. Hiding a section keeps its saved data. Setup and editing controls live in menus so the dashboard stays focused on content.
 
-- **Trams:** save stops and directions, switch between journeys and refresh from the card. City / Home labels are used for the supported a route destinations; other journeys show their destination. Departures come from the public [tramTRACKER web service](https://tramtracker.com.au/), without an account or API key. Live countdowns include a one-minute early buffer and clamp to “Due”. Cached offline results show clock times and their age instead. Public web endpoints can change or become unavailable.
+- **Trams:** save stops and directions, switch between journeys and refresh from the card. Journeys to Flinders Street Station show as City; others show their destination unless you name them (for example Home or Work). Names are stored only on the phone and in backups you make; they are never sent anywhere. Departures come from the public [tramTRACKER web service](https://tramtracker.com.au/), without an account or API key. Live countdowns include a one-minute early buffer and clamp to “Due”. Cached offline results show clock times and their age instead. Public web endpoints can change or become unavailable.
 - **Calendar and tasks:** optional read-only Android calendar access for your next appointment, alongside editable local tasks. Calendar apps must expose events through Android's calendar provider; this is not a direct Proton Calendar account integration.
 - **App widgets:** host real Android widgets, grouped by their provider app in the picker. Add them from the Your space menu, then enter edit mode to arrange, resize where supported, or remove them. Widgets keep their provider's appearance, actions and setup flow.
 - **Proton Mail alerts:** optionally show recent active notifications from the installed Proton Mail app after granting Android notification access. This is a notification summary, not a full inbox or Proton account API. Calendar and VPN widgets depend on what the installed Proton apps provide.
@@ -61,14 +61,17 @@ The development APK uses your local debug signing key. Updating an existing inst
 | Calendar | Read the next appointment from Android's calendar provider |
 | Usage Access | Include app launches made outside Launcher in Recents |
 | Widget binding | Let Android approve each hosted widget; providers may request configuration |
-| Notification access | Show active Proton Mail alerts |
+| Notification access | Show active Proton Mail alerts and notification dots on app icons |
+| Contacts | Include contacts in search results; off until you turn it on |
+| Uninstall requests | Ask Android to uninstall an app from its actions; Android confirms each one |
+| Accessibility service | Lock the screen on a double tap of Home; it reads no screen content |
 | Photo picker | Read the wallpaper image you choose |
 
 Native widgets are separate instances from widgets on another launcher. Their provider apps retain their own accounts, permissions, data and network behaviour.
 
 ## Privacy and data
 
-Settings, dock order, pins, tasks, reading state and caches are stored locally. There is no Launcher login, analytics service or application backend. Android backup is disabled for Launcher. Proton alert previews are held in memory and cleared when the notification listener disconnects.
+Settings, dock order, pins, tasks, reading state and caches are stored locally. There is no Launcher login, analytics service or application backend. Android backup is disabled for Launcher; Settings → Your data writes a backup only to a file you choose, and it leaves out app history. Proton alert previews are held in memory and cleared when the notification listener disconnects.
 
 Online features contact their respective providers directly: Open-Meteo, tramTRACKER, selected feeds and publisher sites, and image hosts for story thumbnails. Those services receive normal network request information. External article and leaderboard links open in a browser. Cached content is retained after refresh failures, with stale or unavailable status where applicable.
 

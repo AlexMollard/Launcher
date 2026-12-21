@@ -110,7 +110,7 @@ Build and lint succeeded, 60 unit tests passed, final short-flick regression pas
 
 Final emulator pass also verified Warm/Cool manual selection and Use system wallpaper, then returned to Alpine horizon with automatic accents.
 
-Physical-phone follow-up: reconnected S25 DEVICE_SERIAL, replacement install succeeded and Home launched. Your space screenshot confirms original wallpaper, existing Pull Strength widget, compact sections and populated AI inbox (110 initial unread releases). No runtime or refresh errors in process log. Final screenshot: screenshots/phone-final-update.png. Final wallpaper/inbox installation is complete.
+Physical-phone follow-up: reconnected S25, replacement install succeeded and Home launched. Your space screenshot confirms original wallpaper, existing Pull Strength widget, compact sections and populated AI inbox (110 initial unread releases). No runtime or refresh errors in process log. Final screenshot: screenshots/phone-final-update.png. Final wallpaper/inbox installation is complete.
 
 ## Settings and menu UX redesign
 
@@ -130,7 +130,7 @@ Final short-flick regression passed for Apps, Recents, and paused short-drag ret
 
 Added a finger-tracking two-page pager: left from Recents opens Apps, right from Apps returns to Recents. Each list keeps its own position; vertical dismissal observes the visible list and retains stationary pointer coordinates. Sideways gestures lock out vertical dismissal. check_app_pager.py passed both directions, short-drag cancellation, swipe-down close and direct Apps entry. Build/lint and 60 unit tests passed.
 
-Replacement install on S25 DEVICE_SERIAL succeeded, retaining data, and MainActivity launched successfully. This includes the previous menu/text-clipping update. Physical gesture inspection was obstructed by system UI, so gesture verification is from LauncherVerify.
+Replacement install on S25 succeeded, retaining data, and MainActivity launched successfully. This includes the previous menu/text-clipping update. Physical gesture inspection was obstructed by system UI, so gesture verification is from LauncherVerify.
 
 ## Consistent interaction motion and Home-aligned pager
 
@@ -138,7 +138,7 @@ The user clarified the spatial order: Apps is the left page and Recents the righ
 
 Added short Settings entry/exit and section transitions, app-menu subsection crossfades, app icon press/release scale, animated group/Recents list changes, widget-group expand/collapse, AI read-item removal, smooth palette changes and animated sheet Close controls. Existing Material touch ripples, switches/checkboxes, platform app launches and finger-tracking drawers remain in use; no artificial wait is added before actions. Third-party widget contents and Android-owned screens retain their own interaction behavior.
 
-Final assembleDebug, 60 unit tests and lintDebug passed (zero test failures/errors; zero lint errors). Installed final APK on S25 DEVICE_SERIAL with replacement install, retaining app data. MainActivity started successfully; no AndroidRuntime errors in its process log.
+Final assembleDebug, 60 unit tests and lintDebug passed (zero test failures/errors; zero lint errors). Installed final APK on S25 with replacement install, retaining app data. MainActivity started successfully; no AndroidRuntime errors in its process log.
 
 Menu-motion smoke checks passed all six Settings sections/Back, app submenu and animated Close, widget expand/collapse, and navigation with animator duration scale 0. The emulator's original unset animation-scale value was restored.
 
@@ -158,7 +158,7 @@ Final dock-loading build passed assembleDebug, lintDebug and 63 unit tests. chec
 
 Removed persistent pin capacity/setup captions, the pinned-grid plus button, normal-view task/widget add buttons, unconnected Proton prompts, empty calendar/task setup sections, duplicate reading-management links and story-count/refresh controls. Normal screens show content; Recents and Your space menus expose pinning, view selection, task/widget creation, Proton/calendar setup, refresh and settings. Your space has an explicit edit mode for widget management and task controls with a Done action. Existing app/widget/task/news state is retained.
 
-Build, lint and all 63 unit tests passed. Replacement install succeeded on S25 DEVICE_SERIAL. Phone was locked during attempted visual inspection; visual/interaction verification uses LauncherVerify only.
+Build, lint and all 63 unit tests passed. Replacement install succeeded on S25. Phone was locked during attempted visual inspection; visual/interaction verification uses LauncherVerify only.
 
 Emulator checks passed: clean Recents with Pin apps available in its menu; Your space without normal-view add/setup prompts; task creation, edit-mode widget controls and Done; and Proton setup. Widget picker and Proton options were moved outside lazy content so menu actions are available independently of section visibility; final targeted checks opened and dismissed both. Removed the generic normal-view widget heading and explanatory AI-inbox caption. Final build/lint and all 63 tests passed; final APK replacement install and Home launch succeeded on S25. Screenshot: screenshots/space-content-only.png.
 
@@ -170,7 +170,7 @@ Tram setup uses the public HTTPS service used by the official tramTRACKER websit
 
 Final assembleDebug, 70 unit tests and lintDebug passed (zero failures/errors). Clock-skew regression failed before the fix and passed after it. Dedicated LauncherVerify emulator retained both stops through replacement install, returned live results, and passed offline cache checks. Wi-Fi/mobile data restored from 0 during the offline test to their original values of 1, with readback. Independent source review found no actionable defects.
 
-Final replacement APK installed on S25 DEVICE_SERIAL. Saved the two user-selected a route stops through the launcher menus: 1001 (stop 44 Example St, Flinders Street Station direction) and 1002 (stop 1 Flinders Street Station, Example Terminus direction). Both live cards and existing calendar/workout widget were visually verified. Screenshots: screenshots/phone-tram-card.png, screenshots/tram-card-final.png and screenshots/space-section-manager.png. No private preferences were written, and no app data was cleared.
+Final replacement APK installed on S25. Saved two user-selected stops, one in each direction, through the launcher menus. Both live cards and existing calendar/workout widget were visually verified. Screenshots: screenshots/phone-tram-card.png, screenshots/tram-card-final.png and screenshots/space-section-manager.png. No private preferences were written, and no app data was cleared.
 
 Added an accessible refresh button beside the Trams heading, disabled with a progress indicator while checking. Final refresh-button build passed assembleDebug, all 70 unit tests and lintDebug. Inspected card and management sheet at 200 percent font: labels wrap without clipping; restored font_scale to its original 1.0 and confirmed readback.
 
@@ -192,7 +192,7 @@ AI releases now show one compact latest-unread preview. The inbox leads with ful
 
 Final assembleDebug, all 73 unit tests and lintDebug passed with zero failures/errors. Missing-helper red compilation preceded the green implementation. check_space_polish.py passed City/Home single rendering, restart persistence and repeated switching. check_release_inbox.py passed unchanged unread IDs after article launch, explicit read persistence, All, options and coverage. check_space_polish_font.py passed card, inbox and options accessibility at 200 percent font; screenshot inspection confirmed readable wrapping. Restored font_scale to original 1.0 with readback. Fresh source review reported no blocking bugs; duplicate-grouping scope is explicit above.
 
-Final APK replacement install succeeded on S25 DEVICE_SERIAL. Phone was locked during final visual checks; emulator screenshots are screenshots/space-compact-city.png, screenshots/space-compact-home.png, screenshots/ai-inbox-polished.png, screenshots/space-polish-font-200.png and screenshots/ai-inbox-font-200.png. No phone preferences were directly edited or app data cleared.
+Final APK replacement install succeeded on S25. Phone was locked during final visual checks; emulator screenshots are screenshots/space-compact-city.png, screenshots/space-compact-home.png, screenshots/ai-inbox-polished.png, screenshots/space-polish-font-200.png and screenshots/ai-inbox-font-200.png. No phone preferences were directly edited or app data cleared.
 
 Final check_tram_refresh.py passed for the selected journey against fresh on-device provider timestamps, retaining the one-minute early buffer. Final normal-size dashboard screenshot: screenshots/space-compact-final.png.
 
@@ -206,7 +206,7 @@ Final assembleDebug, 75 unit tests and lintDebug passed with zero failures/error
 
 Existing Apps/Recents pager regression passed both directions, short cancellation, vertical dismissal and direct Recents entry. Your space opening/dismissal also passed. Fresh source review and follow-up review found no remaining actionable issues.
 
-Final APK replacement install succeeded on S25 DEVICE_SERIAL. Launcher Home was inspected with original weather/dock retained; intermittent USB disconnection prevented a physical panel gesture capture. Gesture and visual verification above used LauncherVerify. No phone preferences were directly written and no app data was cleared.
+Final APK replacement install succeeded on S25. Launcher Home was inspected with original weather/dock retained; intermittent USB disconnection prevented a physical panel gesture capture. Gesture and visual verification above used LauncherVerify. No phone preferences were directly written and no app data was cleared.
 
 
 ## Portrait layout audit and GitHub publication

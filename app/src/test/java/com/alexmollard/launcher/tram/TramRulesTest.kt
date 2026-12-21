@@ -34,7 +34,7 @@ class TramRulesTest {
         assertTrue(TramRules.upcoming(1000, 61000))
     }
     @Test fun selectedJourneySurvivesReorderAndFallsBackIfRemoved() {
-        val city = TramStop(1001, "Stop 44 Example St", 99, "Flinders Street Station", true)
+        val city = TramStop(1001, "Stop 20 Example St", 99, "Flinders Street Station", true)
         val home = TramStop(1002, "Stop 1 Flinders Street Station", 99, "Example Terminus", false)
         assertEquals(home, TramRules.selectedStop(listOf(city, home), home.key))
         assertEquals(home, TramRules.selectedStop(listOf(home, city), home.key))
@@ -42,7 +42,9 @@ class TramRulesTest {
         assertEquals(city, TramRules.selectedStop(listOf(city, home), ""))
         assertNull(TramRules.selectedStop(emptyList(), home.key))
         assertEquals("City", TramRules.journeyLabel(city))
-        assertEquals("Home", TramRules.journeyLabel(home))
+        assertEquals("Example Terminus", TramRules.journeyLabel(home))
+        assertEquals("Home", TramRules.journeyLabel(home, mapOf(home.key to "Home")))
+        assertEquals("City", TramRules.journeyLabel(city, mapOf(home.key to "Home")))
         assertEquals("Airport", TramRules.journeyLabel(home.copy(destination = "Airport")))
     }
 }

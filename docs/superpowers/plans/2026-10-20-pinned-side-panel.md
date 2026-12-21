@@ -17,7 +17,7 @@
 - Keep the stored recentsPins key for backwards compatibility. No data migrations that clear or overwrite choices.
 - Reuse motion/release spring and velocity rules. Left/right panel and existing vertical drawers must not conflict.
 - Panel is a narrow flat surface attached to right edge, scrollable vertical rows. Normal view has no add/setup chrome; management is in More and long-press app actions.
-- Only use LauncherVerify emulator-5556 and S25 DEVICE_SERIAL; never emulator-5554. Do not clear user data. Leave README change unstaged.
+- Only use LauncherVerify emulator-5556 and S25; never emulator-5554. Do not clear user data. Leave README change unstaged.
 
 ## Tasks
 
