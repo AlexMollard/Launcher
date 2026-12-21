@@ -73,6 +73,8 @@ import kotlinx.coroutines.withContext
     var newsStatus by remember { mutableStateOf("") }
     val readingStatus by activity.content.readingStatus.collectAsState()
     val snackbar = remember { SnackbarHostState() }
+    var messageJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var weatherFailed by remember { mutableStateOf(false) }
     // Capture JSON-backed values before memoised screen lambdas so every relevant update is observed.
     val history = remember(revision) { store.history() }
     val selectedTheme = remember(revision) { store.theme }
@@ -88,7 +90,12 @@ import kotlinx.coroutines.withContext
     fun navigate(next: Page) {
         if (next == Page.Home) drawer.close() else drawer.open(next)
     }
-    fun message(text: String) { scope.launch { snackbar.showSnackbar(text) } }
+    // Newest message wins: cancelling the previous call dismisses it (or drops it from the queue).
+    fun message(text: String) {
+        if (snackbar.currentSnackbarData?.visuals?.message == text) return
+        messageJob?.cancel()
+        messageJob = scope.launch { snackbar.showSnackbar(text, withDismissAction = true) }
+    }
     fun refreshContent(force: Boolean = false) {
         if (refreshing) return
         scope.launch {
@@ -111,7 +118,8 @@ import kotlinx.coroutines.withContext
             throw cancelled
         } catch (error: Exception) {
             android.util.Log.w("LauncherRefresh", "Phone data refresh failed", error)
-            message("Couldn't refresh all phone data. Your saved settings are safe.")
+            // A background refresh only speaks up when it leaves nothing to show.
+            if (installed.isEmpty()) message("Couldn't load your apps. Your saved settings are safe.")
         }
         finally { loading = false }
     }
@@ -123,11 +131,15 @@ import kotlinx.coroutines.withContext
             val force = weatherRequest != lastWeatherRequest
             lastWeatherRequest = weatherRequest
             if (Rules.weatherRefreshDue(city.name, cached?.city?.name, cached?.fetchedAt ?: 0L, System.currentTimeMillis(), force)) {
-                try { weather = activity.content.loadWeather(city) }
+                try { weather = activity.content.loadWeather(city); weatherFailed = false }
                 catch (error: kotlinx.coroutines.CancellationException) { throw error }
-                catch (_: Exception) { weather = cached; message("Weather unavailable. Showing the last saved reading, if available.") }
+                catch (_: Exception) {
+                    weather = cached; weatherFailed = true
+                    // Background retries show on the weather row; only a refresh the user asked for gets a message.
+                    if (force) message("Weather unavailable. Showing the last saved reading, if available.")
+                }
             } else weather = cached
-        } else weather = null
+        } else { weather = null; weatherFailed = false }
     }
     LaunchedEffect(page) { if (page == Page.Space) refreshContent() }
     SideEffect {
@@ -150,7 +162,7 @@ import kotlinx.coroutines.withContext
             WallpaperBackdrop(wallpaper, settings, p)
             Box(Modifier.graphicsLayer { alpha = if (drawer.page == Page.Pins) 1f else 1f - drawer.progress }
                 .then(if (drawer.page != null || settings) Modifier.clearAndSetSemantics { } else Modifier)) {
-                HomeScreen(activity, installed, loading, weather, p, drawer, ::navigate, { homeMenu = true }, {
+                HomeScreen(activity, installed, loading, weather, weatherFailed, p, drawer, ::navigate, { homeMenu = true }, {
                     if (weather == null) { settingsStart = "weather"; settings = true }
                     else {
                         val chosen = store.weatherApp.takeIf { it.isNotBlank() }
@@ -164,7 +176,12 @@ import kotlinx.coroutines.withContext
                         else message("No weather app is installed.")
                     }
                 }, launch) {
-                    if (!activity.showNotifications()) message("Swipe down from the status bar to open notifications on this device.")
+                    // Say it once; Settings › Apps & gestures keeps the gesture list after that.
+                    val prefs = activity.getPreferences(0)
+                    if (!activity.showNotifications() && !prefs.getBoolean("shadeHintSeen", false)) {
+                        prefs.edit().putBoolean("shadeHintSeen", true).apply()
+                        message("Swipe down from the status bar to open notifications on this device.")
+                    }
                 }
             }
             drawer.page?.let { current ->
@@ -214,7 +231,9 @@ import kotlinx.coroutines.withContext
                 exit = fadeOut(tween(120)) + slideOutVertically(tween(140)) { it / 24 }) {
                 SettingsScreen(activity, p, weather, { weatherRequest++ }, { settings = false }, { refreshContent(true) }, ::message, initialSection = settingsStart, apps = installed)
             }
-            SnackbarHost(snackbar, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).navigationBarsPadding().padding(16.dp))
+            // On Home the dock fills the bottom 84 dp above the nav bar; keep messages clear of it.
+            SnackbarHost(snackbar, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).navigationBarsPadding()
+                .padding(start = 16.dp, end = 16.dp, bottom = if (drawer.page == null && !settings) 92.dp else 16.dp))
         }
         if (homeMenu) LauncherSheet(onDismissRequest = { homeMenu = false }, title = { Text("Home options") }, text = {
             MenuAction("Wallpapers & colours", onClick = { settingsStart = "appearance"; settings = true; homeMenu = false },

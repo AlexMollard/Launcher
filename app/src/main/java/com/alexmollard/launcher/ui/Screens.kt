@@ -54,7 +54,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-@Composable fun HomeScreen(activity: MainActivity, apps: List<AppEntry>, loading: Boolean, weather: Weather?, p: Palette, drawer: PageMotion,
+@Composable fun HomeScreen(activity: MainActivity, apps: List<AppEntry>, loading: Boolean, weather: Weather?, weatherFailed: Boolean, p: Palette, drawer: PageMotion,
     navigate: (Page) -> Unit, menu: () -> Unit, weatherClick: () -> Unit, launch: (AppEntry) -> Unit, notifications: () -> Unit) {
     val density = LocalDensity.current
     val bottomInset = WindowInsets.navigationBars.getBottom(density) / density.density
@@ -70,7 +70,9 @@ import java.time.format.DateTimeFormatter
             Spacer(Modifier.width(9.dp))
             Column {
                 Text(weather?.let { "${it.temperature.toInt()}°  ${it.description}" } ?: "Weather", color = p.ink, fontSize = 14.sp)
-                weather?.let { Text("${it.city.name.substringBefore(',')} · ${Instant.ofEpochMilli(it.fetchedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))}", color = p.muted, fontSize = 11.sp) }
+                weather?.let { Text("${it.city.name.substringBefore(',')} · ${Instant.ofEpochMilli(it.fetchedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))}${if (weatherFailed) " · not updating" else ""}",
+                    color = if (weatherFailed) p.accent else p.muted, fontSize = 11.sp) }
+                if (weather == null && weatherFailed) Text("Not updating", color = p.accent, fontSize = 11.sp)
                 weather?.uvMax?.let { Text("UV peak today · ${String.format(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], "%.1f", it)}", color = p.muted, fontSize = 11.sp) }
             }
         }
