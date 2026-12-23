@@ -184,10 +184,16 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
         val dock = remember(revision, apps) { (if (activity.store.favouritesConfigured) activity.store.favourites else defaultFavourites(apps).map { it.id }).toSet() }
         val hour = remember(history) { Rules.hourOf(System.currentTimeMillis()) }
         val suggested = remember(browsing, history, dock, hour, gridColumns) { Rules.suggested(browsing, history, hour, dock, gridColumns) }
-        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
+        // Own layer, so the stuck search field can erase the rows under it and leave the wallpaper showing.
+        LazyColumn(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen },
+            state = listState, contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
             item(key = "apps-header") { PageHeader("Apps", p, back, settings); DrawerTabs(0, p, selectTab) }
             stickyHeader(key = "apps-search") {
-                TextField(query, { query = it.take(100) }, Modifier.fillMaxWidth().background(p.surface.copy(alpha = .96f)).padding(top = 14.dp, bottom = 6.dp).focusRequester(focus), singleLine = true,
+                val stuck by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+                TextField(query, { query = it.take(100) }, Modifier.fillMaxWidth().drawBehind {
+                    // Reaches up over the list's top padding too, where rows would otherwise peek out.
+                    if (stuck) drawRect(androidx.compose.ui.graphics.Color.Black, Offset(0f, -16.dp.toPx()), size.copy(height = size.height + 16.dp.toPx()), blendMode = androidx.compose.ui.graphics.BlendMode.Clear)
+                }.padding(top = 14.dp, bottom = 6.dp).focusRequester(focus), singleLine = true,
                     placeholder = { Text("Search apps, settings, contacts, sums", fontSize = 14.sp) }, leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) },
                     trailingIcon = { if (query.isNotEmpty()) IconButton(shape = Sharp, onClick = { query = "" }) { Icon(Icons.Outlined.Close, "Clear search", Modifier.size(18.dp)) } },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Go),
@@ -195,8 +201,8 @@ fun defaultFavourites(apps: List<AppEntry>): List<AppEntry> {
                         if (calc != null) { val text = com.alexmollard.launcher.core.Calc.format(calc); copyResult(activity, text); message("Copied $text") }
                         else filtered.firstOrNull()?.let(launch)
                     }),
-                    shape = Sharp, colors = TextFieldDefaults.colors(focusedContainerColor = p.ink.copy(alpha = .07f),
-                        unfocusedContainerColor = p.ink.copy(alpha = .04f), focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                    shape = Sharp, colors = TextFieldDefaults.colors(focusedContainerColor = p.ink.copy(alpha = .12f),
+                        unfocusedContainerColor = p.ink.copy(alpha = .08f), focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
                         unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent))
             }
             if (query.isBlank()) item(key = "apps-view-mode") {
